@@ -295,14 +295,61 @@ class Tack_General_Forms {
 	 *
 	 * @param string $url  Saved embed link.
 	 * @param string $name Saved form name.
+	 * @param string $id   Saved form id (preferred while the form list is kept).
 	 * @return string
 	 */
-	public function render_saved( $url, $name ) {
-		$checked = self::validate_embed_url( is_string( $url ) ? trim( $url ) : $url, $this->client()->api_base() );
-		if ( '' === $checked ) {
+	public function render_saved( $url, $name, $id = '' ) {
+		$api = $this->client()->api_base();
+
+		// The list kept from the last admin read (no request): resolve by id, ignore the url.
+		$listed = Tack_Api_Client::kept_general_forms();
+		$wanted = is_string( $id ) ? strtolower( $id ) : '';
+		if ( is_array( $listed ) && '' !== $wanted ) {
+			foreach ( $listed as $form ) {
+				if ( isset( $form['id'], $form['embedUrl'] ) && in_array( $form['id'], array( $wanted ), true ) ) {
+					$checked = self::validate_embed_url( $form['embedUrl'], $api );
+					$title   = sanitize_text_field( (string) $name );
+					if ( '' === trim( $title ) ) {
+						$title = (string) $form['name'];
+					}
+					if ( '' !== $checked ) {
+						return self::iframe_html( $checked, $title );
+					}
+				}
+			}
+		}
+
+		// Otherwise the saved link, and only from THIS store's TackQuote workspace: the
+		// workspace slugs the last successful list read named (Fable W1).
+		$checked = self::validate_embed_url( is_string( $url ) ? trim( $url ) : $url, $api );
+		if ( '' === $checked || ! in_array( self::workspace_of( $checked ), self::known_workspaces(), true ) ) {
 			return self::refused_html();
 		}
 		return self::iframe_html( $checked, sanitize_text_field( (string) $name ) );
+	}
+
+	/** Option holding the workspace slugs the last successful list read named. */
+	const OPTION_WORKSPACES = 'tack_quotes_general_forms_workspaces';
+
+	/**
+	 * The workspace part of a checked link (`/f/<workspace>/<form>`), or ''.
+	 *
+	 * @param string $checked_url A link validate_embed_url() returned.
+	 * @return string
+	 */
+	public static function workspace_of( $checked_url ) {
+		$path = (string) wp_parse_url( (string) $checked_url, PHP_URL_PATH );
+		return preg_match( self::PATH_PATTERN, $path, $m ) ? $m[1] : '';
+	}
+
+	/**
+	 * The workspace slugs this store's forms live in, from the last successful list read.
+	 *
+	 * @return string[]
+	 */
+	public static function known_workspaces() {
+		$value = get_option( self::OPTION_WORKSPACES, array() );
+		return is_array( $value ) ? array_values( array_filter( $value, 'is_string' ) ) : array();
 	}
 
 	/**
@@ -322,7 +369,7 @@ class Tack_General_Forms {
 			is_array( $atts ) ? $atts : array(),
 			self::SHORTCODE
 		);
-		return $this->render_saved( (string) $atts['url'], (string) $atts['title'] );
+		return $this->render_saved( (string) $atts['url'], (string) $atts['title'], (string) $atts['id'] );
 	}
 
 	/**
@@ -340,7 +387,8 @@ class Tack_General_Forms {
 		}
 		return $this->render_saved(
 			isset( $attributes['embedUrl'] ) ? (string) $attributes['embedUrl'] : '',
-			isset( $attributes['formName'] ) ? (string) $attributes['formName'] : ''
+			isset( $attributes['formName'] ) ? (string) $attributes['formName'] : '',
+			isset( $attributes['formId'] ) ? (string) $attributes['formId'] : ''
 		);
 	}
 
@@ -432,7 +480,8 @@ class Tack_General_Forms {
 		if ( is_object( $request ) && method_exists( $request, 'get_param' ) ) {
 			$refresh = (bool) $request->get_param( 'refresh' );
 		}
-		$forms = $this->client()->get_general_forms( $refresh );
+		$refresh = $refresh && self::may_force_read();
+		$forms   = $this->client()->get_general_forms( $refresh );
 		if ( is_wp_error( $forms ) ) {
 			return array(
 				'forms' => array(),
@@ -440,6 +489,30 @@ class Tack_General_Forms {
 			);
 		}
 		return array( 'forms' => $forms );
+	}
+
+	/** Transient remembering the last forced read by someone who cannot manage the store. */
+	const FORCED_READ_TRANSIENT = 'tack_quotes_general_forms_forced';
+
+	/** Seconds between forced reads for people who cannot manage the store (Fable W2). */
+	const FORCED_READ_INTERVAL = 30;
+
+	/**
+	 * May this request skip the kept list? Always for a store manager or administrator;
+	 * for anyone else who can edit posts, at most once in FORCED_READ_INTERVAL seconds.
+	 *
+	 * @return bool
+	 */
+	public static function may_force_read() {
+		if ( current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+		$last = (int) get_transient( self::FORCED_READ_TRANSIENT );
+		if ( $last > 0 && time() - $last < self::FORCED_READ_INTERVAL ) {
+			return false;
+		}
+		set_transient( self::FORCED_READ_TRANSIENT, time(), self::FORCED_READ_INTERVAL );
+		return true;
 	}
 
 	/**

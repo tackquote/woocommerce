@@ -8,7 +8,8 @@ Released 2026-11-27.
 * The list comes from `GET /integrations/woocommerce/general-forms` (headers only), asked only in wp-admin and the block editor, at most once in five minutes, never while a shopper's page renders. A refused key, a missing scope or an unreachable TackQuote is said in the same words as elsewhere in the plugin.
 * Only a link of exactly the shape TackQuote issues is framed: https, the TackQuote website that belongs to the API URL under Connection (`api.tackquote.com` gives `tackquote.com`; an API URL that is not `api.<host>` allows tackquote.com and its subdomains only), the path `/f/<workspace>/<form>` and the query `embed=1`, checked again on every page view. Any other link shows nothing to shoppers and one line to people who can edit the page.
 * The iframe is sandboxed (`allow-scripts allow-forms allow-same-origin allow-popups`), lazy-loaded, sends only the site's origin as referrer, and grows with the form: its height listener accepts a message only from that iframe and from TackQuote's origin, of type `tackquote:form-height`, clamped to 100–10,000 px. The listener goes out through `wp_get_inline_script_tag()`, so a Content-Security-Policy plugin can add its nonce.
-* Deleting the plugin also removes the kept form list (`tack_quotes_general_forms`).
+* A saved shortcode or block frames only a form from this store's own TackQuote workspace: while the form list is kept, the form is found by its id and the saved link is ignored; otherwise the link must point into a workspace the last list read named (`tack_quotes_general_forms_workspaces`). Someone who can edit posts but not manage the store can force a fresh list read at most once in 30 seconds.
+* Deleting the plugin also removes the kept form list (`tack_quotes_general_forms`), the workspace list and the forced-read marker.
 
 = 1.16.0 =
 Released 2026-11-26.

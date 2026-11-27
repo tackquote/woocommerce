@@ -118,6 +118,8 @@ class Tack_Test_General_Forms_Client extends Tack_Api_Client {
 $gf_client = new Tack_Test_General_Forms_Client();
 $gf        = new Tack_General_Forms( $gf_client );
 
+tack_test_reset_transients();
+tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array( 'acme' ) );
 $GLOBALS['TACK_CAPS'] = array();
 $gf_out               = $gf->shortcode( array( 'id' => '0f8fad5b-d9cb-469f-a165-70867728950e', 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1', 'title' => 'Contact' ) );
 check( 'the shortcode frames a valid link', false !== strpos( $gf_out, '<iframe src="https://tackquote.com/f/acme/contact-us?embed=1"' ) );
@@ -132,6 +134,11 @@ $gf_block             = $gf->render_block( array( 'formId' => 'x', 'formName' =>
 check( 'the block frames its saved link with the escaped name', false !== strpos( $gf_block, '<iframe' ) && 1 === preg_match( '/title="Quote[^"<>]*"/', $gf_block ) && false === strpos( $gf_block, '<b>' ), $gf_block );
 check( 'the block refuses a saved link of the wrong shape', '' === $gf->render_block( array( 'embedUrl' => 'https://tackquote.com/f/acme/contact-us?embed=1&next=evil' ) ) );
 check( 'the shortcode is registered as tackquote_form', 'tackquote_form' === Tack_General_Forms::SHORTCODE );
+// W1: only this store's workspace, as named by the last list read.
+check( 'a link into another TackQuote workspace renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/other/contact-us?embed=1' ) ) );
+tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array() );
+check( 'with no workspace known yet, a saved link renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) ) );
+tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array( 'acme' ) );
 
 // ── the list: route, cleaning, cache, errors ────────────────────────────────
 tack_test_reset_transients();
@@ -149,6 +156,14 @@ check( 'only entries with a valid id and link are kept', is_array( $gf_list ) &&
 check( 'a kept entry carries the rebuilt link, slug and a tag-free name', is_array( $gf_list ) && 'https://tackquote.com/f/acme/contact-us?embed=1' === $gf_list[0]['embedUrl'] && 'contact-us' === $gf_list[0]['slug'] && 'Contact us' === $gf_list[0]['name'] );
 $gf_client->get_general_forms();
 check( 'a second read within five minutes does not ask again', 1 === $gf_client->requests );
+check( 'the list read records this store\'s workspace', array( 'acme' ) === get_option( Tack_General_Forms::OPTION_WORKSPACES ) );
+// W1: with the list kept, a shortcode resolves by id and ignores its url.
+tack_test_set_option( 'tack_quotes_api_key', (string) get_option( 'tack_quotes_api_key', '' ) );
+$gf_by_id = $gf->shortcode( array( 'id' => '0F8FAD5B-D9CB-469F-A165-70867728950E', 'url' => 'https://evil.example/f/acme/contact-us?embed=1' ) );
+check( 'with the list kept, the id decides the link and the url is ignored', false !== strpos( $gf_by_id, 'src="https://tackquote.com/f/acme/contact-us?embed=1"' ), $gf_by_id );
+$gf_requests_before = $gf_client->requests;
+$gf->shortcode( array( 'id' => '0f8fad5b-d9cb-469f-a165-70867728950e' ) );
+check( 'resolving by id never asks TackQuote', $gf_requests_before === $gf_client->requests );
 $gf_client->get_general_forms( true );
 check( 'a forced read asks again', 2 === $gf_client->requests );
 check( 'the shortcode for a listed form carries id, link and name', '[tackquote_form id="0f8fad5b-d9cb-469f-a165-70867728950e" url="https://tackquote.com/f/acme/contact-us?embed=1" title="Contact us"]' === Tack_General_Forms::shortcode_for( $gf_list[0] ) );
@@ -187,6 +202,13 @@ $GLOBALS['TACK_CAPS'] = array();
 check( 'the REST list refuses a visitor who cannot edit posts', is_array( $gf_route ) && false === call_user_func( $gf_route['permission_callback'] ) );
 $GLOBALS['TACK_CAPS'] = array( 'edit_posts' );
 check( 'the REST list answers an editor', is_array( $gf_route ) && true === call_user_func( $gf_route['permission_callback'] ) );
+// W2: a forced read by a non-manager at most once in 30 seconds; a manager always.
+tack_test_reset_transients();
+$GLOBALS['TACK_CAPS'] = array( 'edit_posts' );
+check( 'a non-manager may force one read', true === Tack_General_Forms::may_force_read() );
+check( 'a second forced read within 30 s is refused for a non-manager', false === Tack_General_Forms::may_force_read() );
+$GLOBALS['TACK_CAPS'] = array( 'edit_posts', 'manage_woocommerce' );
+check( 'a store manager may always force a read', true === Tack_General_Forms::may_force_read() && true === Tack_General_Forms::may_force_read() );
 $GLOBALS['TACK_CAPS'] = array();
 $gf_rest              = $gf_client;
 $gf_rest->answer      = array( 'forms' => array() );

@@ -142,9 +142,7 @@ account email address and WordPress user ID (`buyerEmail`, `buyerExternalId`); f
 form also the form slug and field key. A guest's quote files carry no identity, only the
 single-use upload token TackQuote issues. Files are streamed from your server and never stored
 on your site. The quote request then sends the upload IDs (`uploadIds`) and, for a guest, the
-token (`uploadToken`). TackQuote deletes a file that was never attached to a request after 24
-hours (quote files) or 7 days (application files); attached files are kept with the quote or
-application for the seller.
+token (`uploadToken`). Unattached files are deleted after 24 hours (quote) or 7 days (application).
 
 12. **Connect with TackQuote** (since 1.11.0) — `POST /woocommerce-connect/requests` and
 `POST /woocommerce-connect/exchange`. Sent only when an administrator presses "Connect with
@@ -167,8 +165,6 @@ pasted is never revoked: it is only deleted from your site.
 Sent on storefront page views while quote buttons are on and TackQuote's connection test
 lists `quote-form`, at most every five minutes per language. Sends your API key and the
 visitor's language only: no customer data.
-
-Quick order (since 1.12.0) sends nothing to TackQuote: SKUs are matched in your own catalogue.
 
 15. **Catalogue and order sync** (since 1.12.0, needs a TackQuote server that offers it) —
 `POST /integrations/woocommerce/rest-keys/authorize` and `GET /integrations/woocommerce/rest-keys/status`.
@@ -205,7 +201,9 @@ ten minutes and when settings open; headers only. `PUT …/from-plugin` sends se
 your WordPress user ID. While TackQuote holds none, `POST …/seed` sends the five switches and the form slug.
 
 20. **TackQuote forms** (since 1.17.0) — `GET /integrations/woocommerce/general-forms` (wp-admin only). The block or
-`[tackquote_form]` frames that form from the TackQuote website; answers go straight to TackQuote.
+`[tackquote_form]` frames that form from tackquote.com: the shopper's browser loads it there (their IP address, user
+agent and your site's address as referrer), answers go straight to TackQuote, and the page uses Cloudflare Turnstile
+([terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/)).
 
 This plugin sends data to no other external service.
 

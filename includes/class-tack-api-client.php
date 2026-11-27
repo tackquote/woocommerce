@@ -79,6 +79,18 @@ class Tack_Api_Client {
 			return new WP_Error( 'tack_general_forms_shape', __( 'TackQuote answered the form list in a shape this plugin does not read. Update the plugin, or try again later.', 'tackquote' ), array( 'status' => 0 ) );
 		}
 		$forms = Tack_General_Forms::clean_list( $result, $this->api_base() );
+		// The workspaces these forms live in: a saved shortcode or block renders only a link
+		// into one of them (Tack_General_Forms::render_saved()).
+		$workspaces = array();
+		foreach ( $forms as $form ) {
+			$workspace = Tack_General_Forms::workspace_of( $form['embedUrl'] );
+			if ( '' !== $workspace && ! in_array( $workspace, $workspaces, true ) ) {
+				$workspaces[] = $workspace;
+			}
+		}
+		if ( array() !== $workspaces || array() === $forms ) {
+			update_option( Tack_General_Forms::OPTION_WORKSPACES, $workspaces, false );
+		}
 		set_transient(
 			self::GENERAL_FORMS_TRANSIENT,
 			array(
@@ -89,6 +101,23 @@ class Tack_Api_Client {
 			5 * MINUTE_IN_SECONDS
 		);
 		return $forms;
+	}
+
+	/**
+	 * The list kept from the last successful read for the saved key, without asking
+	 * TackQuote (storefront use), or null when none is kept.
+	 *
+	 * @since 1.17.0
+	 *
+	 * @return array|null
+	 */
+	public static function kept_general_forms() {
+		$cached = get_transient( self::GENERAL_FORMS_TRANSIENT );
+		if ( ! is_array( $cached ) || ! isset( $cached['key'], $cached['forms'] ) || ! is_array( $cached['forms'] ) ) {
+			return null;
+		}
+		$key = (string) get_option( 'tack_quotes_api_key', '' );
+		return substr( hash( 'sha256', $key ), 0, 16 ) === $cached['key'] ? $cached['forms'] : null;
 	}
 
 	/**
