@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // 1.14.0: storefront lookups cached for page views (loaded here so every entry point has it).
 require_once __DIR__ . '/class-tack-storefront-cache.php';
+// 1.17.0: the General forms list is checked with Tack_General_Forms' link rules.
+require_once __DIR__ . '/class-tack-general-forms.php';
 
 /**
  * Handles authenticated requests to the Tack API.
@@ -24,6 +26,97 @@ class Tack_Api_Client {
 	 */
 	private function base_url() {
 		return rtrim( (string) get_option( 'tack_quotes_api_url', 'https://api.tackquote.com/v1' ), '/' );
+	}
+
+	/**
+	 * The configured API base URL, for checks that depend on it (1.17.0: which host a
+	 * TackQuote General form may be framed from, Tack_General_Forms).
+	 *
+	 * @since 1.17.0
+	 *
+	 * @return string API base URL without trailing slash.
+	 */
+	public function api_base() {
+		return $this->base_url();
+	}
+
+	/**
+	 * Transient holding the seller's General forms list (1.17.0): `{key, forms, until}`.
+	 *
+	 * @since 1.17.0
+	 */
+	const GENERAL_FORMS_TRANSIENT = 'tack_quotes_general_forms';
+
+	/**
+	 * The seller's TackQuote General forms, for the block picker and the Forms tab.
+	 *
+	 * `GET /integrations/woocommerce/general-forms` → `{forms: [{id, name, slug, embedUrl}]}`
+	 * (UNVERIFIED: the TackQuote side of this route ships with this release; contract from
+	 * the TackQuote team). Asked only in wp-admin and the block editor, never while a
+	 * shopper's page renders. A success is kept for five minutes, for the same key only;
+	 * a failure is not kept, so the seller's "try again" really asks again. Only entries
+	 * whose link passes Tack_General_Forms::validate_embed_url() are returned.
+	 *
+	 * @since 1.17.0
+	 *
+	 * @param bool $force Ask TackQuote even when a list is kept.
+	 * @return array<int,array{id:string,name:string,slug:string,embedUrl:string}>|WP_Error
+	 */
+	public function get_general_forms( $force = false ) {
+		$fingerprint = $this->key_fingerprint();
+		if ( ! $force ) {
+			$cached = get_transient( self::GENERAL_FORMS_TRANSIENT );
+			if ( is_array( $cached ) && isset( $cached['key'], $cached['forms'], $cached['until'] )
+				&& $cached['key'] === $fingerprint && (int) $cached['until'] > time() && is_array( $cached['forms'] ) ) {
+				return $cached['forms'];
+			}
+		}
+		$result = $this->request( 'GET', '/integrations/woocommerce/general-forms', null, self::INTERACTIVE_TIMEOUT );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( ! is_array( $result ) || ! isset( $result['forms'] ) || ! is_array( $result['forms'] ) ) {
+			return new WP_Error( 'tack_general_forms_shape', __( 'TackQuote answered the form list in a shape this plugin does not read. Update the plugin, or try again later.', 'tackquote' ), array( 'status' => 0 ) );
+		}
+		$forms = Tack_General_Forms::clean_list( $result, $this->api_base() );
+		set_transient(
+			self::GENERAL_FORMS_TRANSIENT,
+			array(
+				'key'   => $fingerprint,
+				'forms' => $forms,
+				'until' => time() + 5 * MINUTE_IN_SECONDS,
+			),
+			5 * MINUTE_IN_SECONDS
+		);
+		return $forms;
+	}
+
+	/**
+	 * The merchant-facing sentence for a failed General forms list, in the plugin's usual
+	 * wording: a missing scope is named, a refused key and an unreachable TackQuote read
+	 * as on the Connection tab, and a server without the route says so.
+	 *
+	 * @since 1.17.0
+	 *
+	 * @param WP_Error $error A get_general_forms() failure.
+	 * @return string Translated, unescaped.
+	 */
+	public static function general_forms_error_message( $error ) {
+		if ( ! is_wp_error( $error ) ) {
+			return '';
+		}
+		$scope = self::missing_scope_message( $error );
+		if ( '' !== $scope ) {
+			return $scope;
+		}
+		$status = self::status_of( $error );
+		if ( 404 === $status ) {
+			return __( 'This TackQuote server does not list General forms yet. Try again after TackQuote is updated.', 'tackquote' );
+		}
+		if ( 'tack_general_forms_shape' === $error->get_error_code() ) {
+			return $error->get_error_message();
+		}
+		return self::connection_error( $error, self::STATE_FAILED )->get_error_message();
 	}
 
 	/**

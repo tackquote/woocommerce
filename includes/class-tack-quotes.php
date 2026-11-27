@@ -41,6 +41,7 @@ require_once TACK_QUOTES_DIR . 'includes/class-tack-rest-keys.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-lifecycle.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-update-notice.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-embed-admin.php';
+require_once TACK_QUOTES_DIR . 'includes/class-tack-general-forms.php';
 
 /**
  * Main plugin class (singleton).
@@ -164,6 +165,10 @@ final class Tack_Quotes {
 		// and the admin-post handlers. Registered unconditionally so the rewrite
 		// endpoints always exist; the tab switches only decide what the menu shows.
 		( new Tack_Storefront_Forms() )->init();
+
+		// 1.17.0: TackQuote General forms embedded from TackQuote (shortcode, block and the
+		// block editor's form list). No submit path here: the framed TackQuote page submits.
+		( new Tack_General_Forms() )->init();
 
 		// 1.10.0: the quote-request attachment upload handler. Registered always; it
 		// refuses unless "Allow attachments on quote requests" is on AND the server

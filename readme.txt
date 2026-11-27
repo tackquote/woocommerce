@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.16.0
+Stable tag: 1.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,16 +49,13 @@ This plugin connects to the TackQuote API, a third-party B2B quoting service ope
 TackQuote, to send quote requests that shoppers submit on your store and — only if you
 switch it on — to send data about orders placed in your store.
 
-The service is required for the plugin to work. Until the store is connected, quote requests
-cannot be sent. Nothing is sent anywhere
+The service is required for the plugin to work. Nothing is sent anywhere
 until you enter an API key or press **Connect with TackQuote**.
 
 All requests go to the API base URL set under **TackQuote → Settings → Connection → Advanced**, which is
-`https://api.tackquote.com/v1` unless your TackQuote support contact gave you a different
-one. Every request (except the two Connect with TackQuote calls in item 12, made before the
+`https://api.tackquote.com/v1` unless TackQuote support gave you another. Every request (except the two Connect with TackQuote calls in item 12, made before the
 store has a key) carries your TackQuote API key so the service can identify your account,
-and (since 1.10.0) headers naming this plugin's version (`X-TackQuote-Plugin-Version`) and the
-store's address (`X-TackQuote-Site-Url`), so TackQuote can tell which build and store sent it. The API key needs the `buyers:write` scope for
+and (since 1.10.0) this plugin's version (`X-TackQuote-Plugin-Version`) and the store's address (`X-TackQuote-Site-Url`). The API key needs the `buyers:write` scope for
 the two application forms below; the read-only storefront lookups need no extra scope.
 
 1. **Connection test** — `GET /integrations/woocommerce/ping`; on 404, `GET /health` (key unverified).
@@ -206,6 +203,9 @@ order data.
 19. **Store settings** (since 1.13.0) — `GET /integrations/woocommerce/store-settings` every
 ten minutes and when settings open; headers only. `PUT …/from-plugin` sends settings you change and
 your WordPress user ID. While TackQuote holds none, `POST …/seed` sends the five switches and the form slug.
+
+20. **TackQuote forms** (since 1.17.0) — `GET /integrations/woocommerce/general-forms` (wp-admin only). The block or
+`[tackquote_form]` frames that form from the TackQuote website; answers go straight to TackQuote.
 
 This plugin sends data to no other external service.
 
@@ -421,6 +421,7 @@ Since 1.16.0, "Deactivate" on Plugins may ask, optionally, why you are deactivat
 * Since 1.12.0: user meta `_tackquote_embed_secret` — a random per-user secret for TackQuote inside WooCommerce admin, sent only to TackQuote, server to server.
 * Since 1.14.0: `tack_sfc_*` transients — TackQuote's answers for product pages and listings (order limits, buyer group, quantity breaks and prices), kept 60 to 120 seconds per customer and currency under a hashed name that carries no email; options `tack_quotes_storefront_cache_gen` (a counter that makes every kept answer unreadable when a setting changes) and `tack_quotes_storefront_cache_swept` (when expired transients were last removed).
 * Since 1.16.0: `tack_quotes_deactivation_feedback_<user id>` — a transient holding the answer to the optional deactivation question (reason, note, whether you would like help) readable for at most two minutes, and only by the deactivation "Send and deactivate" leads to (it carries a random token); deleted when read.
+* Since 1.17.0: `tack_quotes_general_forms` — a transient holding your TackQuote General forms list (id, name, link) for the block picker and the Forms tab, for at most five minutes.
 
 * User meta `_tack_known_email` (a copy of the account email), `_tack_email_unverified`, `_tack_mirrored_roles`, `_tack_role_mirror_checked`, `_tack_wholesale_applied` (when a wholesale application sent from the store was answered "pending"); product meta `_tackquote_quote_only`. Tools → Export/Erase Personal Data covers the user meta, and WooCommerce's order export covers the order meta above. Erasure deletes only the purchase-order number, and only when WooCommerce's "Remove personal data from orders on request" is on; the quote reference, quote number and net terms are business records and stay.
 
@@ -446,6 +447,11 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 16. With an accent colour set, the quote buttons blend into Twenty Twenty-Four.
 
 == Changelog ==
+
+= 1.17.0 =
+Released 2026-11-27. Full notes are in `changelog.txt`.
+
+* **Your TackQuote forms on any page.** Add the "TackQuote form" block, or paste a `[tackquote_form]` shortcode from TackQuote → Settings → Forms, to show a form you built in TackQuote (Forms). The form opens from TackQuote inside the page, and TackQuote checks and receives every submission.
 
 = 1.16.0 =
 Released 2026-11-26. Full notes are in `changelog.txt`.
@@ -482,6 +488,9 @@ Released 2026-10-26. Full notes are in `changelog.txt`.
 Notes for 1.12.0 and earlier releases are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.17.0 =
+Adds the "TackQuote form" block and `[tackquote_form]` shortcode for your TackQuote forms. Nothing changes until you place one.
 
 = 1.16.0 =
 Deactivating the plugin can now ask, optionally, why. Skipping sends no answer.

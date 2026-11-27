@@ -24,6 +24,8 @@
       "assets/js/tack-quick-order.js"
     ],
     "notStorefront": {
+      "TackQuote answered the form list in a shape this plugin does not read. Update the plugin, or try again later.": "1.17.0 General forms list error, shown in the block editor picker and on TackQuote > Settings > Forms only (Tack_Api_Client::get_general_forms), seen by editors and the shop manager only",
+      "This TackQuote server does not list General forms yet. Try again after TackQuote is updated.": "1.17.0 General forms list error, shown in the block editor picker and on TackQuote > Settings > Forms only (Tack_Api_Client::general_forms_error_message), seen by editors and the shop manager only",
       "The API key saved on this site does not have the %s scope this needs. Press Connect with TackQuote on the Connection tab, or create a key with that scope in TackQuote under Settings → Developer → API keys and save it here.": "scope refusal named on the TackQuote settings, dashboard and Connection screens (Tack_Api_Client::missing_scope_message), seen by the shop manager only",
       "Ask for an optional PO number at checkout (any payment method) and send it to TackQuote with the order": "payment-gateway settings screen (WooCommerce > Settings > Payments), seen by the shop manager only",
       "Description": "payment-gateway settings screen (WooCommerce > Settings > Payments), seen by the shop manager only",

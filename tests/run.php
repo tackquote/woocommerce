@@ -284,5 +284,9 @@ echo "\n-- deactivation question (lifecycle_feedback) --\n";
 require_once TACK_QUOTES_DIR . 'includes/class-tack-lifecycle.php';
 require __DIR__ . '/lifecycle-feedback-test.php';
 
+// 1.17.0: TackQuote General forms embedded in an iframe (shortcode, block, list).
+echo "\n-- General forms embed (link checks, iframe, listener, list) --\n";
+require __DIR__ . '/general-forms-test.php';
+
 echo $failures ? "\n$failures failure(s)\n" : "\nAll checks passed\n";
 exit( $failures ? 1 : 0 );

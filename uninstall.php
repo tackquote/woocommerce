@@ -210,6 +210,8 @@ $tack_quotes_transients = array(
 	'tack_quotes_rest_keys_status',
 	// Why the last shopper's quote request failed, for administrators (Tack_Widget::FAILURE_TRANSIENT) — 1.12.0.
 	'tack_quotes_storefront_failure',
+	// The seller's General forms list for the block picker and Forms tab (Tack_Api_Client::GENERAL_FORMS_TRANSIENT) — 1.17.0.
+	'tack_quotes_general_forms',
 );
 
 /**

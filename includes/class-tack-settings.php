@@ -556,6 +556,8 @@ class Tack_Settings {
 		}
 		$this->field( 'forms', 'tack_quotes_storefront_forms', Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, __( '"Wholesale account" tab', 'tackquote' ), array( $this, 'field_enable_wholesale_tab' ) );
 		$this->field( 'forms', 'tack_quotes_storefront_forms', Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, __( '"Net terms" tab', 'tackquote' ), array( $this, 'field_enable_net_terms_tab' ) );
+		// 1.17.0: the seller's TackQuote General forms, each with a shortcode to copy.
+		$this->section( 'forms', 'tack_quotes_general_forms', __( 'TackQuote forms on your pages', 'tackquote' ), array( $this, 'section_general_forms' ) );
 
 		// ── Order sync ──────────────────────────────────────────────────────────
 		$this->section( 'sync', 'tack_quotes_sync', __( 'Order sync', 'tackquote' ), array( $this, 'section_sync' ) );
@@ -2456,6 +2458,14 @@ class Tack_Settings {
 				__( 'The shortcode [tackquote_wholesale_application] renders the wholesale form on any page; add slug="…" to render a different form. Both tabs below appear on My Account only when ticked. The API key needs the buyers:write scope for applications to be accepted.', 'tackquote' ),
 			)
 		);
+	}
+
+	/**
+	 * The seller's General forms with a shortcode each (1.17.0). Asks TackQuote at most
+	 * once in five minutes (Tack_Api_Client::get_general_forms()); admin only.
+	 */
+	public function section_general_forms() {
+		( new Tack_General_Forms() )->render_admin_list();
 	}
 
 	/**
