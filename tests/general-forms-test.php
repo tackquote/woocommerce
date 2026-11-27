@@ -138,6 +138,10 @@ check( 'the shortcode is registered as tackquote_form', 'tackquote_form' === Tac
 check( 'a link into another TackQuote workspace renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/other/contact-us?embed=1' ) ) );
 tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array() );
 check( 'with no workspace known yet, a saved link renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) ) );
+$GLOBALS['TACK_CAPS'] = array( 'edit_posts' );
+$gf_first = $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) );
+check( 'with no workspace known yet, editors are told to open Settings → Forms once', false !== strpos( $gf_first, 'open TackQuote → Settings → Forms once' ) && false === strpos( $gf_first, '<iframe' ) );
+$GLOBALS['TACK_CAPS'] = array();
 tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array( 'acme' ) );
 
 // ── the list: route, cleaning, cache, errors ────────────────────────────────

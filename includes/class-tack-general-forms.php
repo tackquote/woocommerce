@@ -287,6 +287,9 @@ class Tack_General_Forms {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return '';
 		}
+		if ( array() === self::known_workspaces() ) {
+			return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown yet: open TackQuote → Settings → Forms once, so this store learns which TackQuote forms are yours.', 'tackquote' ) . '</em></p>';
+		}
 		return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown: its link is not one TackQuote issued for this store. Pick the form again in the TackQuote form block, or copy its shortcode from TackQuote → Settings → Forms.', 'tackquote' ) . '</em></p>';
 	}
 
