@@ -290,9 +290,10 @@ class Tack_General_Forms {
 			return '';
 		}
 		if ( $workspace_unknown && array() === self::known_workspaces() ) {
-			// TackQuote → Settings → Forms is behind Tack_Settings::CAPABILITY (manage_woocommerce);
-			// an editor without it can still load the list by picking the form in the block.
-			if ( current_user_can( 'manage_woocommerce' ) ) {
+			// TackQuote → Settings → Forms is behind Tack_Settings::CAPABILITY (the menu's own
+			// capability, loaded before this class by class-tack-quotes.php); an editor without it
+			// can still load the list by picking the form in the block.
+			if ( current_user_can( Tack_Settings::CAPABILITY ) ) {
 				return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown yet: open TackQuote → Settings → Forms once, so this store learns which TackQuote forms are yours.', 'tackquote' ) . '</em></p>';
 			}
 			return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown yet: this store has not loaded its TackQuote form list. Pick the form again in the TackQuote form block, or ask a store manager to open TackQuote → Settings → Forms once.', 'tackquote' ) . '</em></p>';

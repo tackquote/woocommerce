@@ -136,6 +136,10 @@ check( 'the block refuses a saved link of the wrong shape', '' === $gf->render_b
 check( 'the shortcode is registered as tackquote_form', 'tackquote_form' === Tack_General_Forms::SHORTCODE );
 // W1: only this store's workspace, as named by the last list read.
 check( 'a link into another TackQuote workspace renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/other/contact-us?embed=1' ) ) );
+$GLOBALS['TACK_CAPS'] = array( 'edit_posts', 'manage_woocommerce' );
+$gf_other             = $gf->shortcode( array( 'url' => 'https://tackquote.com/f/other/contact-us?embed=1' ) );
+check( 'a well-formed link into a workspace absent from a non-empty known list gets the "not one TackQuote issued" line, never the Settings hint', false !== strpos( $gf_other, 'not one TackQuote issued' ) && false === strpos( $gf_other, 'Forms once' ) && false === strpos( $gf_other, '<iframe' ), $gf_other );
+$GLOBALS['TACK_CAPS'] = array();
 tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array() );
 check( 'with no workspace known yet, a saved link renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) ) );
 $GLOBALS['TACK_CAPS'] = array( 'edit_posts' );
