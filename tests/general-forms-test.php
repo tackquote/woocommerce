@@ -140,7 +140,15 @@ tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array() );
 check( 'with no workspace known yet, a saved link renders nothing', '' === $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) ) );
 $GLOBALS['TACK_CAPS'] = array( 'edit_posts' );
 $gf_first = $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) );
-check( 'with no workspace known yet, editors are told to open Settings → Forms once', false !== strpos( $gf_first, 'open TackQuote → Settings → Forms once' ) && false === strpos( $gf_first, '<iframe' ) );
+check( 'with no workspace known yet, an editor without store settings is not sent to a page they cannot open', false === strpos( $gf_first, 'open TackQuote → Settings → Forms once, so' ) && false !== strpos( $gf_first, 'ask a store manager' ) && false === strpos( $gf_first, '<iframe' ), $gf_first );
+$GLOBALS['TACK_CAPS'] = array( 'edit_posts', 'manage_woocommerce' );
+$gf_first = $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1' ) );
+check( 'with no workspace known yet, a store manager is told to open Settings → Forms once', false !== strpos( $gf_first, 'open TackQuote → Settings → Forms once' ) && false === strpos( $gf_first, '<iframe' ), $gf_first );
+$gf_bad = $gf->shortcode( array( 'url' => 'https://evil.example/f/acme/contact-us?embed=1' ) );
+check( 'with no workspace known yet, a malformed link still gets the "not one TackQuote issued" line, not the Settings hint', false !== strpos( $gf_bad, 'not one TackQuote issued' ) && false === strpos( $gf_bad, 'Settings → Forms once' ), $gf_bad );
+$GLOBALS['TACK_CAPS'] = array( 'edit_posts' );
+$gf_bad = $gf->shortcode( array( 'url' => 'https://tackquote.com/f/acme/contact-us?embed=1&next=x' ) );
+check( 'with no workspace known yet, a malformed link for an editor gets the "not one TackQuote issued" line', false !== strpos( $gf_bad, 'not one TackQuote issued' ) && false === strpos( $gf_bad, 'Forms once' ), $gf_bad );
 $GLOBALS['TACK_CAPS'] = array();
 tack_test_set_option( Tack_General_Forms::OPTION_WORKSPACES, array( 'acme' ) );
 

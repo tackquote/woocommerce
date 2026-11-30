@@ -279,16 +279,23 @@ class Tack_General_Forms {
 
 	/**
 	 * What a refused link renders: nothing for shoppers, one line for people who can edit
-	 * the page.
+	 * the page, worded for why it was refused and for what this editor can do about it.
 	 *
+	 * @param bool $workspace_unknown True only for a well-formed link refused because no
+	 *                                list read has named this store's workspace yet.
 	 * @return string
 	 */
-	private static function refused_html() {
+	private static function refused_html( $workspace_unknown = false ) {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return '';
 		}
-		if ( array() === self::known_workspaces() ) {
-			return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown yet: open TackQuote → Settings → Forms once, so this store learns which TackQuote forms are yours.', 'tackquote' ) . '</em></p>';
+		if ( $workspace_unknown && array() === self::known_workspaces() ) {
+			// TackQuote → Settings → Forms is behind Tack_Settings::CAPABILITY (manage_woocommerce);
+			// an editor without it can still load the list by picking the form in the block.
+			if ( current_user_can( 'manage_woocommerce' ) ) {
+				return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown yet: open TackQuote → Settings → Forms once, so this store learns which TackQuote forms are yours.', 'tackquote' ) . '</em></p>';
+			}
+			return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown yet: this store has not loaded its TackQuote form list. Pick the form again in the TackQuote form block, or ask a store manager to open TackQuote → Settings → Forms once.', 'tackquote' ) . '</em></p>';
 		}
 		return '<p class="tackquote-general-form-refused"><em>' . esc_html__( 'This TackQuote form is not shown: its link is not one TackQuote issued for this store. Pick the form again in the TackQuote form block, or copy its shortcode from TackQuote → Settings → Forms.', 'tackquote' ) . '</em></p>';
 	}
@@ -325,8 +332,11 @@ class Tack_General_Forms {
 		// Otherwise the saved link, and only from THIS store's TackQuote workspace: the
 		// workspace slugs the last successful list read named (Fable W1).
 		$checked = self::validate_embed_url( is_string( $url ) ? trim( $url ) : $url, $api );
-		if ( '' === $checked || ! in_array( self::workspace_of( $checked ), self::known_workspaces(), true ) ) {
+		if ( '' === $checked ) {
 			return self::refused_html();
+		}
+		if ( ! in_array( self::workspace_of( $checked ), self::known_workspaces(), true ) ) {
+			return self::refused_html( true );
 		}
 		return self::iframe_html( $checked, sanitize_text_field( (string) $name ) );
 	}
