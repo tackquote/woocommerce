@@ -422,41 +422,39 @@ class Tack_General_Forms {
 		if ( function_exists( 'wp_set_script_translations' ) ) {
 			wp_set_script_translations( self::EDITOR_SCRIPT, 'tackquote' );
 		}
-		register_block_type(
-			self::BLOCK,
-			// WP_Block_Type declares `$api_version` as an int (default 1) and block.json's
-			// `apiVersion` reaches it as a number, but the constructor's docblock, which the
-			// stubs follow, says string. The int is what core stores; only this argument's
-			// shape is ignored.
-			// @phpstan-ignore argument.type
-			array(
-				'api_version'     => 3,
-				'title'           => __( 'TackQuote form', 'tackquote' ),
-				'description'     => __( 'Shows one of your TackQuote forms. TackQuote checks and receives every submission.', 'tackquote' ),
-				'icon'            => 'feedback',
-				'category'        => 'widgets',
-				'editor_script'   => self::EDITOR_SCRIPT,
-				'render_callback' => array( $this, 'render_block' ),
-				'attributes'      => array(
-					'formId'   => array(
-						'type'    => 'string',
-						'default' => '',
-					),
-					'formName' => array(
-						'type'    => 'string',
-						'default' => '',
-					),
-					'embedUrl' => array(
-						'type'    => 'string',
-						'default' => '',
-					),
+		// WP_Block_Type declares `$api_version` as an int (default 1) and block.json's
+		// `apiVersion` reaches it as a number, so 3 stays an int. The constructor's docblock,
+		// which the static-analysis stubs follow, says string; the arguments are therefore
+		// typed as a plain array here rather than checked against that docblock.
+		/** @var array<string, mixed> $block_args */
+		$block_args = array(
+			'api_version'     => 3,
+			'title'           => __( 'TackQuote form', 'tackquote' ),
+			'description'     => __( 'Shows one of your TackQuote forms. TackQuote checks and receives every submission.', 'tackquote' ),
+			'icon'            => 'feedback',
+			'category'        => 'widgets',
+			'editor_script'   => self::EDITOR_SCRIPT,
+			'render_callback' => array( $this, 'render_block' ),
+			'attributes'      => array(
+				'formId'   => array(
+					'type'    => 'string',
+					'default' => '',
 				),
-				'supports'        => array(
-					'html'  => false,
-					'align' => array( 'wide', 'full' ),
+				'formName' => array(
+					'type'    => 'string',
+					'default' => '',
 				),
-			)
+				'embedUrl' => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+			),
+			'supports'        => array(
+				'html'  => false,
+				'align' => array( 'wide', 'full' ),
+			),
 		);
+		register_block_type( self::BLOCK, $block_args );
 	}
 
 	// ── The form list (wp-admin and the block editor only) ───────────────────
