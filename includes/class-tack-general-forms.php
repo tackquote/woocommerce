@@ -268,11 +268,10 @@ class Tack_General_Forms {
 			(int) self::MAX_HEIGHT
 		);
 
-		// wp_get_inline_script_tag() (WordPress 5.7+) runs the `wp_inline_script_attributes`
-		// filter, which is where a Content-Security-Policy plugin adds its nonce.
-		$tag = function_exists( 'wp_get_inline_script_tag' )
-			? wp_get_inline_script_tag( $script )
-			: '<script>' . $script . '</script>';
+		// wp_get_inline_script_tag() (WordPress 5.7+; this plugin requires 6.4) runs the
+		// `wp_inline_script_attributes` filter, which is where a Content-Security-Policy
+		// plugin adds its nonce.
+		$tag = wp_get_inline_script_tag( $script );
 
 		return '<div class="tackquote-general-form-wrap">' . $iframe . $tag . '</div>';
 	}
@@ -331,7 +330,7 @@ class Tack_General_Forms {
 		}
 
 		// Otherwise the saved link, and only from THIS store's TackQuote workspace: the
-		// workspace slugs the last successful list read named (Fable W1).
+		// workspace slugs the last successful list read named.
 		$checked = self::validate_embed_url( is_string( $url ) ? trim( $url ) : $url, $api );
 		if ( '' === $checked ) {
 			return self::refused_html();
@@ -425,6 +424,11 @@ class Tack_General_Forms {
 		}
 		register_block_type(
 			self::BLOCK,
+			// WP_Block_Type declares `$api_version` as an int (default 1) and block.json's
+			// `apiVersion` reaches it as a number, but the constructor's docblock, which the
+			// stubs follow, says string. The int is what core stores; only this argument's
+			// shape is ignored.
+			// @phpstan-ignore argument.type
 			array(
 				'api_version'     => 3,
 				'title'           => __( 'TackQuote form', 'tackquote' ),
@@ -508,7 +512,7 @@ class Tack_General_Forms {
 	/** Transient remembering the last forced read by someone who cannot manage the store. */
 	const FORCED_READ_TRANSIENT = 'tack_quotes_general_forms_forced';
 
-	/** Seconds between forced reads for people who cannot manage the store (Fable W2). */
+	/** Seconds between forced reads for people who cannot manage the store. */
 	const FORCED_READ_INTERVAL = 30;
 
 	/**

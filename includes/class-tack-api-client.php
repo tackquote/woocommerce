@@ -51,8 +51,7 @@ class Tack_Api_Client {
 	 * The seller's TackQuote General forms, for the block picker and the Forms tab.
 	 *
 	 * `GET /integrations/woocommerce/general-forms` → `{forms: [{id, name, slug, embedUrl}]}`
-	 * (UNVERIFIED: the TackQuote side of this route ships with this release; contract from
-	 * the TackQuote team). Asked only in wp-admin and the block editor, never while a
+	 * Asked only in wp-admin and the block editor, never while a
 	 * shopper's page renders. A success is kept for five minutes, for the same key only;
 	 * a failure is not kept, so the seller's "try again" really asks again. Only entries
 	 * whose link passes Tack_General_Forms::validate_embed_url() are returned.

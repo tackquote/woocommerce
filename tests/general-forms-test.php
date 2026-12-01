@@ -74,6 +74,10 @@ check( 'no website host is derived from a host without api.', '' === Tack_Genera
 $gf_html = Tack_General_Forms::iframe_html( 'https://tackquote.com/f/acme/contact-us?embed=1', 'Trade <script>alert(1)</script> "enquiry"' );
 check( 'the iframe frames the checked link', false !== strpos( $gf_html, 'src="https://tackquote.com/f/acme/contact-us?embed=1"' ), $gf_html );
 check( 'the iframe id is tackquote-form-<slug>-<8 hex>', 1 === preg_match( '/id="tackquote-form-contact-us-[0-9a-f]{8}"/', $gf_html ) );
+add_filter( 'wp_inline_script_attributes', $gf_nonce_cb = function ( $attrs ) { $attrs['nonce'] = 'n0nce'; return $attrs; } );
+$gf_nonce_html = Tack_General_Forms::iframe_html( 'https://tackquote.com/f/acme/contact-us?embed=1', 'Contact' );
+remove_filter( 'wp_inline_script_attributes', $gf_nonce_cb );
+check( 'the height listener goes out through wp_get_inline_script_tag(), so a CSP plugin can add its nonce', 1 === preg_match( '/<script nonce="n0nce">[^<]*tackquote:form-height/', $gf_nonce_html ), $gf_nonce_html );
 check( 'the iframe is sandboxed exactly as the contract says', false !== strpos( $gf_html, 'sandbox="allow-scripts allow-forms allow-same-origin allow-popups"' ) );
 check( 'the iframe sends only the origin as referrer', false !== strpos( $gf_html, 'referrerpolicy="strict-origin-when-cross-origin"' ) );
 check( 'the iframe loads lazily', false !== strpos( $gf_html, 'loading="lazy"' ) );
