@@ -422,12 +422,21 @@ class Tack_General_Forms {
 		if ( function_exists( 'wp_set_script_translations' ) ) {
 			wp_set_script_translations( self::EDITOR_SCRIPT, 'tackquote' );
 		}
-		// WP_Block_Type declares `$api_version` as an int (default 1) and block.json's
-		// `apiVersion` reaches it as a number, so 3 stays an int. The constructor's docblock,
-		// which the static-analysis stubs follow, says string; the arguments are therefore
-		// typed as a plain array here rather than checked against that docblock.
-		/** @var array<string, mixed> $block_args */
-		$block_args = array(
+		register_block_type( self::BLOCK, $this->block_args() );
+	}
+
+	/**
+	 * The block's registration arguments.
+	 *
+	 * WP_Block_Type declares `$api_version` as an int (default 1) and block.json's
+	 * `apiVersion` reaches it as a number, so 3 stays an int. The constructor's docblock,
+	 * which the static-analysis stubs follow, says string; returning a plain array keeps
+	 * the value core stores rather than the docblock's type.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function block_args() {
+		return array(
 			'api_version'     => 3,
 			'title'           => __( 'TackQuote form', 'tackquote' ),
 			'description'     => __( 'Shows one of your TackQuote forms. TackQuote checks and receives every submission.', 'tackquote' ),
@@ -454,7 +463,6 @@ class Tack_General_Forms {
 				'align' => array( 'wide', 'full' ),
 			),
 		);
-		register_block_type( self::BLOCK, $block_args );
 	}
 
 	// ── The form list (wp-admin and the block editor only) ───────────────────
