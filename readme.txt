@@ -447,7 +447,7 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 == Changelog ==
 
 = 1.17.0 =
-Released 2026-11-27. Full notes are in `changelog.txt`.
+Released 2026-12-01. Full notes are in `changelog.txt`.
 
 * **Your TackQuote forms on any page.** Add the "TackQuote form" block, or paste a `[tackquote_form]` shortcode from TackQuote → Settings → Forms, to show a form you built in TackQuote (Forms). The form opens from TackQuote inside the page, and TackQuote checks and receives every submission.
 

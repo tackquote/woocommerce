@@ -2,7 +2,7 @@ TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newe
 The latest releases are listed in readme.txt.
 
 = 1.17.0 =
-Released 2026-11-27.
+Released 2026-12-01.
 
 * **Your TackQuote General forms on any page.** A General form is one you build in TackQuote under Forms, for any purpose. The new "TackQuote form" block (`tackquote/general-form`) lists your forms in its settings; the shortcode `[tackquote_form id="…" url="…" title="…"]` does the same, and TackQuote → Settings → Forms lists each form with its shortcode to copy. The form is shown in an iframe loaded from the TackQuote website, which runs the form, its spam check and its limits, and receives the submission: nothing a visitor types reaches WordPress, and no new submit route is added to this site.
 * The list comes from `GET /integrations/woocommerce/general-forms` (headers only), asked only in wp-admin and the block editor, at most once in five minutes, never while a shopper's page renders. A refused key, a missing scope or an unreachable TackQuote is said in the same words as elsewhere in the plugin.

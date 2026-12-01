@@ -14,8 +14,8 @@
  *   · the block "TackQuote form" (`tackquote/general-form`), whose picker lists the forms;
  *   · TackQuote → Settings → Forms, which lists the forms with a shortcode to copy.
  *
- * The form list comes from `GET /integrations/woocommerce/general-forms` (UNVERIFIED until
- * the TackQuote side ships; contract: `{forms: [{id, name, slug, embedUrl}]}`), asked only
+ * The form list comes from `GET /integrations/woocommerce/general-forms` (contract:
+ * `{forms: [{id, name, slug, embedUrl}]}`, checked against TackQuote's live route), asked only
  * in wp-admin and the block editor, never while a shopper's page renders, and kept for at
  * most five minutes. The storefront uses the link saved in the shortcode or block.
  *
