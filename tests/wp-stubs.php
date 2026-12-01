@@ -1552,6 +1552,18 @@ if ( ! function_exists( 'add_settings_error' ) ) {
 		$GLOBALS['TACK_SETTINGS_ERRORS'][] = array( $setting, $code, $message );
 	}
 }
+if ( ! function_exists( 'wp_get_inline_script_tag' ) ) {
+	// WordPress 5.7+: wraps inline JavaScript in a <script> tag after the
+	// `wp_inline_script_attributes` filter (where a CSP plugin adds its nonce).
+	function wp_get_inline_script_tag( $data, $attributes = array() ) {
+		$attributes = apply_filters( 'wp_inline_script_attributes', $attributes, $data );
+		$attr       = '';
+		foreach ( (array) $attributes as $name => $value ) {
+			$attr .= ' ' . $name . '="' . htmlspecialchars( (string) $value, ENT_QUOTES ) . '"';
+		}
+		return '<script' . $attr . '>' . $data . "</script>\n";
+	}
+}
 if ( ! function_exists( 'wp_add_inline_script' ) ) {
 	function wp_add_inline_script( $handle, $data, $position = 'after' ) {
 		$GLOBALS['TACK_INLINE_SCRIPTS'][ $handle ][] = $data;

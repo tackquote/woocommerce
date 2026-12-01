@@ -18,6 +18,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * behind". Anything added to `activate()` has to be added here in the same change.
  */
 $tack_quotes_options = array(
+	// Workspaces the TackQuote General forms list named (Tack_General_Forms::OPTION_WORKSPACES) — 1.17.0.
+	'tack_quotes_general_forms_workspaces',
 	'tack_quotes_api_key',
 	'tack_quotes_api_url',
 	'tack_quotes_button_label',
@@ -210,6 +212,10 @@ $tack_quotes_transients = array(
 	'tack_quotes_rest_keys_status',
 	// Why the last shopper's quote request failed, for administrators (Tack_Widget::FAILURE_TRANSIENT) — 1.12.0.
 	'tack_quotes_storefront_failure',
+	// The seller's General forms list for the block picker and Forms tab (Tack_Api_Client::GENERAL_FORMS_TRANSIENT) — 1.17.0.
+	'tack_quotes_general_forms',
+	// A non-manager's last forced read of that list (Tack_General_Forms::FORCED_READ_TRANSIENT) — 1.17.0.
+	'tack_quotes_general_forms_forced',
 );
 
 /**
