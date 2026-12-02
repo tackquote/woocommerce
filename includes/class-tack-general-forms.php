@@ -260,7 +260,7 @@ class Tack_General_Forms {
 
 		$json   = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 		$script = sprintf(
-			'(function(){var f=document.getElementById(%1$s),o=%2$s;if(!f||!window.addEventListener){return;}window.addEventListener("message",function(e){if(e.origin!==o||e.source!==f.contentWindow){return;}var d=e.data;if(!d||typeof d!=="object"||d.type!==%3$s){return;}var h=d.height;if(typeof h!=="number"||!isFinite(h)){return;}f.style.height=Math.min(%5$d,Math.max(%4$d,Math.ceil(h)))+"px";});})();',
+			'(function(){var f=document.getElementById(%1$s),o=%2$s;if(!f||!window.addEventListener){return;}window.addEventListener("message",function(e){if(e.origin!==o||e.source!==f.contentWindow){return;}var d=e.data;if(!d||typeof d!=="object"||d.type!==%3$s){return;}var h=d.height;if(typeof h!=="number"||!isFinite(h)){return;}f.style.minHeight="0";f.style.height=Math.min(%5$d,Math.max(%4$d,Math.ceil(h)))+"px";});})();',
 			wp_json_encode( $id, $json ),
 			wp_json_encode( $origin, $json ),
 			wp_json_encode( self::HEIGHT_MESSAGE, $json ),
