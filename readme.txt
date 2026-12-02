@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,11 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.17.1 =
+Released 2026-12-02. Full notes are in `changelog.txt`.
+
+* Fixed: a TackQuote form on your page now shrinks to fit a short form, or the confirmation after sending, instead of keeping 640 px of empty space.
+
 = 1.17.0 =
 Released 2026-12-01. Full notes are in `changelog.txt`.
 
@@ -486,6 +491,9 @@ Released 2026-10-26. Full notes are in `changelog.txt`.
 Notes for 1.12.0 and earlier releases are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.17.1 =
+A TackQuote form on your page shrinks to fit a short form or its confirmation.
 
 = 1.17.0 =
 Adds the "TackQuote form" block and `[tackquote_form]` shortcode for your TackQuote forms. Nothing changes until you place one.

@@ -1,6 +1,11 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.17.1 =
+Released 2026-12-02.
+
+* Fixed: a TackQuote form framed on a page kept the iframe's starting height of 640 px as a minimum, so a short form, or the confirmation shown after sending, left empty space below it. The first height message from the form now lifts that starting minimum; the listener's checks (TackQuote's origin, that iframe, the message type, a finite number) and its 100–10,000 px clamp are unchanged.
+
 = 1.17.0 =
 Released 2026-12-01.
 

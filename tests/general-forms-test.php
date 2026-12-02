@@ -88,6 +88,8 @@ check( 'the listener checks the message came from this iframe', false !== strpos
 check( 'the listener checks the message type', false !== strpos( $gf_html, 'd.type!=="tackquote:form-height"' ) );
 check( 'the listener accepts only a finite number', false !== strpos( $gf_html, 'typeof h!=="number"||!isFinite(h)' ) );
 check( 'the listener clamps to 100..10000', false !== strpos( $gf_html, 'Math.min(10000,Math.max(100,' ) );
+$gf_reset = strpos( $gf_html, 'f.style.minHeight="0";f.style.height=Math.min(10000,Math.max(100,' );
+check( 'the first valid height message lifts the 640 px starting min-height, after every check', false !== $gf_reset && $gf_reset > strpos( $gf_html, 'typeof h!=="number"||!isFinite(h)' ) && $gf_reset > strpos( $gf_html, 'e.source!==f.contentWindow' ) );
 check( 'two embeds of one form get different ids', Tack_General_Forms::iframe_html( 'https://tackquote.com/f/a/b?embed=1', 'x' ) !== Tack_General_Forms::iframe_html( 'https://tackquote.com/f/a/b?embed=1', 'x' ) );
 
 // ── shortcode and block ─────────────────────────────────────────────────────
