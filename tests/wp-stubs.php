@@ -15,6 +15,22 @@
 
 $GLOBALS['TACK_REGISTERED_PAGES'] = array();
 
+// WordPress itself polyfills mb_substr()/mb_strlen() for UTF-8 when PHP lacks mbstring
+// (wp-includes/compat.php, _mb_substr() and _mb_strlen()). The official php:8.6 Docker
+// images no longer build mbstring by default, so the suites model that WordPress fallback.
+if ( ! function_exists( 'mb_substr' ) ) {
+	function mb_substr( $str, $start, $length = null, $encoding = null ) {
+		$chars = preg_split( '//u', (string) $str, -1, PREG_SPLIT_NO_EMPTY );
+		return implode( '', array_slice( is_array( $chars ) ? $chars : array(), $start, $length ) );
+	}
+}
+if ( ! function_exists( 'mb_strlen' ) ) {
+	function mb_strlen( $str, $encoding = null ) {
+		$chars = preg_split( '//u', (string) $str, -1, PREG_SPLIT_NO_EMPTY );
+		return is_array( $chars ) ? count( $chars ) : 0;
+	}
+}
+
 function admin_url( $path = '' ) { return 'https://shop.example/wp-admin/' . $path; }
 // Like core's esc_url(): characters a URL cannot carry are removed and `'` is encoded, so
 // an unescaped attribute cannot pass by accident. (`&` is left alone: core turns it into

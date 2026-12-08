@@ -275,7 +275,9 @@ tack_test_clear_filter_returns();
 
 // ── Audit L-4 (assigned to W6): no guest email in the page's inline script ──
 $tack_email_of = new ReflectionMethod( 'Tack_Widget', 'current_customer_email' );
-$tack_email_of->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+	$tack_email_of->setAccessible( true );
+}
 $GLOBALS['TACK_WC_CUSTOMER'] = new class() {
 	/** @return string */
 	public function get_billing_email() {

@@ -320,7 +320,9 @@ function tack_parity_capture( $fn ) {
  */
 function tack_parity_call( $obj, $method, $args = array() ) {
 	$m = new ReflectionMethod( $obj, $method );
-	$m->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$m->setAccessible( true );
+	}
 	return $m->invokeArgs( $obj, $args );
 }
 

@@ -275,7 +275,9 @@ function tack_quotes_test_assert_payload( $payload, $order ) {
 
 	$sync       = new Tack_Order_Sync();
 	$key_method = new ReflectionMethod( $sync, 'idempotency_key' );
-	$key_method->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$key_method->setAccessible( true );
+	}
 
 	$fresh               = $payload;
 	$fresh['modifiedAt'] = '1999-01-01T00:00:00+00:00';
@@ -305,7 +307,9 @@ function tack_quotes_test_order_payload() {
 	try {
 		$sync = new Tack_Order_Sync();
 		$ref  = new ReflectionMethod( $sync, 'build_payload' );
-		$ref->setAccessible( true );
+		if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+			$ref->setAccessible( true );
+		}
 
 		$failures = tack_quotes_test_assert_payload(
 			$ref->invoke( $sync, wc_get_order( $fixture['order']->get_id() ) ),

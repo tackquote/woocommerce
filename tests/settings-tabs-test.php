@@ -212,7 +212,9 @@ check( 'Studio QA P3: no Connect with TackQuote button for a shop manager', fals
 // The page itself needs manage_woocommerce; the tab's own rule is pinned directly.
 $GLOBALS['TACK_CAPS'] = array( 'manage_options' );
 $tabs_conn            = new ReflectionMethod( 'Tack_Settings', 'render_connection_tab' );
-$tabs_conn->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+	$tabs_conn->setAccessible( true );
+}
 ob_start();
 $tabs_conn->invoke( $tabs_settings );
 $tabs_mo_html = (string) ob_get_clean();

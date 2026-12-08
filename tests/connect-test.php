@@ -404,7 +404,9 @@ function tack_cx_remove() {
 	$settings->render_page();
 	ob_end_clean();
 	$prop = new ReflectionProperty( 'Tack_Settings', 'action_result' );
-	$prop->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$prop->setAccessible( true );
+	}
 	$_POST = array();
 	unset( $_GET['tab'] );
 	return $prop->getValue( $settings );

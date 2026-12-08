@@ -288,5 +288,9 @@ require __DIR__ . '/lifecycle-feedback-test.php';
 echo "\n-- General forms embed (link checks, iframe, listener, list) --\n";
 require __DIR__ . '/general-forms-test.php';
 
+// 1.17.2: WordPress 7.2 (jQuery Migrate 3.6.0) and PHP 8.6 (finfo_close deprecation).
+echo "\n-- WordPress 7.2 / PHP 8.6 readiness --\n";
+require __DIR__ . '/wp72-php86-test.php';
+
 echo $failures ? "\n$failures failure(s)\n" : "\nAll checks passed\n";
 exit( $failures ? 1 : 0 );

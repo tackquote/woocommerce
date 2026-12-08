@@ -1,6 +1,14 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.17.2 =
+Released 2026-12-08.
+
+* Ready for WordPress 7.2, WooCommerce 11.3 and PHP 8.6 (`Tested up to: 7.2`, `WC tested up to: 11.3`). `Requires at least` (6.4), `Requires PHP` (7.4) and `WC requires at least` (8.0) are unchanged.
+* The quote list page's phone layout read column headings with `$.trim()`, which jQuery 3.5 deprecated and jQuery 4 removes; WordPress 7.2 ships jQuery Migrate 3.6.0 ahead of jQuery 4. It now uses `String.prototype.trim()`.
+* Quote attachments: the file-type check called `finfo_close()`, which has done nothing since PHP 8.1 and is deprecated as of PHP 8.5. It now runs only on PHP 7.4 and 8.0, where it still releases the handle. The type check itself (extension, leading bytes and finfo must agree) is unchanged.
+* No change to anything the plugin sends to or receives from TackQuote.
+
 = 1.17.1 =
 Released 2026-12-02.
 

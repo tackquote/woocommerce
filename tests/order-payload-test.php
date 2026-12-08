@@ -237,7 +237,9 @@ function tack_sync_call( $method, array $args ) {
 		$sync = new Tack_Order_Sync();
 	}
 	$ref = new ReflectionMethod( $sync, $method );
-	$ref->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$ref->setAccessible( true );
+	}
 	return $ref->invokeArgs( $sync, $args );
 }
 

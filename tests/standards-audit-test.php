@@ -208,7 +208,9 @@ tack_test_clear_filter_returns();
 
 $tack_w7_widget  = ( new ReflectionClass( 'Tack_Widget' ) )->newInstanceWithoutConstructor();
 $tack_w7_resolve = new ReflectionMethod( 'Tack_Widget', 'resolve_purchasable' );
-$tack_w7_resolve->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+	$tack_w7_resolve->setAccessible( true );
+}
 check( 'M-3: the quote/reprice path drops a draft product', null === $tack_w7_resolve->invoke( $tack_w7_widget, new Tack_Test_W7_Product( 5, 'draft' ), 0 ) );
 $tack_w7_live = new Tack_Test_W7_Product( 5 );
 check( 'M-3: the quote/reprice path keeps a published product', $tack_w7_live === $tack_w7_resolve->invoke( $tack_w7_widget, $tack_w7_live, 0 ) );

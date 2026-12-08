@@ -505,7 +505,9 @@
 			// The remove column's heading is screen-reader text; WooCommerce's own cart
 			// gives that cell no title either.
 			if ( col && col !== 'tack-quote-page-col-remove' ) {
-				titles[ col ] = $.trim( $( this ).text() );
+				// String#trim, not $.trim: jQuery 3.5 deprecated $.trim and jQuery 4
+				// removes it (WordPress 7.2 ships jQuery Migrate 3.6.0 ahead of jQuery 4).
+				titles[ col ] = $( this ).text().trim();
 			}
 		} );
 		// WooCommerce's own cart-table cell classes beside ours, so the theme's cart
