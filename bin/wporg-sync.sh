@@ -27,7 +27,7 @@ PLUGIN_SLUG="tackquote"
 MAIN_FILE="tackquote.php"
 # Latest stable WordPress (major.minor) for the "Tested up to" check. There is no
 # network call on purpose; bump this when WordPress ships, or pass --latest-wp.
-LATEST_WP_DEFAULT="7.1"
+LATEST_WP_DEFAULT="7.2"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SELF="$ROOT/bin/$(basename "${BASH_SOURCE[0]}")"

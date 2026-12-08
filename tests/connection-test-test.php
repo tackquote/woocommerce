@@ -19,7 +19,9 @@ tack_test_set_option( 'tack_quotes_api_url', 'https://api.tackquote.test/v1' );
 $GLOBALS['TACK_CAPS'] = array( 'manage_options', 'manage_woocommerce' );
 $conn_settings        = new Tack_Settings();
 $conn_run      = new ReflectionMethod( 'Tack_Settings', 'run_connection_test' );
-$conn_run->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+	$conn_run->setAccessible( true );
+}
 
 /**
  * Run "Test connection" as the settings page does, then render the Overview.
@@ -32,7 +34,9 @@ function tack_conn_run( $settings, $run ) {
 	unset( $GLOBALS['TACK_TRANSIENTS'][ Tack_Settings::CONNECTION_CHECK ] );
 	$run->invoke( $settings );
 	$prop = new ReflectionProperty( 'Tack_Settings', 'action_result' );
-	$prop->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$prop->setAccessible( true );
+	}
 	$notice = $prop->getValue( $settings );
 	$prop->setValue( $settings, null );
 

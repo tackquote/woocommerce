@@ -253,7 +253,12 @@ class Tack_Attachments {
 			$finfo = finfo_open( FILEINFO_MIME_TYPE );
 			if ( $finfo ) {
 				$by_finfo = finfo_file( $finfo, $path );
-				finfo_close( $finfo );
+				// finfo_close() has done nothing since PHP 8.1 and is deprecated as of 8.5
+				// ("finfo objects are freed automatically", php.net). Only PHP 7.4/8.0,
+				// which this plugin still supports, need it to release the handle.
+				if ( PHP_VERSION_ID < 80100 ) {
+					finfo_close( $finfo );
+				}
 				if ( is_string( $by_finfo ) && '' !== $by_finfo && $by_finfo !== $magic ) {
 					return null;
 				}

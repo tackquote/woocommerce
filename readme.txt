@@ -3,9 +3,9 @@ Contributors: tackquote
 Tags: request a quote, quote, b2b, wholesale, woocommerce b2b
 Requires at least: 6.4
 Requires Plugins: woocommerce
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.1
+Stable tag: 1.17.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,51 +446,19 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
-= 1.17.1 =
-Released 2026-12-02. Full notes are in `changelog.txt`.
+= 1.17.2 =
+Released 2026-12-08. Full notes are in `changelog.txt`.
 
-* Fixed: a TackQuote form on your page now shrinks to fit a short form, or the confirmation after sending, instead of keeping 640 px of empty space.
+* Ready for WordPress 7.2, WooCommerce 11.3 and PHP 8.6.
+* The quote list page uses plain JavaScript where it used a jQuery helper that jQuery 4 removes.
+* Quote attachments no longer raise a PHP 8.5 or 8.6 deprecation notice when the file type is checked.
 
-= 1.17.0 =
-Released 2026-12-01. Full notes are in `changelog.txt`.
-
-* **Your TackQuote forms on any page.** Add the "TackQuote form" block, or paste a `[tackquote_form]` shortcode from TackQuote → Settings → Forms, to show a form you built in TackQuote (Forms). The form opens from TackQuote inside the page, and TackQuote checks and receives every submission.
-
-= 1.16.0 =
-Released 2026-11-26. Full notes are in `changelog.txt`.
-
-* **An optional question when you deactivate.** On a TackQuote server that offers it, "Deactivate" on Plugins asks why, with a reason, an optional note and "I would like help from TackQuote". "Skip and deactivate" is the default and sends no answer; Cancel deactivates nothing.
-
-= 1.15.0 =
-Released 2026-11-05. Full notes are in `changelog.txt`.
-
-* **Ready to take quotes after you connect.** The first time your store connects to TackQuote, "Add to Quote" on product cards and "Request a quote for your cart" switch on, beside the product-page buttons. A switch you already set is left as you set it, and a store that was connected before keeps its settings. Change them under TackQuote → Settings → Storefront.
-* The quote form's "I am buying as" now starts on "A company". Shoppers buying for themselves can still choose "An individual".
-* When the API key saved in the plugin is missing a permission TackQuote needs, the settings page, the Dashboard and the Connection tab name it (for example `quotes:write`) and say how to get a key that has it.
-* Lists of settings in the plugin's messages use your site language's separators.
-
-= 1.14.0 =
-Released 2026-10-31. Full notes are in `changelog.txt`.
-
-* **Faster storefront pages.** Product pages and listings keep TackQuote's answers for one to two minutes per customer and currency; the cart, checkout, the quote list's re-pricing and every limit check still ask TackQuote live. On sites without a persistent object cache, those answers are stored as short-lived transients in `wp_options` (60 to 120 seconds), removed when read again after expiry or by WordPress's daily cleanup, which the plugin also runs at most once an hour.
-
-= 1.13.1 =
-Released 2026-10-27. Full notes are in `changelog.txt`.
-
-* Fixed: a signed-in customer whose WordPress account the seller linked to their TackQuote buyer is no longer shown to the seller as "Requester not verified" on their quote requests. On a TackQuote server that offers it, the request names the signed-in WordPress user; a guest's request is unchanged.
-
-= 1.13.0 =
-Released 2026-10-26. Full notes are in `changelog.txt`.
-
-* **One source for each setting.** On a TackQuote server that offers it, order sync, TackQuote prices, order limits, the buyer group badge, tax exemption and the wholesale form are saved in TackQuote, whether you change them in TackQuote or on the plugin's own tabs, which keep every 1.12.0 setting. Buyer groups and wholesale forms are picked from TackQuote's lists: nothing to copy by hand. Each switch can also be turned off for this store only.
-* **Link your TackQuote account in one click** from TackQuote → Dashboard (sign in and confirm); the link code stays as a fallback.
-* **TackQuote menu**: Dashboard and Settings (tabs inside). Shop managers can now change the Storefront, B2B pricing, Buyer groups and Forms tabs (written to TackQuote where it keeps them); Connection and Order sync stay administrator-only. The pasted key moved under Advanced on the Connection tab.
-* Fixed: on phones, "Add to Quote" in product cards takes less side padding, so it fits beside a theme's wide buttons (Twenty Twenty-Five).
-* Fixed: the quote form asks the seller's own registration questions, so a seller with a required question no longer gets every request refused. The order-sync box no longer shows ticked before it was ever saved.
-
-Notes for 1.12.0 and earlier releases are in `changelog.txt` in the plugin folder.
+Notes for 1.17.1 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.17.2 =
+Ready for WordPress 7.2 and PHP 8.6.
 
 = 1.17.1 =
 A TackQuote form on your page shrinks to fit a short form or its confirmation.

@@ -134,7 +134,9 @@ if ( function_exists( 'tack_tabs_render_net_terms' ) && function_exists( 'tack_t
 	tack_test_set_option( 'tack_quotes_api_key', 'tk_test_key' );
 	tack_test_set_logged_in( true, 'buyer@trade-customer.test' );
 	$tack_std_standing         = new ReflectionMethod( 'Tack_Storefront_Forms', 'net_terms_standing_html' );
-	$tack_std_standing->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$tack_std_standing->setAccessible( true );
+	}
 	Tack_Net_Terms_Standing::reset_request_cache();
 	tack_test_reset_transients();
 	$tack_std_raw = $tack_std_standing->invoke( new Tack_Storefront_Forms( new Tack_Test_Forms_Client( array( 'storefront/v1/net-terms' => tack_tabs_standing() ) ) ) );
@@ -150,8 +152,12 @@ if ( isset( $simple, $variable ) ) {
 	$tack_std_widget = new Tack_Widget();
 	$tack_std_card   = new ReflectionMethod( 'Tack_Widget', 'card_button_html' );
 	$tack_std_allow  = new ReflectionMethod( 'Tack_Widget', 'card_button_allowed_html' );
-	$tack_std_card->setAccessible( true );
-	$tack_std_allow->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$tack_std_card->setAccessible( true );
+	}
+	if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+		$tack_std_allow->setAccessible( true );
+	}
 	$tack_std_html = $tack_std_card->invoke( $tack_std_widget, $simple ) . $tack_std_card->invoke( $tack_std_widget, $variable );
 	$tack_std_out  = tack_std_outside_allowlist( $tack_std_html, $tack_std_allow->invoke( null ) );
 	check( 'card control: the button and the choose-options link are within card_button_allowed_html()', false !== strpos( $tack_std_html, '<button' ) && false !== strpos( $tack_std_html, '<a ' ) && array() === $tack_std_out, implode( ', ', $tack_std_out ) );

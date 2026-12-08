@@ -629,7 +629,9 @@ check( 'an ordinary order gets no quote ref', '' === $plain->get_meta( '_tackquo
 // ── 11. Order sync carries tackQuoteRef only when set ───────────────────────
 $sync = new Tack_Order_Sync();
 $rm   = new ReflectionMethod( $sync, 'build_payload' );
-$rm->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+	$rm->setAccessible( true );
+}
 $linked = new WC_Order( array( 'id' => 601 ) );
 $linked->update_meta_data( '_tackquote_quote_ref', TACK_QC_REF );
 $payload = $rm->invoke( $sync, $linked );

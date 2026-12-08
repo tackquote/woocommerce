@@ -63,7 +63,9 @@ check( 'designed form: a REQUIRED address with only the prefill still asks for i
 
 // ── Embed claim with a refused key ──────────────────────────────────────────
 $qa2_claim = new ReflectionMethod( 'Tack_Embed_Admin', 'claim_result' );
-$qa2_claim->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { // setAccessible() is a no-op since 8.1 and deprecated in 8.5.
+	$qa2_claim->setAccessible( true );
+}
 check( 'embed claim: a 401 (the store\'s key refused) is "disconnected", not "did not answer"', 'disconnected' === $qa2_claim->invoke( null, new WP_Error( 'tack_http', 'x', array( 'status' => 401 ) ) ) );
 check( 'embed claim: no key is "disconnected"', 'disconnected' === $qa2_claim->invoke( null, new WP_Error( 'tack_no_key', 'x' ) ) );
 check( 'embed claim: a 403 stays the claim\'s own refusal', 'refused' === $qa2_claim->invoke( null, new WP_Error( 'tack_http', 'x', array( 'status' => 403 ) ) ) );
