@@ -16,8 +16,12 @@
 $GLOBALS['TACK_REGISTERED_PAGES'] = array();
 
 // WordPress itself polyfills mb_substr()/mb_strlen() for UTF-8 when PHP lacks mbstring
-// (wp-includes/compat.php, _mb_substr() and _mb_strlen()). The official php:8.6 Docker
-// images no longer build mbstring by default, so the suites model that WordPress fallback.
+// (wp-includes/compat.php, _mb_substr() and _mb_strlen()), so the suites model that fallback.
+// Why it matters here: `php -m` in the official php:8.6-cli image (PHP 8.6.0, digest
+// sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13, run 2026-12-08)
+// lists no mbstring, and tests/run.php died on mb_substr() there. UNVERIFIED: why upstream
+// dropped it (a third-party post says docker-library stopped installing oniguruma for 8.6);
+// the docker-library/php changelog was not checked.
 if ( ! function_exists( 'mb_substr' ) ) {
 	function mb_substr( $str, $start, $length = null, $encoding = null ) {
 		$chars = preg_split( '//u', (string) $str, -1, PREG_SPLIT_NO_EMPTY );
