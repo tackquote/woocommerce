@@ -40,7 +40,7 @@ bash scripts/package.sh dist               # builds from git HEAD -> dist/tackqu
                                            # (check out the tag first if main has moved on)
 
 # Release notes = this version's changelog section from readme.txt.
-awk -v v="= $V =" '$0==v {f=1; next} /^= [0-9]/ {f=0} f' readme.txt > "/tmp/tackquote-$V-notes.md"
+awk -v v="= $V =" '$0==v {f=1; next} f && /^(= [0-9]|== )/ {exit} f' readme.txt > "/tmp/tackquote-$V-notes.md"
 
 gh release create "v$V" dist/tackquote.zip -R tackquote/woocommerce \
   --title "$V" --notes-file "/tmp/tackquote-$V-notes.md"
