@@ -1,6 +1,15 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.17.4 =
+Released 2026-12-22.
+
+* Wholesale and net-terms application forms: a stylesheet of their own, `assets/css/tack-storefront-forms.css`. Labels sit above their fields; the form is one column under 600px of its own width and two above it (a container query, so a narrow sidebar or page column gets one column too); short fields (names, phone, email, city, postal code, country, select menus) share a row on wide screens, long ones span it; every control is at least 44px tall and the full width of its cell; required marks are red, "(optional)" is muted; the address is one boxed group with its own heading; check boxes and their labels are 44px targets; and focus shows a 2px ring.
+* Theme-friendly: every rule sits under the form's root class `.tackquote-storefront-form` and inside `:where()`, so each weighs one class and a theme can restyle it. Fonts, text colour, input backgrounds and the submit button come from the theme. Only the focus ring, the invalid-field outline, the check-box rows and the button's height weigh two classes, so a theme's `:focus { outline: none }` or `label { display: block }` cannot undo them. The one `!important` keeps `[hidden]` elements hidden, which an author `display` rule would otherwise reveal. Colours and sizes are CSS custom properties (`--tackquote-form-*`).
+* Inline errors: a refused application now marks the field it is about. The control gets `aria-invalid="true"` and an error message under it whose id is in its `aria-describedby`, beside the notice above the form. No new translatable text.
+* The stylesheet is enqueued only on a page whose content has `[tackquote_wholesale_application]` or `[tackquote_net_terms_application]`, or on an enabled wholesale or net-terms My Account tab, versioned with the plugin. It replaces the 1.17.0 inline rule that kept the seller-calendar hint hidden.
+* No change to anything the plugin sends to or receives from TackQuote.
+
 = 1.17.3 =
 Released 2026-12-22.
 
