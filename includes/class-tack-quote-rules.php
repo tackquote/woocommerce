@@ -223,8 +223,13 @@ class Tack_Quote_Rules {
 			$this->memo[ $key ] = is_array( $cached['rule'] ) ? $cached['rule'] : null;
 			return $this->memo[ $key ];
 		}
-		if ( 'unavailable' === $cached || ! $ask || false !== get_transient( self::DOWN_TRANSIENT ) ) {
-			// No call now (a recent failure, the breaker, or a listing card): the last answer.
+		if ( ! $ask && 'unavailable' !== $cached ) {
+			// A listing card: the last answer, NOT memoised, so the product page's own
+			// lookup later in this request still asks.
+			return $this->last_known( $last_key );
+		}
+		if ( 'unavailable' === $cached || false !== get_transient( self::DOWN_TRANSIENT ) ) {
+			// No call now (a recent failure, or the breaker): the last answer.
 			$this->memo[ $key ] = $this->last_known( $last_key );
 			return $this->memo[ $key ];
 		}

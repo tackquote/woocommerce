@@ -15,6 +15,7 @@
  *   W16 category_ids: cut at 50 instead of sending none     -> "more than 50: no list" red
  *   W17 store_api_cart_errors: add no error                 -> "the Blocks checkout is refused" red
  *   W18 price_html: ask from a listing card                 -> "a listing card never asks" red
+ *   W19 rule_for: memoise a listing card's cache-only read  -> "once looked up, a listing card hides the price" red
  *
  * Included by tests/run.php. Uses check() from there.
  */
