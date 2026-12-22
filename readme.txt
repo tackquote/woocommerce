@@ -451,6 +451,7 @@ Released 2026-12-23. Full notes are in `changelog.txt`.
 
 * Quote rules you set in TackQuote now apply in your store: make a product category quote-only, hide its price, or let one company or buyer group buy what others must quote.
 * A quote-only product cannot be added to the cart or checked out, from any page or the block cart.
+* A product with a hidden price shows "Price on request" but can still be bought; its price shows in the cart.
 * If TackQuote cannot be reached, your store keeps working exactly as before.
 
 = 1.17.4 =
