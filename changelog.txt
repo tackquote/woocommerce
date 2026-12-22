@@ -1,7 +1,8 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
-= Unreleased =
+= 1.17.3 =
+Released 2026-12-22.
 
 * Ready for WooCommerce 11.4 (`WC tested up to: 11.4`; 11.4.1, released 2026-12-17, is the current WooCommerce on wordpress.org). Checked against WooCommerce's 11.4 developer notes and its block-integration hook-timing advisory: the plugin's cart block hook (`woocommerce_blocks_cart_block_registration`) is one the advisory lists as unaffected, and its payment method block registers on `woocommerce_blocks_payment_method_type_registration`, which the advisory does not change.
 * `Tested up to: 7.2` is unchanged: 7.2 is the current WordPress (api.wordpress.org version check).

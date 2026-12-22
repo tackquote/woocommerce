@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.2
+Stable tag: 1.17.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,8 +446,14 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.17.3 =
+Released 2026-12-22. Full notes are in `changelog.txt`.
+
+* Ready for WooCommerce 11.4.
+* No change to what the plugin does.
+
 = 1.17.2 =
-Released 2026-12-08. Full notes are in `changelog.txt`.
+Released 2026-12-08.
 
 * Ready for WordPress 7.2, WooCommerce 11.3 and PHP 8.6.
 * The quote list page uses plain JavaScript where it used a jQuery helper that jQuery 4 removes.
@@ -456,6 +462,9 @@ Released 2026-12-08. Full notes are in `changelog.txt`.
 Notes for 1.17.1 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.17.3 =
+Ready for WooCommerce 11.4.
 
 = 1.17.2 =
 Ready for WordPress 7.2 and PHP 8.6.
