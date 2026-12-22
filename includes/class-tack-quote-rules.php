@@ -19,7 +19,14 @@
  *     line a cart already held, so checkout cannot complete with one;
  *   - `woocommerce_is_purchasable` on the single product page withdraws the
  *     Add to cart button there; the TackQuote quote button stays.
- * `hide_price` replaces the price HTML on the single product page.
+ * `hide_price` replaces the price HTML on the single product page and takes the
+ * price out of that page's JSON as well: the variation form's per-variation data
+ * (`woocommerce_available_variation`: `display_price`, `display_regular_price`,
+ * `price_html`, also served by the get_variation AJAX call) and the product's
+ * JSON-LD (`woocommerce_structured_data_product`: `offers` removed). It is a
+ * DISPLAY rule, not a secret: WooCommerce's public Store API
+ * (`/wp-json/wc/store/v1/products`) still answers the price, and a product that
+ * is not also quote-only shows its price in the cart.
  *
  * Fails safe to the CURRENT behaviour: no capability on the server's ping, no
  * key, a timeout, an error or an `unknown` answer change nothing. `allow_purchase`
@@ -93,6 +100,8 @@ class Tack_Quote_Rules {
 		add_action( 'woocommerce_check_cart_items', array( $this, 'check_cart' ), 20 );
 		add_filter( 'woocommerce_is_purchasable', array( $this, 'is_purchasable' ), 30, 2 );
 		add_filter( 'woocommerce_get_price_html', array( $this, 'price_html' ), 30, 2 );
+		add_filter( 'woocommerce_available_variation', array( $this, 'variation_data' ), 30, 3 );
+		add_filter( 'woocommerce_structured_data_product', array( $this, 'structured_data' ), 30, 2 );
 	}
 
 	/**
@@ -321,6 +330,67 @@ class Tack_Quote_Rules {
 	}
 
 	/**
+	 * Does TackQuote hide this product's price from the current customer?
+	 *
+	 * @param WC_Product|null $product Product (a variation is read through its parent).
+	 * @return bool
+	 */
+	public function hides_price( $product ) {
+		$rule = $this->rule_for( $product );
+		return is_array( $rule ) && 'hide_price' === $rule['action'];
+	}
+
+	/**
+	 * The markup a hidden price is replaced with.
+	 *
+	 * @return string
+	 */
+	private static function price_on_request_html() {
+		return '<span class="tack-price-on-request">' . esc_html__( 'Price on request', 'tackquote' ) . '</span>';
+	}
+
+	/**
+	 * `woocommerce_available_variation` (the variation form's JSON and the get_variation
+	 * AJAX answer): no price under hide_price. Not limited to the product page, because
+	 * the AJAX call is not a product page request.
+	 *
+	 * @param array      $data      Variation data.
+	 * @param WC_Product $parent    The variable product.
+	 * @param WC_Product $variation The variation.
+	 * @return array
+	 */
+	public function variation_data( $data, $parent = null, $variation = null ) {
+		$product = $parent ? $parent : $variation;
+		if ( ! is_array( $data ) || ! $product || ! $this->hides_price( $product ) ) {
+			return $data;
+		}
+		$data['display_price']         = '';
+		$data['display_regular_price'] = '';
+		$data['price_html']            = self::price_on_request_html();
+		return $data;
+	}
+
+	/**
+	 * `woocommerce_structured_data_product`: no `offers` (they carry the price) under
+	 * hide_price. The second argument is the product, per WC_Structured_Data; when a
+	 * caller omits it the markup is left as it is (UNVERIFIED that every WooCommerce
+	 * version passes it; checked against trunk's documented filter only).
+	 *
+	 * @param array           $markup  Product JSON-LD.
+	 * @param WC_Product|null $product Product.
+	 * @return array
+	 */
+	public function structured_data( $markup, $product = null ) {
+		// The product page only, like price_html: WooCommerce also emits this in the shop
+		// loop, and a listing must not cost one request per card.
+		if ( ! is_array( $markup ) || ! $product || ! self::is_page_product( $product ) || ! $this->hides_price( $product ) ) {
+			return $markup;
+		}
+		unset( $markup['offers'] );
+		return $markup;
+	}
+
+	/**
 	 * `woocommerce_get_price_html` on the single product page: hide_price.
 	 *
 	 * @param string     $html    Price HTML.
@@ -331,10 +401,6 @@ class Tack_Quote_Rules {
 		if ( ! $product || ! self::is_page_product( $product ) ) {
 			return $html;
 		}
-		$rule = $this->rule_for( $product );
-		if ( is_array( $rule ) && 'hide_price' === $rule['action'] ) {
-			return '<span class="tack-price-on-request">' . esc_html__( 'Price on request', 'tackquote' ) . '</span>';
-		}
-		return $html;
+		return $this->hides_price( $product ) ? self::price_on_request_html() : $html;
 	}
 }

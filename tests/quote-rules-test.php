@@ -116,7 +116,20 @@ $GLOBALS['TACK_IS_PRODUCT']     = true;
 $GLOBALS['TACK_QUERIED_OBJECT'] = 41;
 check( 'hide_price replaces the price on the product page', false !== strpos( $rules->price_html( '<span>$10</span>', $product ), 'Price on request' ) );
 check( 'hide_price does not refuse add to cart', true === $rules->validate_add_to_cart( true, 41, 1 ) );
+$vdata = $rules->variation_data( array( 'display_price' => 10.0, 'display_regular_price' => 12.0, 'price_html' => '<span>$10</span>', 'sku' => 'B-42' ), $product, $variation );
+check( 'hide_price: no price in the variation JSON', '' === $vdata['display_price'] && '' === $vdata['display_regular_price'] && false === strpos( $vdata['price_html'], '$10' ) && 'B-42' === $vdata['sku'] );
+$ld = $rules->structured_data( array( 'name' => 'Bolt 41', 'offers' => array( array( 'price' => '10.00' ) ) ), $product );
+check( 'hide_price: no offers (price) in the product JSON-LD', ! isset( $ld['offers'] ) && 'Bolt 41' === $ld['name'] );
+$GLOBALS['TACK_QUERIED_OBJECT'] = 99;
+$ld = $rules->structured_data( array( 'offers' => array() ), $product );
+check( 'a listing\'s JSON-LD is not asked', isset( $ld['offers'] ) );
 $GLOBALS['TACK_IS_PRODUCT'] = false;
+$vdata = $rules->variation_data( array( 'display_price' => 10.0 ), $product, $variation );
+check( 'the variation JSON is filtered off the product page too (get_variation AJAX)', '' === $vdata['display_price'] );
+
+list( $rules ) = tack_qr_fresh( array( 'status' => 'ok', 'action' => null, 'source' => 'default' ) );
+$vdata = $rules->variation_data( array( 'display_price' => 10.0 ), $product, $variation );
+check( 'no rule: the variation JSON keeps its price', 10.0 === $vdata['display_price'] );
 
 // ── Fail safe ───────────────────────────────────────────────────────────────
 foreach ( array(

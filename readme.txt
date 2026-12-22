@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.17.4
+Stable tag: 1.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,13 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.18.0 =
+Released 2026-12-23. Full notes are in `changelog.txt`.
+
+* Quote rules you set in TackQuote now apply in your store: make a product category quote-only, hide its price, or let one company or buyer group buy what others must quote.
+* A quote-only product cannot be added to the cart or checked out, from any page or the block cart.
+* If TackQuote cannot be reached, your store keeps working exactly as before.
+
 = 1.17.4 =
 Released 2026-12-22. Full notes are in `changelog.txt`.
 
@@ -462,6 +469,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.18.0 =
+Quote rules by category, company and buyer group, set in TackQuote.
 
 = 1.17.4 =
 Cleaner layout for the wholesale and net-terms application forms, in any theme.
