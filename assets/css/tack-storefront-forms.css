@@ -1,0 +1,311 @@
+/**
+ * TackQuote storefront application forms: the wholesale (trade account) application
+ * and the net-terms application, from the shortcodes and the My Account tabs.
+ *
+ * Every rule is scoped under the forms' root, `.tackquote-storefront-form`, and the
+ * rest of each selector is wrapped in `:where()`, so a rule weighs one class
+ * (0,1,0): a theme's own form styles (`input[type="text"]`, `.woocommerce form
+ * .form-row input.input-text`) win, and these rules only fill in what a theme leaves
+ * unstyled (block themes such as Twenty Twenty-Five style no form controls at all).
+ * Only the focus ring, the invalid-field outline, the checkbox rows and the button's
+ * touch target weigh two classes, so a theme rule such as `input:focus { outline:
+ * none }` or `form .form-row label { display: block }` cannot undo them.
+ *
+ * Colours default to the theme's text colour (currentColor), so the form follows a
+ * light or dark theme. Override any custom property on `.tackquote-storefront-form`:
+ *
+ *   --tackquote-form-gap            vertical space between fields
+ *   --tackquote-form-column-gap     space between the two columns
+ *   --tackquote-form-control-height minimum control height (44px touch target)
+ *   --tackquote-form-radius         control corner radius
+ *   --tackquote-form-border         control border (3:1 against the page at least)
+ *   --tackquote-form-divider        group boxes and separators (decorative)
+ *   --tackquote-form-muted          help text and "(optional)"
+ *   --tackquote-form-error          required marker, error text and invalid border
+ *   --tackquote-form-focus          focus ring
+ *   --tackquote-form-field-bg       control background
+ *
+ * Layout: one column; two columns once the form itself is at least 600px wide (a
+ * container query, so a narrow sidebar column stays single). Short fields (text,
+ * email, phone, number, date, select, and the city/region/postal code/country of an
+ * address) take one column; everything else spans both. DOM order is never changed.
+ *
+ * @package TackQuote
+ * @since   1.17.4
+ */
+
+.tackquote-storefront-form {
+	--tackquote-form-gap: 1.25rem;
+	--tackquote-form-column-gap: 1.5rem;
+	--tackquote-form-control-height: 2.75rem;
+	--tackquote-form-radius: 4px;
+	/* 80% of the text colour keeps 3:1 against the page even on a mid-grey theme text (#6d6d6d). */
+	--tackquote-form-border: #767676;
+	--tackquote-form-border: color-mix(in srgb, currentColor 80%, transparent);
+	--tackquote-form-divider: #dcdcde;
+	--tackquote-form-divider: color-mix(in srgb, currentColor 18%, transparent);
+	/* The text colour itself: a lighter mix fails 4.5:1 on themes whose text is already grey. */
+	--tackquote-form-muted: currentColor;
+	--tackquote-form-error: #b32d2e;
+	--tackquote-form-focus: currentColor;
+	--tackquote-form-field-bg: transparent;
+	container: tackquote-form / inline-size;
+}
+
+/*
+ * A hidden conditional field, and the hidden seller-calendar hint, stay hidden under
+ * any theme. `!important` is required: the browser's own `[hidden] { display: none }`
+ * loses to any author rule that sets display (a theme's `.description { display:
+ * block }`, and this file's own `.tackquote-field` rules).
+ */
+.tackquote-storefront-form [hidden] {
+	display: none !important;
+}
+
+/* Heading, description, notices. */
+.tackquote-storefront-form :where(.tackquote-form-title, .tackquote-wholesale-heading) {
+	margin: 0 0 0.5rem;
+}
+
+.tackquote-storefront-form :where(.tackquote-form-description) {
+	margin: 0 0 1.5rem;
+	color: var(--tackquote-form-muted);
+}
+
+.tackquote-storefront-form :where(.tackquote-notice) {
+	margin: 0 0 1.5rem;
+}
+
+/* The grid. */
+.tackquote-storefront-form :where(.tackquote-form) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--tackquote-form-gap) var(--tackquote-form-column-gap);
+	align-items: start;
+	margin: 0;
+}
+
+.tackquote-storefront-form :where(.tackquote-form > *) {
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin: 0;
+}
+
+.tackquote-storefront-form :where(.tackquote-field, .tackquote-form > .form-row) {
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+}
+
+/* Field groups: an address, choices, trade references. */
+.tackquote-storefront-form :where(fieldset.tackquote-field, .tackquote-trade-references) {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.tackquote-storefront-form :where(.tackquote-field-address, .tackquote-trade-reference) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--tackquote-form-gap) var(--tackquote-form-column-gap);
+	align-items: start;
+}
+
+.tackquote-storefront-form :where(.tackquote-field-address > *, .tackquote-trade-reference > *) {
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin: 0;
+}
+
+.tackquote-storefront-form :where(fieldset.tackquote-field > legend, .tackquote-trade-references > legend) {
+	float: none;
+	width: 100%;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: inherit;
+	font-weight: 600;
+	line-height: 1.4;
+	color: inherit;
+}
+
+/*
+ * An address is a boxed group, so its own heading reads above its parts. The legend
+ * floats: a floated legend is laid out inside the box (as the group's first grid
+ * item) instead of on its border.
+ */
+.tackquote-storefront-form :where(.tackquote-field-address) {
+	padding: 1rem 1.25rem 1.25rem;
+	border: 1px solid var(--tackquote-form-divider);
+	border-radius: calc(var(--tackquote-form-radius) * 2);
+}
+
+.tackquote-storefront-form :where(.tackquote-field-address > legend) {
+	float: left;
+	margin: 0;
+}
+
+.tackquote-storefront-form :where(.tackquote-trade-reference) {
+	margin-top: var(--tackquote-form-gap);
+	padding-top: var(--tackquote-form-gap);
+	border-top: 1px solid var(--tackquote-form-divider);
+}
+
+.tackquote-storefront-form :where(.tackquote-trade-reference-title) {
+	margin: 0;
+	font-size: 1em;
+}
+
+@container tackquote-form (min-width: 600px) {
+	.tackquote-storefront-form :where(.tackquote-form, .tackquote-field-address, .tackquote-trade-reference) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.tackquote-storefront-form :where(.tackquote-form > .tackquote-field-short, .tackquote-field-address > .tackquote-field-short) {
+		grid-column: auto;
+	}
+}
+
+/* Labels and markers. */
+.tackquote-storefront-form :where(.form-row > label, .tackquote-field-label) {
+	display: block;
+	margin: 0 0 0.375rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.tackquote-storefront-form :where(.required) {
+	color: var(--tackquote-form-error);
+	font-weight: 700;
+	text-decoration: none;
+	border: 0;
+}
+
+.tackquote-storefront-form :where(.optional) {
+	color: var(--tackquote-form-muted);
+	font-weight: 400;
+}
+
+/* Controls. */
+.tackquote-storefront-form :where(.form-row input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), .form-row select, .form-row textarea) {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	min-height: var(--tackquote-form-control-height);
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--tackquote-form-border);
+	border-radius: var(--tackquote-form-radius);
+	background-color: var(--tackquote-form-field-bg);
+	color: inherit;
+	font-family: inherit;
+	/* 16px at least: iOS Safari zooms into a smaller control on focus. */
+	font-size: max(1rem, 1em);
+	line-height: 1.5;
+}
+
+.tackquote-storefront-form :where(.form-row textarea) {
+	min-height: 7.5rem;
+	resize: vertical;
+}
+
+.tackquote-storefront-form :where(.form-row input:disabled, .form-row input[readonly]) {
+	opacity: 0.75;
+	cursor: not-allowed;
+}
+
+.tackquote-storefront-form :where(.form-row input[type="file"]) {
+	display: block;
+	max-width: 100%;
+	min-height: var(--tackquote-form-control-height);
+	padding: 0.5rem 0;
+	font: inherit;
+}
+
+/*
+ * Checkboxes: the whole label is the 44px target. Two classes: a theme's
+ * `form .form-row label { display: block }` or `input[type="checkbox"]` sizing would
+ * otherwise put the box above its text.
+ */
+.tackquote-storefront-form .tackquote-form :where(.form-row > label.checkbox, .tackquote-choice) {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-height: var(--tackquote-form-control-height);
+	margin: 0;
+	font-weight: 400;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.tackquote-storefront-form .tackquote-form :where(.form-row input[type="checkbox"]) {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0;
+	accent-color: var(--tackquote-form-focus);
+}
+
+.tackquote-storefront-form :where(.tackquote-choices) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+}
+
+/* Help, hints and errors. */
+.tackquote-storefront-form :where(.form-row .description, .tackquote-trade-references > .description) {
+	display: block;
+	margin: 0.375rem 0 0;
+	color: var(--tackquote-form-muted);
+	font-size: 0.875em;
+	line-height: 1.5;
+}
+
+.tackquote-storefront-form :where(.tackquote-field-error) {
+	display: block;
+	margin: 0.375rem 0 0;
+	color: var(--tackquote-form-error);
+	font-size: 0.875em;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+/* Two classes: a theme's `input[type="text"]` border or inset shadow would hide it. */
+.tackquote-storefront-form .tackquote-form :where([aria-invalid="true"]) {
+	border-color: var(--tackquote-form-error);
+	box-shadow: 0 0 0 2px var(--tackquote-form-error);
+}
+
+/* Focus: weighs two classes so a theme's `:focus { outline: none }` cannot hide it. */
+.tackquote-storefront-form .tackquote-form :where(input, select, textarea, button, a):focus-visible {
+	outline: 2px solid var(--tackquote-form-focus);
+	outline-offset: 2px;
+}
+
+/* The submit button keeps the theme's look; only its touch target is enforced. */
+.tackquote-storefront-form .tackquote-submit,
+.tackquote-storefront-form .tackquote-signin-link,
+.tackquote-storefront-form .tackquote-login {
+	min-height: var(--tackquote-form-control-height);
+}
+
+.tackquote-storefront-form :where(.tackquote-submit, .tackquote-signin-link, .tackquote-login) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.tackquote-storefront-form :where(.tackquote-form > .form-row:last-child) {
+	margin-top: 0.5rem;
+}
+
+@media (forced-colors: active) {
+	.tackquote-storefront-form .tackquote-form :where([aria-invalid="true"]) {
+		border-color: Mark;
+	}
+}

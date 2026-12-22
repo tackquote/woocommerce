@@ -83,11 +83,27 @@ class Tack_Storefront_Forms {
 	/** Prefix of the transient that carries a submission's outcome back to the page. */
 	const RESULT_PREFIX = 'tack_sf_';
 
-	/** Style handle that carries only the hidden-hint rule (enqueue_hint_style()). */
-	const HINT_STYLE_HANDLE = 'tackquote-storefront-forms';
+	/**
+	 * Style handle of the application forms' stylesheet (enqueue_style()).
+	 *
+	 * 1.17.4: a real stylesheet, assets/css/tack-storefront-forms.css, scoped under
+	 * `.tackquote-storefront-form`. Until 1.17.3 this handle was source-less and printed
+	 * one inline rule (the hidden seller-calendar hint); that rule now lives in the file.
+	 */
+	const STYLE_HANDLE = 'tackquote-storefront-forms';
 
-	/** Beats a theme's `.description{display:block}`, which outranks the browser's `[hidden]` rule. */
-	const HINT_STYLE = '.tackquote-seller-calendar[hidden]{display:none !important}';
+	/** The stylesheet, relative to the plugin directory. */
+	const STYLE_FILE = 'assets/css/tack-storefront-forms.css';
+
+	/**
+	 * The field the last refused submission named (collect_answers()), shown with an
+	 * inline error under that field while the form is re-rendered; null for none.
+	 *
+	 * @since 1.17.4
+	 *
+	 * @var array{key:string,message:string}|null
+	 */
+	private $field_error = null;
 
 	/**
 	 * How long an outcome waits to be shown, in seconds.
@@ -290,6 +306,47 @@ class Tack_Storefront_Forms {
 
 		// After WooCommerce's own add_endpoints (init, priority 10).
 		add_action( 'init', array( __CLASS__, 'maybe_flush_rewrite_rules' ), 20 );
+
+		// The stylesheet in <head> on the pages known to carry a form; anywhere else a
+		// form renders (a widget, a page builder) enqueues it while rendering.
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue_style' ) );
+	}
+
+	/**
+	 * Does the current request show an application form: a My Account tab of ours, or a
+	 * singular post whose content holds one of the two shortcodes?
+	 *
+	 * @since 1.17.4
+	 *
+	 * @return bool
+	 */
+	public static function page_has_form() {
+		if ( function_exists( 'is_wc_endpoint_url' ) ) {
+			if ( ( self::wholesale_tab_enabled() && is_wc_endpoint_url( self::ENDPOINT_WHOLESALE ) )
+				|| ( self::net_terms_tab_enabled() && is_wc_endpoint_url( self::ENDPOINT_NET_TERMS ) ) ) {
+				return true;
+			}
+		}
+		if ( ! function_exists( 'is_singular' ) || ! is_singular() || ! function_exists( 'has_shortcode' ) ) {
+			return false;
+		}
+		$post = get_post();
+		if ( ! $post || ! is_string( $post->post_content ) ) {
+			return false;
+		}
+		return has_shortcode( $post->post_content, 'tackquote_wholesale_application' )
+			|| has_shortcode( $post->post_content, 'tackquote_net_terms_application' );
+	}
+
+	/**
+	 * `wp_enqueue_scripts`: the stylesheet, only where page_has_form().
+	 *
+	 * @since 1.17.4
+	 */
+	public static function maybe_enqueue_style() {
+		if ( self::page_has_form() ) {
+			self::enqueue_style();
+		}
 	}
 
 	/**
@@ -467,6 +524,14 @@ class Tack_Storefront_Forms {
 
 		$calendar    = self::seller_calendar( $form );
 		$fields_html = '';
+		// 1.17.4: the field a refused submission named carries the message inline too
+		// (aria-invalid + aria-describedby), beside the notice above the form.
+		$this->field_error = null !== $outcome && ! empty( $outcome['field'] ) && is_string( $outcome['field'] )
+			? array(
+				'key'     => $outcome['field'],
+				'message' => (string) $outcome['message'],
+			)
+			: null;
 		foreach ( $fields as $field ) {
 			if ( ! is_array( $field ) || empty( $field['key'] ) || empty( $field['type'] ) ) {
 				continue;
@@ -475,6 +540,7 @@ class Tack_Storefront_Forms {
 			$value        = array_key_exists( $key, $refill ) ? $refill[ $key ] : ( isset( $prefill[ $key ] ) ? $prefill[ $key ] : '' );
 			$fields_html .= $this->render_field( $field, 'tack_sf', $value, $file_mode, $calendar );
 		}
+		$this->field_error = null;
 
 		$blocked = '';
 		$hidden  = '';
@@ -720,7 +786,7 @@ class Tack_Storefront_Forms {
 		$collected = $this->collect_answers( $fields, $raw );
 		if ( null !== $collected['error'] ) {
 			$this->attachments->discard( $files );
-			return $outcome + $this->failure( $collected['error'], $collected['refill'] );
+			return $outcome + $this->failure( $collected['error'], $collected['refill'], isset( $collected['field'] ) ? (string) $collected['field'] : '' );
 		}
 
 		// 1.10.0: files. Every file is checked before anything is sent.
@@ -908,7 +974,7 @@ class Tack_Storefront_Forms {
 	 *
 	 * @param array $fields The form's field definitions.
 	 * @param array $raw    Sanitised POST values keyed by field key.
-	 * @return array{values:array,refill:array,error:string|null}
+	 * @return array{values:array,refill:array,error:string|null,field?:string} `field`: the key of the field `error` is about (1.17.4).
 	 */
 	public function collect_answers( array $fields, array $raw ) {
 		$values = array();
@@ -956,6 +1022,7 @@ class Tack_Storefront_Forms {
 						'refill' => $refill,
 						/* translators: %s: the field's label. */
 						'error'  => sprintf( __( '%s is required.', 'tackquote' ), $label ),
+						'field'  => $key,
 					);
 				}
 				if ( 'checkbox' === $type ) {
@@ -965,6 +1032,7 @@ class Tack_Storefront_Forms {
 							'refill' => $refill,
 							/* translators: %s: the field's label. */
 							'error'  => sprintf( __( '%s must be ticked.', 'tackquote' ), $label ),
+							'field'  => $key,
 						);
 					}
 					$values[ $key ] = false;
@@ -980,6 +1048,7 @@ class Tack_Storefront_Forms {
 						'refill' => $refill,
 						/* translators: %s: the field's label. */
 						'error'  => sprintf( __( '%s is too long.', 'tackquote' ), $label ),
+						'field'  => $key,
 					);
 				}
 			}
@@ -991,6 +1060,7 @@ class Tack_Storefront_Forms {
 							'refill' => $refill,
 							/* translators: 1: the address field's label, 2: the missing part of the address. */
 							'error'  => sprintf( __( '%1$s: %2$s is required.', 'tackquote' ), $label, $this->address_part_label( $part ) ),
+							'field'  => $key,
 						);
 					}
 				}
@@ -1315,6 +1385,7 @@ class Tack_Storefront_Forms {
 			'credit'
 		);
 
+		self::enqueue_style();
 		return $this->kses( '<div class="tackquote-storefront-form tackquote-net-terms-application">' . $html . '</div>' );
 	}
 
@@ -1694,8 +1765,14 @@ class Tack_Storefront_Forms {
 			? ' <span class="required" aria-hidden="true">*</span>'
 			: ' <span class="optional">' . esc_html__( '(optional)', 'tackquote' ) . '</span>' );
 		$help_html  = '' !== $help ? '<span class="description" id="' . esc_attr( $id . '_help' ) . '">' . esc_html( $help ) . '</span>' : '';
-		$describe   = '' !== $help ? ' aria-describedby="' . esc_attr( $id . '_help' ) . '"' : '';
 		$req_attr   = $required ? ' required="required"' : '';
+		// 1.17.4: an inline error for the field a refused submission named.
+		$error_msg  = null !== $this->field_error && $this->field_error['key'] === $key ? $this->field_error['message'] : '';
+		$error_html = self::field_error_html( $id, $error_msg );
+		$described  = trim( ( '' !== $help ? $id . '_help' : '' ) . ( '' !== $error_msg ? ' ' . $id . '_error' : '' ) );
+		$describe   = '' !== $described ? ' aria-describedby="' . esc_attr( $described ) . '"' : '';
+		$invalid    = '' !== $error_msg ? ' aria-invalid="true"' : '';
+		$row_state  = '' !== $error_msg ? ' tackquote-field-has-error' : '';
 
 		switch ( $type ) {
 			case 'file':
@@ -1719,47 +1796,47 @@ class Tack_Storefront_Forms {
 						__( 'PDF, JPEG or PNG, up to %d MB.', 'tackquote' ),
 						$max_mb
 					);
-					return '<p class="form-row form-row-wide tackquote-field tackquote-field-file" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
+					return '<p class="form-row form-row-wide tackquote-field tackquote-field-file' . $row_state . '" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
 						. '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>'
-						. '<input type="file" name="' . esc_attr( $file_name . '[' . $key . ']' ) . '" id="' . esc_attr( $id ) . '" accept="' . esc_attr( $attr ) . '"' . $req_attr . ' aria-describedby="' . esc_attr( $id . '_file' ) . '"' . ( $multiple ? ' multiple="multiple" data-tack-max-files="' . esc_attr( (string) $multiple ) . '"' : '' ) . ( 'tack_sf_files' !== $file_name ? ' data-tack-max-mb="' . esc_attr( (string) $max_mb ) . '"' : '' ) . ' />'
+						. '<input type="file" name="' . esc_attr( $file_name . '[' . $key . ']' ) . '" id="' . esc_attr( $id ) . '" accept="' . esc_attr( $attr ) . '"' . $req_attr . $invalid . ' aria-describedby="' . esc_attr( trim( $id . '_file' . ( '' !== $error_msg ? ' ' . $id . '_error' : '' ) ) ) . '"' . ( $multiple ? ' multiple="multiple" data-tack-max-files="' . esc_attr( (string) $multiple ) . '"' : '' ) . ( 'tack_sf_files' !== $file_name ? ' data-tack-max-mb="' . esc_attr( (string) $max_mb ) . '"' : '' ) . ' />'
 						. '<span class="description" id="' . esc_attr( $id . '_file' ) . '">' . esc_html( '' !== $help ? $help . ' ' . $hint : $hint ) . '</span>'
-						. '</p>';
+						. $error_html . '</p>';
 				}
 				$message = 'signin' === $file_mode
 					? __( 'Sign in to your account to attach files.', 'tackquote' )
 					: __( 'Files cannot be attached on this store yet. If the store needs a document from you, please email it to them.', 'tackquote' );
-				return '<p class="form-row form-row-wide tackquote-field tackquote-field-file" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
-					. '<label>' . $label_html . '</label>'
+				return '<p class="form-row form-row-wide tackquote-field tackquote-field-file tackquote-field-unavailable" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
+					. '<span class="tackquote-field-label">' . $label_html . '</span>'
 					. '<span class="description">' . esc_html( $message ) . '</span>'
 					. '</p>';
 
 			case 'textarea':
-				return '<p class="form-row form-row-wide tackquote-field" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
+				return '<p class="form-row form-row-wide tackquote-field tackquote-field-textarea' . $row_state . '" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
 					. '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>'
-					. '<textarea name="' . esc_attr( $name_of ) . '" id="' . esc_attr( $id ) . '" class="input-text" rows="4" maxlength="' . esc_attr( (string) self::MAX_TEXTAREA ) . '"' . $req_attr . $describe . '>'
+					. '<textarea name="' . esc_attr( $name_of ) . '" id="' . esc_attr( $id ) . '" class="input-text" rows="4" maxlength="' . esc_attr( (string) self::MAX_TEXTAREA ) . '"' . $req_attr . $describe . $invalid . '>'
 					. esc_textarea( is_string( $value ) ? $value : '' )
-					. '</textarea>' . $help_html . '</p>';
+					. '</textarea>' . $help_html . $error_html . '</p>';
 
 			case 'select':
 				$options = isset( $field['options'] ) && is_array( $field['options'] ) ? $field['options'] : array();
 				$labels  = isset( $field['optionLabels'] ) && is_array( $field['optionLabels'] ) ? $field['optionLabels'] : array();
-				$html    = '<p class="form-row form-row-wide tackquote-field" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
+				$html    = '<p class="form-row form-row-wide tackquote-field tackquote-field-short' . $row_state . '" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
 					. '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>'
-					. '<select name="' . esc_attr( $name_of ) . '" id="' . esc_attr( $id ) . '" class="select"' . $req_attr . $describe . '>'
+					. '<select name="' . esc_attr( $name_of ) . '" id="' . esc_attr( $id ) . '" class="select"' . $req_attr . $describe . $invalid . '>'
 					. '<option value="">' . esc_html__( 'Choose an option', 'tackquote' ) . '</option>';
 				foreach ( array_values( $options ) as $i => $option ) {
 					$option = (string) $option;
 					$text   = isset( $labels[ $i ] ) && is_string( $labels[ $i ] ) && '' !== $labels[ $i ] ? $labels[ $i ] : $option;
 					$html  .= '<option value="' . esc_attr( $option ) . '"' . ( is_string( $value ) && $value === $option ? ' selected="selected"' : '' ) . '>' . esc_html( $text ) . '</option>';
 				}
-				return $html . '</select>' . $help_html . '</p>';
+				return $html . '</select>' . $help_html . $error_html . '</p>';
 
 			case 'multiselect':
 				$options = isset( $field['options'] ) && is_array( $field['options'] ) ? $field['options'] : array();
 				$labels  = isset( $field['optionLabels'] ) && is_array( $field['optionLabels'] ) ? $field['optionLabels'] : array();
 				$picked  = is_array( $value ) ? array_map( 'strval', $value ) : array();
-				$html    = '<fieldset class="form-row form-row-wide tackquote-field tackquote-field-multiselect" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
-					. '<legend>' . $label_html . '</legend>';
+				$html    = '<fieldset class="form-row form-row-wide tackquote-field tackquote-field-multiselect' . $row_state . '" data-tack-field="' . esc_attr( $key ) . '"' . $cond . $describe . '>'
+					. '<legend>' . $label_html . '</legend><span class="tackquote-choices">';
 				foreach ( array_values( $options ) as $i => $option ) {
 					$option = (string) $option;
 					$text   = isset( $labels[ $i ] ) && is_string( $labels[ $i ] ) && '' !== $labels[ $i ] ? $labels[ $i ] : $option;
@@ -1768,16 +1845,16 @@ class Tack_Storefront_Forms {
 						. '<input type="checkbox" name="' . esc_attr( $name_of ) . '[]" id="' . esc_attr( $oid ) . '" value="' . esc_attr( $option ) . '"' . ( in_array( $option, $picked, true ) ? ' checked="checked"' : '' ) . ' /> '
 						. esc_html( $text ) . '</label>';
 				}
-				return $html . $help_html . '</fieldset>';
+				return $html . '</span>' . $help_html . $error_html . '</fieldset>';
 
 			case 'checkbox':
-				return '<p class="form-row form-row-wide tackquote-field tackquote-field-checkbox" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
+				return '<p class="form-row form-row-wide tackquote-field tackquote-field-checkbox' . $row_state . '" data-tack-field="' . esc_attr( $key ) . '"' . $cond . '>'
 					. '<label class="woocommerce-form__label woocommerce-form__label-for-checkbox checkbox" for="' . esc_attr( $id ) . '">'
-					. '<input type="checkbox" class="woocommerce-form__input woocommerce-form__input-checkbox" name="' . esc_attr( $name_of ) . '" id="' . esc_attr( $id ) . '" value="1"' . ( true === $value || '1' === $value ? ' checked="checked"' : '' ) . $req_attr . $describe . ' /> '
-					. '<span>' . $label_html . '</span></label>' . $help_html . '</p>';
+					. '<input type="checkbox" class="woocommerce-form__input woocommerce-form__input-checkbox" name="' . esc_attr( $name_of ) . '" id="' . esc_attr( $id ) . '" value="1"' . ( true === $value || '1' === $value ? ' checked="checked"' : '' ) . $req_attr . $describe . $invalid . ' /> '
+					. '<span>' . $label_html . '</span></label>' . $help_html . $error_html . '</p>';
 
 			case 'address':
-				return $this->address_fieldset( $name_of, $label, is_array( $value ) ? $value : array(), $required, $cond, $help );
+				return $this->address_fieldset( $name_of, $label, is_array( $value ) ? $value : array(), $required, $cond, $help, $error_msg );
 
 			default:
 				$input_type = in_array( $type, array( 'email', 'tel', 'number', 'date' ), true ) ? $type : 'text';
@@ -1801,7 +1878,7 @@ class Tack_Storefront_Forms {
 						$after                           = $this->seller_calendar_hint( $id, $calendar );
 					}
 				}
-				return $this->input_row( $name_of, $label, is_string( $value ) ? $value : '', $input_type, $required, $extra, $id, $cond, $help, $after );
+				return $this->input_row( $name_of, $label, is_string( $value ) ? $value : '', $input_type, $required, $extra, $id, $cond, $help, $after, $error_msg, 'tackquote-field-short' );
 		}
 	}
 
@@ -1818,9 +1895,11 @@ class Tack_Storefront_Forms {
 	 * @param string $cond     Pre-escaped showIf data attributes.
 	 * @param string $help     Help text.
 	 * @param string $after    Pre-escaped markup placed after the help (the seller-calendar hint).
+	 * @param string $error    Inline error for this input, or '' (1.17.4).
+	 * @param string $modifier Extra row class, e.g. `tackquote-field-short` (1.17.4).
 	 * @return string
 	 */
-	private function input_row( $name, $label, $value, $type = 'text', $required = false, array $extra = array(), $id = '', $cond = '', $help = '', $after = '' ) {
+	private function input_row( $name, $label, $value, $type = 'text', $required = false, array $extra = array(), $id = '', $cond = '', $help = '', $after = '', $error = '', $modifier = '' ) {
 		if ( '' === $id ) {
 			$id = sanitize_key( str_replace( array( '[', ']' ), array( '_', '' ), $name ) );
 		}
@@ -1831,13 +1910,32 @@ class Tack_Storefront_Forms {
 			}
 		}
 		$help_html = '' !== $help ? '<span class="description" id="' . esc_attr( $id . '_help' ) . '">' . esc_html( $help ) . '</span>' : '';
-		$describe  = '' !== $help ? ' aria-describedby="' . esc_attr( $id . '_help' ) . '"' : '';
-		return '<p class="form-row form-row-wide tackquote-field"' . $cond . '>'
+		$described = trim( ( '' !== $help ? $id . '_help' : '' ) . ( '' !== $error ? ' ' . $id . '_error' : '' ) );
+		$describe  = ( '' !== $described ? ' aria-describedby="' . esc_attr( $described ) . '"' : '' ) . ( '' !== $error ? ' aria-invalid="true"' : '' );
+		$classes   = trim( 'form-row form-row-wide tackquote-field ' . $modifier . ( '' !== $error ? ' tackquote-field-has-error' : '' ) );
+		return '<p class="' . esc_attr( $classes ) . '"' . $cond . '>'
 			. '<label for="' . esc_attr( $id ) . '">' . esc_html( $label )
 			. ( $required ? ' <span class="required" aria-hidden="true">*</span>' : ' <span class="optional">' . esc_html__( '(optional)', 'tackquote' ) . '</span>' )
 			. '</label>'
 			. '<input type="' . esc_attr( $type ) . '" class="input-text" name="' . esc_attr( $name ) . '" id="' . esc_attr( $id ) . '" value="' . esc_attr( $value ) . '"' . $attrs . ( $required ? ' required="required"' : '' ) . $describe . ' />'
-			. $help_html . $after . '</p>';
+			. $help_html . $after . self::field_error_html( $id, $error ) . '</p>';
+	}
+
+	/**
+	 * The inline error under a field (`<id>_error`, which the control names in its
+	 * aria-describedby), or '' for none.
+	 *
+	 * @since 1.17.4
+	 *
+	 * @param string $id      The control's id.
+	 * @param string $message The error, already translated; '' for none.
+	 * @return string
+	 */
+	private static function field_error_html( $id, $message ) {
+		if ( '' === $message ) {
+			return '';
+		}
+		return '<span class="tackquote-field-error" id="' . esc_attr( $id . '_error' ) . '">' . esc_html( $message ) . '</span>';
 	}
 
 	/**
@@ -1942,18 +2040,21 @@ class Tack_Storefront_Forms {
 	 * @param bool   $required Whether the whole address is required.
 	 * @param string $cond     Pre-escaped showIf data attributes.
 	 * @param string $help     Help text.
+	 * @param string $error    Inline error for the address, or '' (1.17.4).
 	 * @return string
 	 */
-	private function address_fieldset( $name, $label, array $value, $required, $cond = '', $help = '' ) {
-		$base  = sanitize_key( str_replace( array( '[', ']' ), array( '_', '' ), $name ) );
-		$parts = array(
+	private function address_fieldset( $name, $label, array $value, $required, $cond = '', $help = '', $error = '' ) {
+		$base      = sanitize_key( str_replace( array( '[', ']' ), array( '_', '' ), $name ) );
+		$parts     = array(
 			'line1'      => array( __( 'Street address', 'tackquote' ), 'address-line1' ),
 			'line2'      => array( __( 'Address line 2', 'tackquote' ), 'address-line2' ),
 			'city'       => array( __( 'City', 'tackquote' ), 'address-level2' ),
 			'region'     => array( __( 'State / Province', 'tackquote' ), 'address-level1' ),
 			'postalCode' => array( __( 'Postal code', 'tackquote' ), 'postal-code' ),
 		);
-		$html  = '<fieldset class="tackquote-field tackquote-field-address"' . $cond . '><legend>' . esc_html( $label )
+		$described = trim( ( '' !== $help ? $base . '_help' : '' ) . ( '' !== $error ? ' ' . $base . '_error' : '' ) );
+		$html      = '<fieldset class="tackquote-field tackquote-field-address' . ( '' !== $error ? ' tackquote-field-has-error' : '' ) . '"' . $cond
+			. ( '' !== $described ? ' aria-describedby="' . esc_attr( $described ) . '"' : '' ) . '><legend>' . esc_html( $label )
 			. ( $required ? ' <span class="required" aria-hidden="true">*</span>' : ' <span class="optional">' . esc_html__( '(optional)', 'tackquote' ) . '</span>' )
 			. '</legend>';
 		foreach ( $parts as $part => $meta ) {
@@ -1968,14 +2069,19 @@ class Tack_Storefront_Forms {
 					'maxlength'    => '200',
 					'autocomplete' => $meta[1],
 				),
-				$base . '_' . sanitize_key( $part )
+				$base . '_' . sanitize_key( $part ),
+				'',
+				'',
+				'',
+				'',
+				in_array( $part, array( 'line1', 'line2' ), true ) ? '' : 'tackquote-field-short'
 			);
 		}
 
 		$country_id = $base . '_country';
 		$current    = isset( $value['country'] ) ? (string) $value['country'] : '';
 		$countries  = $this->allowed_countries();
-		$html      .= '<p class="form-row form-row-wide tackquote-field"><label for="' . esc_attr( $country_id ) . '">' . esc_html__( 'Country', 'tackquote' )
+		$html      .= '<p class="form-row form-row-wide tackquote-field tackquote-field-short"><label for="' . esc_attr( $country_id ) . '">' . esc_html__( 'Country', 'tackquote' )
 			. ( $required ? ' <span class="required" aria-hidden="true">*</span>' : '' ) . '</label>';
 		if ( ! empty( $countries ) ) {
 			$html .= '<select name="' . esc_attr( $name . '[country]' ) . '" id="' . esc_attr( $country_id ) . '" class="select" autocomplete="country"' . ( $required ? ' required="required"' : '' ) . '>'
@@ -1989,9 +2095,9 @@ class Tack_Storefront_Forms {
 		}
 		$html .= '</p>';
 		if ( '' !== $help ) {
-			$html .= '<span class="description">' . esc_html( $help ) . '</span>';
+			$html .= '<span class="description" id="' . esc_attr( $base . '_help' ) . '">' . esc_html( $help ) . '</span>';
 		}
-		return $html . '</fieldset>';
+		return $html . self::field_error_html( $base, $error ) . '</fieldset>';
 	}
 
 	/**
@@ -2178,14 +2284,19 @@ class Tack_Storefront_Forms {
 	 *
 	 * @param string $message Friendly, already-translated text.
 	 * @param array  $refill  What the shopper typed, to put back in the form.
-	 * @return array{kind:string,message:string,values:array}
+	 * @param string $field   The key of the field the message is about, or '' (1.17.4).
+	 * @return array{kind:string,message:string,values:array,field?:string}
 	 */
-	private function failure( $message, array $refill = array() ) {
-		return array(
+	private function failure( $message, array $refill = array(), $field = '' ) {
+		$outcome = array(
 			'kind'    => 'error',
 			'message' => $message,
 			'values'  => $refill,
 		);
+		if ( '' !== $field ) {
+			$outcome['field'] = $field;
+		}
+		return $outcome;
 	}
 
 	/**
@@ -2455,6 +2566,7 @@ class Tack_Storefront_Forms {
 				'data-tack-form' => true,
 			),
 			'fieldset' => $common + array(
+				'aria-describedby'         => true,
 				'data-tack-field'          => true,
 				'data-tack-show-if-field'  => true,
 				'data-tack-show-if-equals' => true,
@@ -2483,6 +2595,7 @@ class Tack_Storefront_Forms {
 				'placeholder'            => true,
 				'accept'                 => true,
 				'aria-describedby'       => true,
+				'aria-invalid'           => true,
 				'data-tack-seller-zone'  => true,
 				'data-tack-seller-today' => true,
 				// The quote form's file field only (render_field() with a file array other
@@ -2497,6 +2610,7 @@ class Tack_Storefront_Forms {
 				'disabled'         => true,
 				'autocomplete'     => true,
 				'aria-describedby' => true,
+				'aria-invalid'     => true,
 			),
 			'option'   => array(
 				'value'    => true,
@@ -2508,6 +2622,7 @@ class Tack_Storefront_Forms {
 				'required'         => true,
 				'maxlength'        => true,
 				'aria-describedby' => true,
+				'aria-invalid'     => true,
 			),
 			'button'   => $common + array(
 				'type'     => true,
@@ -2571,26 +2686,31 @@ class Tack_Storefront_Forms {
 			return;
 		}
 		wp_enqueue_script( 'tackquote-storefront-forms', TACK_QUOTES_URL . 'assets/js/tack-storefront-forms.js', array(), TACK_QUOTES_VERSION, true );
-		self::enqueue_hint_style();
+		self::enqueue_style();
 	}
 
 	/**
-	 * Keep a hidden seller-calendar hint hidden under any theme. The browser's own
-	 * `[hidden]{display:none}` loses to a theme rule such as `.description{display:block}`,
-	 * so the hint would show on load. A source-less handle prints only its inline CSS
-	 * (WP_Styles::do_item(), `if ( ! $src )`); after wp_head it prints in the footer.
-	 * Once per page, however many forms render.
+	 * The forms' stylesheet, versioned with the plugin. Once per page, however many
+	 * forms render. Enqueued in <head> by maybe_enqueue_style() where the page is known
+	 * to carry a form; a form rendered after wp_head (a widget, a page builder) enqueues
+	 * it here and WordPress prints it in the footer.
+	 *
+	 * Every rule is scoped under `.tackquote-storefront-form` and, but for a few layout
+	 * rules, wrapped in `:where()`, so a theme's own form styles win. The file also keeps
+	 * a hidden seller-calendar hint (and any hidden conditional field) hidden under any
+	 * theme: the browser's `[hidden]{display:none}` loses to a theme rule such as
+	 * `.description{display:block}`.
+	 *
+	 * @since 1.17.4 Replaces the source-less inline hint style.
 	 */
-	private static function enqueue_hint_style() {
-		if ( ! function_exists( 'wp_register_style' ) || ! function_exists( 'wp_add_inline_style' ) ) {
+	public static function enqueue_style() {
+		if ( ! function_exists( 'wp_enqueue_style' ) ) {
 			return;
 		}
-		if ( function_exists( 'wp_style_is' ) && wp_style_is( self::HINT_STYLE_HANDLE, 'enqueued' ) ) {
+		if ( function_exists( 'wp_style_is' ) && wp_style_is( self::STYLE_HANDLE, 'enqueued' ) ) {
 			return;
 		}
-		wp_register_style( self::HINT_STYLE_HANDLE, false, array(), TACK_QUOTES_VERSION );
-		wp_enqueue_style( self::HINT_STYLE_HANDLE );
-		wp_add_inline_style( self::HINT_STYLE_HANDLE, self::HINT_STYLE );
+		wp_enqueue_style( self::STYLE_HANDLE, TACK_QUOTES_URL . self::STYLE_FILE, array(), TACK_QUOTES_VERSION );
 	}
 
 	/**

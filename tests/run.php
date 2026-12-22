@@ -292,5 +292,9 @@ require __DIR__ . '/general-forms-test.php';
 echo "\n-- WordPress 7.2 / PHP 8.6 readiness --\n";
 require __DIR__ . '/wp72-php86-test.php';
 
+// 1.17.4: the wholesale / net-terms form stylesheet (scoped, versioned, only on form pages) and inline field errors.
+echo "\n-- Wholesale form stylesheet + inline field errors --\n";
+require __DIR__ . '/wholesale-form-css-test.php';
+
 echo $failures ? "\n$failures failure(s)\n" : "\nAll checks passed\n";
 exit( $failures ? 1 : 0 );
