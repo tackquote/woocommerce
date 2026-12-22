@@ -165,7 +165,7 @@ class Tack_Quote_Rules {
 	/**
 	 * The product's category term ids (the parent's, for a variation) WITH every
 	 * ancestor category, sorted: a rule on "Tools" covers a product filed under
-	 * "Tools > Saws" (review S6). Null when there are more than MAX_CATEGORIES, so no
+	 * "Tools > Saws". Null when there are more than MAX_CATEGORIES, so no
 	 * list is sent and TackQuote reads category membership as unknown (a cut list
 	 * could drop the one category a rule names).
 	 *
@@ -212,7 +212,7 @@ class Tack_Quote_Rules {
 		$client     = $this->client();
 		$email      = (string) Tack_B2B_Notices::trusted_buyer_email();
 		// A guest, or a signed-in customer TackQuote is told nothing about, is asked as a
-		// guest, so every such shopper shares one cache key (review S2).
+		// guest, so every such shopper shares one cache key.
 		$user_id    = ( '' !== $email && is_user_logged_in() ) ? (int) get_current_user_id() : 0;
 		$categories = self::category_ids( $product_id );
 		$suffix     = substr( wp_hash( 'quote-rules|' . $product_id . '|' . ( null === $categories ? '-' : implode( ',', $categories ) ) . '|' . strtolower( $email ) . '|' . $user_id ), 0, 20 );
@@ -223,14 +223,14 @@ class Tack_Quote_Rules {
 			return $this->memo[ $key ];
 		}
 		if ( ! $client->supports( self::CAPABILITY ) ) {
-			// A failed ping wipes the capability list for ten minutes (review W-S1):
+			// A failed ping wipes the capability list for ten minutes:
 			// the last answer still stands then, so an outage does not reopen a
 			// quote-only product. Otherwise (an older server, no key) nothing applies.
 			$down               = method_exists( $client, 'last_ping_failure' ) && '' !== (string) $client->last_ping_failure();
 			$this->memo[ $key ] = $down ? $this->last_known( $last_key ) : null;
 			return $this->memo[ $key ];
 		}
-		// The ping says the tenant keeps no live rule: nothing to ask (review S2).
+		// The ping says the tenant keeps no live rule: nothing to ask.
 		if ( method_exists( $client, 'quote_rules_live' ) && false === $client->quote_rules_live() ) {
 			return null;
 		}
@@ -282,7 +282,7 @@ class Tack_Quote_Rules {
 
 	/**
 	 * The last answer TackQuote gave for this product and customer (at most a day old),
-	 * used when a call cannot be made or fails (review S1). Null when there is none.
+	 * used when a call cannot be made or fails. Null when there is none.
 	 *
 	 * @param string $last_key Last-known transient key.
 	 * @return array|null
@@ -508,7 +508,7 @@ class Tack_Quote_Rules {
 			return $html;
 		}
 		// The product page asks; a shop or category card only reads what is cached
-		// (no request per card, review S4).
+		// (no request per card).
 		return $this->hides_price( $product, self::is_page_product( $product ) ) ? self::price_on_request_html() : $html;
 	}
 }

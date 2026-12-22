@@ -630,8 +630,7 @@ class Tack_Api_Client {
 	const QUOTE_RULES_LIVE_TTL = 600;
 
 	/**
-	 * Does the tenant keep a live storefront quote rule (the ping's `quoteRulesLive`,
-	 * lane quoterules S2)? `false` lets Tack_Quote_Rules skip every product lookup.
+	 * Does the tenant keep a live storefront quote rule (the ping's `quoteRulesLive`)? `false` lets Tack_Quote_Rules skip every product lookup.
 	 * Never pings in the shopper's request: once the answer is older than
 	 * QUOTE_RULES_LIVE_TTL, one WP-Cron event re-reads it
 	 * (refresh_quote_rules_live()) and the stored answer is used meanwhile.
@@ -670,7 +669,7 @@ class Tack_Api_Client {
 	const QUOTE_RULES_LIVE_HOOK = 'tackquote_refresh_quote_rules_live';
 
 	/**
-	 * Re-read `quoteRulesLive` with one ping (review W-S1). A passing ping is recorded
+	 * Re-read `quoteRulesLive` with one ping. A passing ping is recorded
 	 * as any other. A FAILED one never replaces the stored capability list (that is
 	 * remember_failure()'s job, on the daily refresh): it only stamps `qrAt`, so the
 	 * next try is QUOTE_RULES_LIVE_TTL away and the plugin keeps the capabilities,
