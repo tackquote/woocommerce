@@ -1361,9 +1361,14 @@ class Tack_Api_Client {
 	 * @param string $route       `quantity-breaks`, `order-limits`, `buyer-group`.
 	 * @param array  $query       Query parameters (sku, ...).
 	 * @param string $buyer_email Signed-in buyer's email, or '' for anonymous.
+	 * @param bool   $remember_missing Whether a 404 marks EVERY v1 route missing for an
+	 *                                 hour (the fallbacks rely on it). False for a route
+	 *                                 newer than v1 itself (`my-quotes`, 1.19.0): a server
+	 *                                 that has v1 but not that route must not switch off
+	 *                                 price-access and the other v1 reads.
 	 * @return array|WP_Error|null null when the server has no v1 routes.
 	 */
-	private function storefront_v1_get( $route, array $query, $buyer_email ) {
+	private function storefront_v1_get( $route, array $query, $buyer_email, $remember_missing = true ) {
 		if ( get_transient( self::V1_MISSING_TRANSIENT ) ) {
 			return null;
 		}
@@ -1374,7 +1379,7 @@ class Tack_Api_Client {
 		}
 		// The key in X-Api-Key ONLY: v1 refuses a second credential (see request()).
 		$result = $this->request( 'GET', $path, null, self::INTERACTIVE_TIMEOUT, array( 'Authorization' => null ) );
-		if ( is_wp_error( $result ) && 404 === self::error_status( $result ) ) {
+		if ( $remember_missing && is_wp_error( $result ) && 404 === self::error_status( $result ) ) {
 			set_transient( self::V1_MISSING_TRANSIENT, 1, HOUR_IN_SECONDS );
 			return null;
 		}
@@ -1476,7 +1481,10 @@ class Tack_Api_Client {
 		if ( '' !== (string) $locale ) {
 			$query['locale'] = substr( (string) $locale, 0, 35 );
 		}
-		$result = $this->storefront_v1_get( 'my-quotes', $query, $buyer_email );
+		// A 404 here disables only this tab: it is a WP_Error (the tab fails closed) and
+		// is NOT remembered in V1_MISSING_TRANSIENT, so price-access and the other v1
+		// reads keep working on a server that predates `my-quotes`.
+		$result = $this->storefront_v1_get( 'my-quotes', $query, $buyer_email, false );
 		if ( null === $result ) {
 			return new WP_Error( 'tack_v1_missing', __( 'This TackQuote server has no storefront my-quotes route.', 'tackquote' ), array( 'status' => 404 ) );
 		}

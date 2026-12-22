@@ -173,6 +173,12 @@ foreach ( $tack_mq_cases as $tack_mq_name => $tack_mq_case ) {
 delete_transient( Tack_Api_Client::V1_MISSING_TRANSIENT );
 $tack_mq_html = ( new Tack_My_Quotes( new Tack_Test_Forms_Client( array() ) ) )->render( '' );
 check( 'my-quotes: a server without the route shows the friendly sentence', false !== strpos( $tack_mq_html, 'Quotes are unavailable right now.' ) );
+// 1.19.0: a 404 on my-quotes switches off only the tab, never every v1 read.
+check( 'my-quotes: a 404 does not mark the v1 routes missing (price-access keeps working)', false === get_transient( Tack_Api_Client::V1_MISSING_TRANSIENT ) );
+$tack_mq_client = new Tack_Test_Forms_Client( array() );
+( new Tack_My_Quotes( $tack_mq_client ) )->render( '' );
+( new Tack_My_Quotes( $tack_mq_client ) )->render( '' );
+check( 'my-quotes: after a 404 the next render asks TackQuote again (nothing remembered)', 2 === count( $tack_mq_client->sent ), $tack_mq_client->sent );
 delete_transient( Tack_Api_Client::V1_MISSING_TRANSIENT );
 
 // ── Signed out: no request at all ────────────────────────────────────────────────
