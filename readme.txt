@@ -447,9 +447,19 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 == Changelog ==
 
 = 1.19.0 =
-Released 2026-12-22. Full notes are in `changelog.txt`.
+Released 2026-12-23. Full notes are in `changelog.txt`.
 
 * New "Quotes" tab in My Account: the signed-in customer's own TackQuote quotes, with a link to open each one. Off until you switch it on; works with the store's existing TackQuote connection.
+
+= 1.18.0 =
+Released 2026-12-23. Full notes are in `changelog.txt`.
+
+* Quote rules you set in TackQuote now apply in your store: make a product category quote-only, hide its price, or let one company or buyer group buy what others must quote.
+* A quote-only product cannot be added to the cart or checked out, from any page or the block cart.
+* A product with a hidden price shows "Price on request" on its page, and on shop and category pages once the product has been looked up. It can still be bought, and its price shows in the cart.
+* A rule on a category also covers its subcategories.
+* If TackQuote cannot be reached, the last answer it gave for the same product and shopper in the past 24 hours is used, so a product it made quote-only stays quote-only. Two gaps remain: a product that shopper (or, for guests, any guest) has not looked at in the past 24 hours, and an outage longer than 24 hours. Such a product can be bought until TackQuote answers again.
+* A store with no quote rules makes no extra calls to TackQuote.
 
 = 1.17.4 =
 Released 2026-12-22. Full notes are in `changelog.txt`.
@@ -470,6 +480,9 @@ Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin 
 
 = 1.19.0 =
 Adds an optional "Quotes" tab to My Account. Nothing changes until you switch it on.
+
+= 1.18.0 =
+Quote rules by category, company and buyer group, set in TackQuote.
 
 = 1.17.4 =
 Cleaner layout for the wholesale and net-terms application forms, in any theme.

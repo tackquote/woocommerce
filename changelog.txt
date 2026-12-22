@@ -2,13 +2,25 @@ TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newe
 The latest releases are listed in readme.txt.
 
 = 1.19.0 =
-Released 2026-12-22.
+Released 2026-12-23.
 
 * New: a "Quotes" tab in My Account (switch in TackQuote → Settings → Forms, off by default). It lists the signed-in customer's own TackQuote quotes, newest first, 20 a page: number, date, status, total, valid-until date, and a button that opens the quote in the TackQuote buyer portal (or its sign-in page when the quote's link has expired). The list comes from `GET /storefront/v1/my-quotes` and needs the `storefront:read` scope, which every key TackQuote Connect mints already holds, so no reconnect is needed.
 * The customer is named to TackQuote the way every storefront read names them: the account's own email and WordPress user id. TackQuote lists quotes only for a customer linked to a TackQuote buyer (an approved wholesale application, or linked by the seller); anyone else sees a note that their quotes appear once the account is linked.
 * Fails closed: when TackQuote cannot answer, or the key lacks `storefront:read`, the tab says "Quotes are unavailable right now" with no error detail. Nothing is cached; WooCommerce already keeps My Account out of page caches.
 * A TackQuote server that has the other storefront routes but not `my-quotes` (404) switches off only this tab: the 404 is not remembered for the other storefront reads (price access, buyer group, quantity breaks), which keep working.
 * The tab's text is translated in all seven bundled languages (machine-assisted, pending native review, like the rest of `languages/source/local/`).
+
+= 1.18.0 =
+Released 2026-12-23.
+
+* Storefront quote rules kept in TackQuote, by product category, by company or by buyer group. Asked with `GET /storefront/v1/quote-rules?product=&categories=` (`X-Api-Key` only, scope `storefront:read`; the signed-in customer as `buyerEmail` and `buyerExternalId`, as every `/storefront/v1/*` read), and only when the server's `ping` lists `quote_rules`, so an older TackQuote is never asked. TackQuote decides (company rule, then buyer-group rule, then category rule, then the product's own setting); the plugin only applies the answer.
+* `quote_only` is enforced on the server: `woocommerce_add_to_cart_validation` refuses it from any form or link, `woocommerce_store_api_validate_add_to_cart` refuses it in the block cart, `woocommerce_check_cart_items` removes it from a cart that already held it (cart and checkout), `woocommerce_store_api_cart_errors` refuses the block cart and checkout while one is held, and the product page withdraws Add to cart. The TackQuote quote button stays.
+* `hide_price` shows "Price on request" on the product page and takes the price out of that page's variation data (`woocommerce_available_variation`, also the get_variation AJAX answer) and its product JSON-LD (`offers` removed). It is a display rule: WooCommerce's public Store API still answers the price. A `hide_price` product stays purchasable by design ("price on request", as TackQuote's resolver means it), so its price shows in the cart once a shopper adds it; make a product quote-only to stop the purchase.
+* Categories are sent with every ancestor (`get_ancestors`), so a rule on a parent category covers its subcategories. A product in more than 50 categories (ancestors included) sends none, and TackQuote answers "unknown" rather than judging a cut list.
+* Answers are cached for two minutes per product, category set and customer (a salted hash, never an address). A shopper the plugin tells TackQuote nothing about (a guest, or a signed-in customer without a trusted email) shares one key. A failed call is remembered for one minute, and for that minute no product is asked at all (a site-wide breaker). No rule, an `unknown` answer, a timeout (2 s) or an error change nothing, except that a failed call reuses the last `ok` answer for the same product and customer from the past 24 hours: a product TackQuote last made quote-only stays quote-only through an outage, including when the outage also fails the ping (the last answer is read before the capability check). Remaining gaps: a product with no answer for that shopper key in the past 24 hours, and an outage longer than 24 hours. The `quoteRulesLive` re-read runs in WP-Cron, never in a shopper's request, and a failed re-read never clears the stored capabilities.
+* The ping's `quoteRulesLive` (TackQuote 2026-12-23 and later) is re-read at most every ten minutes, in WP-Cron; while it is `false` no product is asked. An older server sends no flag, and products are asked as before.
+* Product listings never ASK: a shop or category card hides its price only from an answer already cached (the product page, the cart or another shopper looked it up). No request per card.
+* One new translatable string (the refusal notice).
 
 = 1.17.4 =
 Released 2026-12-22.

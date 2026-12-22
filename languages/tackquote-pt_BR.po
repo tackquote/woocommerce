@@ -13,6 +13,12 @@ msgstr ""
 "X-Domain: tackquote\n"
 "X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
 
+#. catalogue: woo.rules.quote_only
+#. plugin catalogue (languages/source/local), pending native review
+#, php-format
+msgid "\"%s\" is available by quote only. Use the quote button to request pricing."
+msgstr "“%s” está disponível somente sob orçamento. Use o botão de orçamento para solicitar o preço."
+
 #. catalogue: woo.limits.max_in_cart
 #. plugin catalogue (languages/source/local), pending native review
 msgid "%1$s has a maximum order quantity of %2$d. You have %3$d in your cart."

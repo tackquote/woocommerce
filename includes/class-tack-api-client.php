@@ -600,21 +600,98 @@ class Tack_Api_Client {
 	/**
 	 * Cache the server's capability list for the saved key.
 	 *
-	 * @param string[] $caps   Capability names.
-	 * @param int      $ttl    Seconds to keep it.
-	 * @param string   $latest Newest plugin release the server named (1.12.0), or ''.
+	 * @param string[]  $caps   Capability names.
+	 * @param int       $ttl    Seconds to keep it.
+	 * @param string    $latest Newest plugin release the server named (1.12.0), or ''.
+	 * @param bool|null $quote_rules_live The ping's quoteRulesLive flag, or null when it was not sent.
 	 */
-	private function remember_capabilities( array $caps, $ttl, $latest = '' ) {
-		set_transient(
-			self::CAPABILITIES_TRANSIENT,
-			array(
-				'key'    => $this->key_fingerprint(),
-				'caps'   => $caps,
-				'until'  => time() + (int) $ttl,
-				'latest' => (string) $latest,
-			),
-			(int) $ttl
+	private function remember_capabilities( array $caps, $ttl, $latest = '', $quote_rules_live = null ) {
+		$entry = array(
+			'key'    => $this->key_fingerprint(),
+			'caps'   => $caps,
+			'until'  => time() + (int) $ttl,
+			'latest' => (string) $latest,
 		);
+		// 1.18.0: the ping's `quoteRulesLive` and when the ping was read (see
+		// quote_rules_live()). `qrAt` is written even when the server sent no flag, so an
+		// older server is not pinged again on every page view.
+		$entry['qrAt'] = time();
+		if ( is_bool( $quote_rules_live ) ) {
+			$entry['qrLive'] = $quote_rules_live;
+		}
+		set_transient( self::CAPABILITIES_TRANSIENT, $entry, (int) $ttl );
+	}
+
+	/**
+	 * Seconds a `quoteRulesLive` answer is trusted before the next page view pings again,
+	 * so a seller's first rule reaches the store within this.
+	 *
+	 * @since 1.18.0
+	 */
+	const QUOTE_RULES_LIVE_TTL = 600;
+
+	/**
+	 * Does the tenant keep a live storefront quote rule (the ping's `quoteRulesLive`)? `false` lets Tack_Quote_Rules skip every product lookup.
+	 * Never pings in the shopper's request: once the answer is older than
+	 * QUOTE_RULES_LIVE_TTL, one WP-Cron event re-reads it
+	 * (refresh_quote_rules_live()) and the stored answer is used meanwhile.
+	 * `null` when the server did not say (an older server, a failed ping): the caller
+	 * then keeps asking per product, as before.
+	 *
+	 * @since 1.18.0
+	 *
+	 * @return bool|null
+	 */
+	public function quote_rules_live() {
+		$caps = $this->server_capabilities();
+		if ( ! in_array( 'quote_rules', $caps, true ) ) {
+			return null;
+		}
+		$cached = get_transient( self::CAPABILITIES_TRANSIENT );
+		$fresh  = is_array( $cached ) && isset( $cached['qrAt'] ) && ( time() - (int) $cached['qrAt'] ) < self::QUOTE_RULES_LIVE_TTL;
+		if ( ! $fresh ) {
+			if ( function_exists( 'wp_schedule_single_event' ) && function_exists( 'wp_next_scheduled' ) ) {
+				if ( ! wp_next_scheduled( self::QUOTE_RULES_LIVE_HOOK ) ) {
+					wp_schedule_single_event( time(), self::QUOTE_RULES_LIVE_HOOK );
+				}
+			} else {
+				$this->refresh_quote_rules_live();
+				$cached = get_transient( self::CAPABILITIES_TRANSIENT );
+			}
+		}
+		return is_array( $cached ) && isset( $cached['qrLive'] ) && is_bool( $cached['qrLive'] ) ? $cached['qrLive'] : null;
+	}
+
+	/**
+	 * The WP-Cron event that re-reads `quoteRulesLive` (registered by Tack_Quote_Rules::init()).
+	 *
+	 * @since 1.18.0
+	 */
+	const QUOTE_RULES_LIVE_HOOK = 'tackquote_refresh_quote_rules_live';
+
+	/**
+	 * Re-read `quoteRulesLive` with one ping. A passing ping is recorded
+	 * as any other. A FAILED one never replaces the stored capability list (that is
+	 * remember_failure()'s job, on the daily refresh): it only stamps `qrAt`, so the
+	 * next try is QUOTE_RULES_LIVE_TTL away and the plugin keeps the capabilities,
+	 * and with them the last-known quote-rule answers, through the outage.
+	 *
+	 * @since 1.18.0
+	 */
+	public function refresh_quote_rules_live() {
+		if ( '' === $this->api_key() ) {
+			return;
+		}
+		$result = $this->request( 'GET', self::PING_PATH, null, self::INTERACTIVE_TIMEOUT );
+		if ( ! is_wp_error( $result ) && is_array( $result ) ) {
+			$this->remember_ping( $result );
+			return;
+		}
+		$cached = get_transient( self::CAPABILITIES_TRANSIENT );
+		if ( is_array( $cached ) && isset( $cached['caps'], $cached['until'] ) && (int) $cached['until'] > time() ) {
+			$cached['qrAt'] = time();
+			set_transient( self::CAPABILITIES_TRANSIENT, $cached, max( 1, (int) $cached['until'] - time() ) );
+		}
 	}
 
 	/**
@@ -695,7 +772,8 @@ class Tack_Api_Client {
 	 */
 	private function remember_ping( $answer ) {
 		$caps = self::capabilities_of( $answer );
-		$this->remember_capabilities( $caps, DAY_IN_SECONDS, self::latest_version_of( $answer, $caps ) );
+		$live = is_array( $answer ) && isset( $answer['quoteRulesLive'] ) && is_bool( $answer['quoteRulesLive'] ) ? $answer['quoteRulesLive'] : null;
+		$this->remember_capabilities( $caps, DAY_IN_SECONDS, self::latest_version_of( $answer, $caps ), $live );
 		if ( class_exists( 'Tack_Standing', false ) ) {
 			Tack_Standing::observe_ping( $answer, $caps, $this->api_key() );
 		}

@@ -151,6 +151,7 @@
   "woo.quote.request_failed": "Non è stato possibile inviare la Sua richiesta di preventivo in questo momento. Riprovi tra qualche minuto.",
   "woo.quote_form.changed": "Questo modulo è stato appena aggiornato. Controlli le Sue risposte e lo invii di nuovo.",
   "woo.quote_form.field_files_max": "{label}: alleghi al massimo {max} file.",
+  "woo.rules.quote_only": "«{name}» è disponibile solo su preventivo. Usi il pulsante del preventivo per richiedere il prezzo.",
   "woo.visibility.invalid_id": "ID prodotto non valido.",
   "woo.visibility.invalid_slug": "Slug del prodotto non valido.",
   "woo.visibility.removed": "{product} è stato rimosso dal Suo carrello perché non è disponibile per il Suo account.",

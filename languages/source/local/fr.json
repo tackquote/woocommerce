@@ -151,6 +151,7 @@
   "woo.quote.request_failed": "Votre demande de devis n’a pas pu être envoyée pour le moment. Veuillez réessayer dans quelques minutes.",
   "woo.quote_form.changed": "Ce formulaire vient d’être mis à jour. Vérifiez vos réponses et envoyez-le à nouveau.",
   "woo.quote_form.field_files_max": "{label} : joignez au maximum {max} fichiers.",
+  "woo.rules.quote_only": "« {name} » est disponible sur devis uniquement. Utilisez le bouton de devis pour demander un prix.",
   "woo.visibility.invalid_id": "ID de produit non valide.",
   "woo.visibility.invalid_slug": "Identifiant d’URL de produit non valide.",
   "woo.visibility.removed": "{product} a été retiré de votre panier, car il n’est pas disponible pour votre compte.",

@@ -151,6 +151,7 @@
   "woo.quote.request_failed": "We could not send your quote request right now. Please try again in a few minutes.",
   "woo.quote_form.changed": "This form has just been updated. Please check your answers and send it again.",
   "woo.quote_form.field_files_max": "{label}: attach at most {max} files.",
+  "woo.rules.quote_only": "\"{name}\" is available by quote only. Use the quote button to request pricing.",
   "woo.visibility.invalid_id": "Invalid product ID.",
   "woo.visibility.invalid_slug": "Invalid product slug.",
   "woo.visibility.removed": "{product} was removed from your cart because it is not available to your account.",

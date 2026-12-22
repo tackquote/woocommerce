@@ -279,6 +279,10 @@ require __DIR__ . '/scope-refusal-test.php';
 // 1.13.1: the signed-in requester's WordPress user id, to a `requester_identity` server.
 require __DIR__ . '/requester-identity-1131-test.php';
 
+// 1.18.0: storefront quote rules from TackQuote (category, company, buyer group).
+echo "\n-- quote rules --\n";
+require __DIR__ . '/quote-rules-test.php';
+
 // 1.14.0: storefront lookups cached per customer and currency, never at checkout.
 require __DIR__ . '/storefront-cache-test.php';
 

@@ -151,6 +151,7 @@
   "woo.quote.request_failed": "現在、見積り依頼を送信できませんでした。数分後にもう一度お試しください。",
   "woo.quote_form.changed": "このフォームは更新されました。回答を確認して、もう一度送信してください。",
   "woo.quote_form.field_files_max": "{label}：添付できるファイルは{max}件までです。",
+  "woo.rules.quote_only": "「{name}」はお見積もり専用の商品です。見積りボタンから価格をお問い合わせください。",
   "woo.visibility.invalid_id": "商品 ID が無効です。",
   "woo.visibility.invalid_slug": "商品のスラッグが無効です。",
   "woo.visibility.removed": "{product} はお客様のアカウントではご購入いただけないため、お買い物カゴから削除されました。",
