@@ -1,11 +1,11 @@
 <?php
 /**
- * My Account "Quotes" tab: the signed-in customer's own TackQuote quotes (1.18.0).
+ * My Account "Quotes" tab: the signed-in customer's own TackQuote quotes (1.19.0).
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * WHERE THE LIST COMES FROM
  * ─────────────────────────────────────────────────────────────────────────────
- * `GET /storefront/v1/my-quotes` (API key scope `quotes:read`), server to server
+ * `GET /storefront/v1/my-quotes` (API key scope `storefront:read`), server to server
  * with the store's secret key. TackQuote answers `{status: listed, quotes,
  * nextCursor}`, `{status: anonymous}` or `{status: unlinked}`. Each quote carries
  * its number, a buyer-facing state, the total (already formatted for the
@@ -25,7 +25,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * FAILING CLOSED, AND CACHING NOTHING
  * ─────────────────────────────────────────────────────────────────────────────
- * Any failure (TackQuote down, a key without `quotes:read`, an answer in a shape
+ * Any failure (TackQuote down, a key without `storefront:read`, an answer in a shape
  * this plugin does not know) shows one friendly sentence and no error detail.
  * Nothing is cached: no transient, no object cache, no Tack_Storefront_Cache. The
  * answer belongs to one customer, and WooCommerce already sends no-cache headers

@@ -167,7 +167,7 @@ final class Tack_Quotes {
 		// endpoints always exist; the tab switches only decide what the menu shows.
 		( new Tack_Storefront_Forms() )->init();
 
-		// 1.18.0: the My Account "Quotes" tab. Endpoint registered unconditionally, like the
+		// 1.19.0: the My Account "Quotes" tab. Endpoint registered unconditionally, like the
 		// forms' tabs; the switch decides the menu item and the content.
 		( new Tack_My_Quotes() )->init();
 

@@ -1,13 +1,22 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
-= 1.18.0 =
+= 1.19.0 =
 Released 2026-12-22.
 
-* New: a "Quotes" tab in My Account (switch in TackQuote → Settings → Forms, off by default). It lists the signed-in customer's own TackQuote quotes, newest first, 20 a page: number, date, status, total, valid-until date, and a button that opens the quote in the TackQuote buyer portal (or its sign-in page when the quote's link has expired). The list comes from `GET /storefront/v1/my-quotes` and needs an API key with the `quotes:read` scope.
+* New: a "Quotes" tab in My Account (switch in TackQuote → Settings → Forms, off by default). It lists the signed-in customer's own TackQuote quotes, newest first, 20 a page: number, date, status, total, valid-until date, and a button that opens the quote in the TackQuote buyer portal (or its sign-in page when the quote's link has expired). The list comes from `GET /storefront/v1/my-quotes` and needs the `storefront:read` scope, which every key TackQuote Connect mints already holds, so no reconnect is needed.
 * The customer is named to TackQuote the way every storefront read names them: the account's own email and WordPress user id. TackQuote lists quotes only for a customer linked to a TackQuote buyer (an approved wholesale application, or linked by the seller); anyone else sees a note that their quotes appear once the account is linked.
-* Fails closed: when TackQuote cannot answer, or the key lacks `quotes:read`, the tab says "Quotes are unavailable right now" with no error detail. Nothing is cached; WooCommerce already keeps My Account out of page caches.
+* Fails closed: when TackQuote cannot answer, or the key lacks `storefront:read`, the tab says "Quotes are unavailable right now" with no error detail. Nothing is cached; WooCommerce already keeps My Account out of page caches.
 * The tab's text is translated in all seven bundled languages (machine-assisted, pending native review, like the rest of `languages/source/local/`).
+
+= 1.17.4 =
+Released 2026-12-22.
+
+* Wholesale and net-terms application forms: a stylesheet of their own, `assets/css/tack-storefront-forms.css`. Labels sit above their fields; the form is one column under 600px of its own width and two above it (a container query, so a narrow sidebar or page column gets one column too); short fields (names, phone, email, city, postal code, country, select menus) share a row on wide screens, long ones span it; every control is at least 44px tall and the full width of its cell; required marks are red, "(optional)" is muted; the address is one boxed group with its own heading; check boxes and their labels are 44px targets; and focus shows a 2px ring.
+* Theme-friendly: every rule sits under the form's root class `.tackquote-storefront-form` and inside `:where()`, so each weighs one class and a theme can restyle it. Fonts, text colour, input backgrounds and the submit button come from the theme. Only the focus ring, the invalid-field outline, the check-box rows and the button's height weigh two classes, so a theme's `:focus { outline: none }` or `label { display: block }` cannot undo them. The one `!important` keeps `[hidden]` elements hidden, which an author `display` rule would otherwise reveal. Colours and sizes are CSS custom properties (`--tackquote-form-*`).
+* Inline errors: a refused application now marks the field it is about. The control gets `aria-invalid="true"` and an error message under it whose id is in its `aria-describedby`, beside the notice above the form. No new translatable text.
+* The stylesheet is enqueued only on a page whose content has `[tackquote_wholesale_application]` or `[tackquote_net_terms_application]`, or on an enabled wholesale or net-terms My Account tab, versioned with the plugin. It replaces the 1.17.0 inline rule that kept the seller-calendar hint hidden.
+* No change to anything the plugin sends to or receives from TackQuote.
 
 = 1.17.3 =
 Released 2026-12-22.

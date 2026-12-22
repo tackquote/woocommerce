@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.0
+Stable tag: 1.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,10 +446,17 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
-= 1.18.0 =
+= 1.19.0 =
 Released 2026-12-22. Full notes are in `changelog.txt`.
 
-* New "Quotes" tab in My Account: the signed-in customer's own TackQuote quotes, with a link to open each one. Off until you switch it on; needs an API key with the quotes:read scope.
+* New "Quotes" tab in My Account: the signed-in customer's own TackQuote quotes, with a link to open each one. Off until you switch it on; works with the store's existing TackQuote connection.
+
+= 1.17.4 =
+Released 2026-12-22. Full notes are in `changelog.txt`.
+
+* The wholesale and net-terms application forms are laid out cleanly in any theme: labels above fields, two columns on wide screens and one on phones, fields of one height, and clear required marks.
+* When an application is refused, the field at fault is outlined and its message shows under it.
+* The forms' styles load only on pages that show a form.
 
 = 1.17.3 =
 Released 2026-12-22. Full notes are in `changelog.txt`.
@@ -457,19 +464,15 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 * Ready for WooCommerce 11.4.
 * No change to what the plugin does.
 
-= 1.17.2 =
-Released 2026-12-08.
-
-* Ready for WordPress 7.2, WooCommerce 11.3 and PHP 8.6.
-* The quote list page uses plain JavaScript where it used a jQuery helper that jQuery 4 removes.
-* Quote attachments no longer raise a PHP 8.5 or 8.6 deprecation notice when the file type is checked.
-
-Notes for 1.17.1 and every earlier release are in `changelog.txt` in the plugin folder.
+Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
 
-= 1.18.0 =
+= 1.19.0 =
 Adds an optional "Quotes" tab to My Account. Nothing changes until you switch it on.
+
+= 1.17.4 =
+Cleaner layout for the wholesale and net-terms application forms, in any theme.
 
 = 1.17.3 =
 Ready for WooCommerce 11.4.

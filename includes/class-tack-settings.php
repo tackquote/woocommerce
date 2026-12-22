@@ -2507,14 +2507,14 @@ class Tack_Settings {
 	}
 
 	/**
-	 * The "Quotes" tab switch (1.18.0).
+	 * The "Quotes" tab switch (1.19.0).
 	 */
 	public function field_enable_my_quotes_tab() {
 		$this->checkbox_default_off(
 			Tack_My_Quotes::OPTION_ENABLED,
 			__( 'Add a "Quotes" tab to My Account listing the signed-in customer\'s own TackQuote quotes, each with a link to open it.', 'tackquote' )
 		);
-		$this->help( __( 'Needs an API key with the quotes:read scope. Quotes show only for customers linked to a TackQuote buyer (an approved wholesale application, or linked by you on the buyer page). If TackQuote cannot answer, the tab says quotes are unavailable.', 'tackquote' ) );
+		$this->help( __( 'Works with the API key TackQuote Connect gave this store (scope storefront:read); no reconnect is needed. Quotes show only for customers linked to a TackQuote buyer (an approved wholesale application, or linked by you on the buyer page). If TackQuote cannot answer, the tab says quotes are unavailable.', 'tackquote' ) );
 	}
 
 	/**

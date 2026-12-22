@@ -145,7 +145,7 @@ require_once TACK_QUOTES_DIR . 'includes/class-tack-storefront-forms.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-tax-exempt.php';
 require __DIR__ . '/storefront-forms-test.php';
 
-// 1.18.0: the My Account "Quotes" tab (GET /storefront/v1/my-quotes).
+// 1.19.0: the My Account "Quotes" tab (GET /storefront/v1/my-quotes).
 echo "\n-- my quotes: My Account tab --\n";
 require __DIR__ . '/my-quotes-test.php';
 
@@ -295,6 +295,10 @@ require __DIR__ . '/general-forms-test.php';
 // 1.17.2: WordPress 7.2 (jQuery Migrate 3.6.0) and PHP 8.6 (finfo_close deprecation).
 echo "\n-- WordPress 7.2 / PHP 8.6 readiness --\n";
 require __DIR__ . '/wp72-php86-test.php';
+
+// 1.17.4: the wholesale / net-terms form stylesheet (scoped, versioned, only on form pages) and inline field errors.
+echo "\n-- Wholesale form stylesheet + inline field errors --\n";
+require __DIR__ . '/wholesale-form-css-test.php';
 
 echo $failures ? "\n$failures failure(s)\n" : "\nAll checks passed\n";
 exit( $failures ? 1 : 0 );

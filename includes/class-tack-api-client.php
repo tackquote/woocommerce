@@ -1453,14 +1453,14 @@ class Tack_Api_Client {
 	}
 
 	/**
-	 * The signed-in buyer's OWN quotes, newest first (1.18.0, the My Account "Quotes" tab).
+	 * The signed-in buyer's OWN quotes, newest first (1.19.0, the My Account "Quotes" tab).
 	 *
 	 * `GET /storefront/v1/my-quotes?limit=&cursor=&locale=&buyerEmail=&buyerExternalId=`
-	 * (API key scope `quotes:read`) answers `{status: listed, quotes, nextCursor}`,
+	 * (API key scope `storefront:read`, which every Connect-minted key holds) answers `{status: listed, quotes, nextCursor}`,
 	 * `{status: anonymous}` or `{status: unlinked}`. Never cached: the answer belongs to
 	 * one customer. A server without v1 routes is an error, and the tab fails closed.
 	 *
-	 * @since 1.18.0
+	 * @since 1.19.0
 	 *
 	 * @param string $buyer_email Signed-in buyer's (trusted) email.
 	 * @param string $cursor      TackQuote's opaque cursor, '' for the first page.

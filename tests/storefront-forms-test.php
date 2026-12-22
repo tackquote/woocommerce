@@ -289,11 +289,10 @@ $html  = $forms->render_wholesale_form( 'default', 'https://shop.example/apply/'
 $tack_cal_today = ( new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Kolkata' ) ) )->format( 'Y-m-d' );
 check( 'rendered from a cache holding the seller\'s yesterday: min, data-tack-seller-today and the hint carry the seller\'s today', (bool) preg_match( '/name="tack_sf\[start\]"[^>]*min="' . $tack_cal_today . '"[^>]*data-tack-seller-today="' . $tack_cal_today . '"/', $html ) && false !== strpos( $html, '<span class="tackquote-seller-day">' . $tack_cal_today . '</span>' ), $html );
 
-// A theme's `.description{display:block}` beats the browser's `[hidden]` rule: an inline rule keeps the hint hidden.
-check( 'the hidden-hint rule is enqueued on a source-less handle (prints inline CSS only)', isset( $GLOBALS['TACK_REGISTERED_STYLES']['tackquote-storefront-forms'] ) && false === $GLOBALS['TACK_REGISTERED_STYLES']['tackquote-storefront-forms'] && wp_style_is( 'tackquote-storefront-forms', 'enqueued' ), wp_json_encode( $GLOBALS['TACK_REGISTERED_STYLES'] ) );
-check( '...with !important so a theme rule cannot unhide the hint', array( '.tackquote-seller-calendar[hidden]{display:none !important}' ) === ( $GLOBALS['TACK_INLINE_STYLES']['tackquote-storefront-forms'] ?? null ), wp_json_encode( $GLOBALS['TACK_INLINE_STYLES'] ) );
-$forms->render_wholesale_form( 'default', 'https://shop.example/apply/' );
-check( '...added once per page, however many forms render', 1 === count( $GLOBALS['TACK_INLINE_STYLES']['tackquote-storefront-forms'] ), wp_json_encode( $GLOBALS['TACK_INLINE_STYLES'] ) );
+// A theme's `.description{display:block}` beats the browser's `[hidden]` rule. Since 1.17.4 the
+// `[hidden]{display:none !important}` rule lives in the forms' stylesheet (was a source-less inline handle).
+check( 'the forms\' stylesheet is enqueued from its file (no inline-only handle any more)', isset( $GLOBALS['TACK_ENQUEUED_STYLES']['tackquote-storefront-forms'] ) && TACK_QUOTES_URL . 'assets/css/tack-storefront-forms.css' === $GLOBALS['TACK_ENQUEUED_STYLES']['tackquote-storefront-forms'] && array() === $GLOBALS['TACK_INLINE_STYLES'], wp_json_encode( $GLOBALS['TACK_ENQUEUED_STYLES'] ) );
+check( '...and the file keeps every [hidden] element (the seller-calendar hint too) hidden with !important', (bool) preg_match( '/\.tackquote-storefront-form \[hidden\]\s*\{\s*display:\s*none !important;\s*\}/', (string) file_get_contents( TACK_QUOTES_DIR . 'assets/css/tack-storefront-forms.css' ) ) );
 
 // wp_kses keeps an attribute only when the allowlist names it (the test stub does not filter attributes).
 $allowed = Tack_Storefront_Forms::allowed_html();
@@ -579,7 +578,7 @@ foreach ( $GLOBALS['TACK_FIELDS'] as $f ) {
 	}
 }
 check( 'a "Storefront forms" section is registered', in_array( 'tack_quotes_storefront_forms', $section_ids, true ) );
-check( 'it holds the slug and the three My Account tab switches (Quotes since 1.18.0)', array( Tack_Storefront_Forms::OPTION_FORM_SLUG, Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, Tack_My_Quotes::OPTION_ENABLED ) === $in_section, implode( ',', $in_section ) );
+check( 'it holds the slug and the three My Account tab switches (Quotes since 1.19.0)', array( Tack_Storefront_Forms::OPTION_FORM_SLUG, Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, Tack_My_Quotes::OPTION_ENABLED ) === $in_section, implode( ',', $in_section ) );
 // 1.10.0: the tax-exemption switch changes what checkout charges, so it moved to the B2B pricing tab.
 $tax_section = '';
 foreach ( $GLOBALS['TACK_FIELDS'] as $f ) {

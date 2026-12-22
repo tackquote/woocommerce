@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for Tack_My_Quotes, the My Account "Quotes" tab (1.18.0), and
+ * Tests for Tack_My_Quotes, the My Account "Quotes" tab (1.19.0), and
  * Tack_Api_Client::get_my_quotes().
  *
  * What is pinned, and why each one matters:
@@ -8,7 +8,7 @@
  *   · The request names the SIGNED-IN account (its email and WordPress user id)
  *     and nothing from the request: a customer can only ever see their own list.
  *   · Every server-provided string is escaped, and a non-https link is dropped.
- *   · Every failure (TackQuote down, a key without quotes:read, an unknown answer)
+ *   · Every failure (TackQuote down, a key without storefront:read, an unknown answer)
  *     shows one friendly sentence and no detail from the error.
  *   · `unlinked`, an empty list, paging forward and back to the newest page.
  *   · Nothing is cached: two renders make two requests.
@@ -157,7 +157,7 @@ $tack_mq_cases = array(
 		'once your account is linked',
 	),
 	'TackQuote down'      => array( new WP_Error( 'tack_unreachable', 'cURL error 28: secret-host timed out' ), 'Quotes are unavailable right now.' ),
-	'scope missing (403)' => array( tack_test_api_error( 403, 'API key lacks required scope: quotes:read', true, array( 'quotes:read' ) ), 'Quotes are unavailable right now.' ),
+	'scope missing (403)' => array( tack_test_api_error( 403, 'API key lacks required scope: storefront:read', true, array( 'storefront:read' ) ), 'Quotes are unavailable right now.' ),
 	'server 500'          => array( tack_test_api_error( 500, 'Internal server error stack trace' ), 'Quotes are unavailable right now.' ),
 	'anonymous'           => array( array( 'status' => 'anonymous' ), 'Quotes are unavailable right now.' ),
 	'unknown shape'       => array( array( 'quotes' => 'nope' ), 'Quotes are unavailable right now.' ),
@@ -166,7 +166,7 @@ foreach ( $tack_mq_cases as $tack_mq_name => $tack_mq_case ) {
 	delete_transient( Tack_Api_Client::V1_MISSING_TRANSIENT );
 	$tack_mq_html = ( new Tack_My_Quotes( new Tack_Test_Forms_Client( array( '/storefront/v1/my-quotes' => $tack_mq_case[0] ) ) ) )->render( '' );
 	check( 'my-quotes: ' . $tack_mq_name . ' shows "' . $tack_mq_case[1] . '"', false !== strpos( $tack_mq_html, $tack_mq_case[1] ), $tack_mq_html );
-	check( 'my-quotes: ' . $tack_mq_name . ' shows no table and no error detail', false === strpos( $tack_mq_html, '<table' ) && false === strpos( $tack_mq_html, 'secret-host' ) && false === strpos( $tack_mq_html, 'quotes:read' ) && false === strpos( $tack_mq_html, 'stack trace' ) );
+	check( 'my-quotes: ' . $tack_mq_name . ' shows no table and no error detail', false === strpos( $tack_mq_html, '<table' ) && false === strpos( $tack_mq_html, 'secret-host' ) && false === strpos( $tack_mq_html, 'storefront:read' ) && false === strpos( $tack_mq_html, 'stack trace' ) );
 }
 
 // A server with no v1 routes (404) fails closed too.
