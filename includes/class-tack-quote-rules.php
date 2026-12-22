@@ -126,6 +126,17 @@ class Tack_Quote_Rules {
 		add_filter( 'woocommerce_get_price_html', array( $this, 'price_html' ), 30, 2 );
 		add_filter( 'woocommerce_available_variation', array( $this, 'variation_data' ), 30, 3 );
 		add_filter( 'woocommerce_structured_data_product', array( $this, 'structured_data' ), 30, 2 );
+		add_action( Tack_Api_Client::QUOTE_RULES_LIVE_HOOK, array( $this, 'refresh_live' ) );
+	}
+
+	/**
+	 * WP-Cron: re-read the ping's `quoteRulesLive` outside any shopper's request.
+	 */
+	public function refresh_live() {
+		$client = $this->client();
+		if ( method_exists( $client, 'refresh_quote_rules_live' ) ) {
+			$client->refresh_quote_rules_live();
+		}
 	}
 
 	/**
@@ -198,14 +209,7 @@ class Tack_Quote_Rules {
 		if ( $product_id <= 0 ) {
 			return null;
 		}
-		$client = $this->client();
-		if ( ! $client->supports( self::CAPABILITY ) ) {
-			return null;
-		}
-		// The ping says the tenant keeps no live rule: nothing to ask (review S2).
-		if ( method_exists( $client, 'quote_rules_live' ) && false === $client->quote_rules_live() ) {
-			return null;
-		}
+		$client     = $this->client();
 		$email      = (string) Tack_B2B_Notices::trusted_buyer_email();
 		// A guest, or a signed-in customer TackQuote is told nothing about, is asked as a
 		// guest, so every such shopper shares one cache key (review S2).
@@ -217,6 +221,18 @@ class Tack_Quote_Rules {
 
 		if ( array_key_exists( $key, $this->memo ) ) {
 			return $this->memo[ $key ];
+		}
+		if ( ! $client->supports( self::CAPABILITY ) ) {
+			// A failed ping wipes the capability list for ten minutes (review W-S1):
+			// the last answer still stands then, so an outage does not reopen a
+			// quote-only product. Otherwise (an older server, no key) nothing applies.
+			$down               = method_exists( $client, 'last_ping_failure' ) && '' !== (string) $client->last_ping_failure();
+			$this->memo[ $key ] = $down ? $this->last_known( $last_key ) : null;
+			return $this->memo[ $key ];
+		}
+		// The ping says the tenant keeps no live rule: nothing to ask (review S2).
+		if ( method_exists( $client, 'quote_rules_live' ) && false === $client->quote_rules_live() ) {
+			return null;
 		}
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) && array_key_exists( 'rule', $cached ) ) {

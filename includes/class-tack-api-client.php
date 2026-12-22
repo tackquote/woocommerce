@@ -632,7 +632,9 @@ class Tack_Api_Client {
 	/**
 	 * Does the tenant keep a live storefront quote rule (the ping's `quoteRulesLive`,
 	 * lane quoterules S2)? `false` lets Tack_Quote_Rules skip every product lookup.
-	 * Re-read with one ping once the answer is older than QUOTE_RULES_LIVE_TTL.
+	 * Never pings in the shopper's request: once the answer is older than
+	 * QUOTE_RULES_LIVE_TTL, one WP-Cron event re-reads it
+	 * (refresh_quote_rules_live()) and the stored answer is used meanwhile.
 	 * `null` when the server did not say (an older server, a failed ping): the caller
 	 * then keeps asking per product, as before.
 	 *
@@ -648,10 +650,48 @@ class Tack_Api_Client {
 		$cached = get_transient( self::CAPABILITIES_TRANSIENT );
 		$fresh  = is_array( $cached ) && isset( $cached['qrAt'] ) && ( time() - (int) $cached['qrAt'] ) < self::QUOTE_RULES_LIVE_TTL;
 		if ( ! $fresh ) {
-			$this->server_capabilities( true );
-			$cached = get_transient( self::CAPABILITIES_TRANSIENT );
+			if ( function_exists( 'wp_schedule_single_event' ) && function_exists( 'wp_next_scheduled' ) ) {
+				if ( ! wp_next_scheduled( self::QUOTE_RULES_LIVE_HOOK ) ) {
+					wp_schedule_single_event( time(), self::QUOTE_RULES_LIVE_HOOK );
+				}
+			} else {
+				$this->refresh_quote_rules_live();
+				$cached = get_transient( self::CAPABILITIES_TRANSIENT );
+			}
 		}
 		return is_array( $cached ) && isset( $cached['qrLive'] ) && is_bool( $cached['qrLive'] ) ? $cached['qrLive'] : null;
+	}
+
+	/**
+	 * The WP-Cron event that re-reads `quoteRulesLive` (registered by Tack_Quote_Rules::init()).
+	 *
+	 * @since 1.18.0
+	 */
+	const QUOTE_RULES_LIVE_HOOK = 'tackquote_refresh_quote_rules_live';
+
+	/**
+	 * Re-read `quoteRulesLive` with one ping (review W-S1). A passing ping is recorded
+	 * as any other. A FAILED one never replaces the stored capability list (that is
+	 * remember_failure()'s job, on the daily refresh): it only stamps `qrAt`, so the
+	 * next try is QUOTE_RULES_LIVE_TTL away and the plugin keeps the capabilities,
+	 * and with them the last-known quote-rule answers, through the outage.
+	 *
+	 * @since 1.18.0
+	 */
+	public function refresh_quote_rules_live() {
+		if ( '' === $this->api_key() ) {
+			return;
+		}
+		$result = $this->request( 'GET', self::PING_PATH, null, self::INTERACTIVE_TIMEOUT );
+		if ( ! is_wp_error( $result ) && is_array( $result ) ) {
+			$this->remember_ping( $result );
+			return;
+		}
+		$cached = get_transient( self::CAPABILITIES_TRANSIENT );
+		if ( is_array( $cached ) && isset( $cached['caps'], $cached['until'] ) && (int) $cached['until'] > time() ) {
+			$cached['qrAt'] = time();
+			set_transient( self::CAPABILITIES_TRANSIENT, $cached, max( 1, (int) $cached['until'] - time() ) );
+		}
 	}
 
 	/**

@@ -453,7 +453,7 @@ Released 2026-12-23. Full notes are in `changelog.txt`.
 * A quote-only product cannot be added to the cart or checked out, from any page or the block cart.
 * A product with a hidden price shows "Price on request" on its page, and on shop and category pages once the product has been looked up. It can still be bought, and its price shows in the cart.
 * A rule on a category also covers its subcategories.
-* If TackQuote cannot be reached, a product it last made quote-only (within a day) stays quote-only. A product it has not been asked about in that day is not restricted until TackQuote answers again.
+* If TackQuote cannot be reached, the last answer it gave for the same product and shopper in the past 24 hours is used, so a product it made quote-only stays quote-only. Two gaps remain: a product that shopper (or, for guests, any guest) has not looked at in the past 24 hours, and an outage longer than 24 hours. Such a product can be bought until TackQuote answers again.
 * A store with no quote rules makes no extra calls to TackQuote.
 
 = 1.17.4 =

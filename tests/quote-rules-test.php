@@ -15,6 +15,9 @@
  *   W16 category_ids: cut at 50 instead of sending none     -> "more than 50: no list" red
  *   W17 store_api_cart_errors: add no error                 -> "the Blocks checkout is refused" red
  *   W18 price_html: ask from a listing card                 -> "a listing card never asks" red
+ *   W20 rule_for: no last-known answer while the ping is failed -> "a failed ping keeps a quote-only product closed" red
+ *   W21 refresh_quote_rules_live: wipe caps on failure     -> "a failed re-read keeps the capability list" red
+ *   W22 quote_rules_live: ping inline in the request       -> "a stale flag is re-read by WP-Cron" red
  *   W19 rule_for: memoise a listing card's cache-only read  -> "once looked up, a listing card hides the price" red
  *
  * Included by tests/run.php. Uses check() from there.
@@ -66,6 +69,10 @@ class Tack_QR_Client {
 	public $answer  = array( 'status' => 'ok', 'action' => null, 'source' => 'default' );
 	public $calls   = array();
 	public $live    = null;
+	public $failed  = '';
+	public function last_ping_failure() {
+		return $this->failed;
+	}
 	public function supports( $cap ) {
 		return in_array( $cap, $this->caps, true );
 	}
@@ -289,3 +296,52 @@ $rules->price_html( '<span>$10</span>', $product );
 $GLOBALS['TACK_IS_PRODUCT']     = false;
 $fresh_request                  = new Tack_Quote_Rules( $client );
 check( 'once looked up, a listing card hides the price from the cache', false !== strpos( $fresh_request->price_html( '<span>$10</span>', $product ), 'Price on request' ) && 1 === count( $client->calls ) );
+
+// ── Review W-S1: an outage that also fails the ping ────────────────────────
+list( $rules, $client ) = tack_qr_fresh( $quote_only );
+$rules->rule_for( $product ); // a last-known quote_only answer
+foreach ( array_keys( $GLOBALS['TACK_TRANSIENTS'] ) as $k ) {
+	if ( 0 === strpos( $k, Tack_Quote_Rules::CACHE_PREFIX ) ) {
+		unset( $GLOBALS['TACK_TRANSIENTS'][ $k ] ); // the short cache expired, long after the 10-minute ping window
+	}
+}
+$client->caps   = array(); // the failed ping wiped the capability list
+$client->failed = 'failed';
+$client->answer = new WP_Error( 'http', 'timeout' );
+$calls_before   = count( $client->calls );
+$down           = new Tack_Quote_Rules( $client );
+check( 'a failed ping keeps a quote-only product closed at add to cart (W20)', false === $down->validate_add_to_cart( true, 41, 1 ) );
+$GLOBALS['TACK_CART_LINES']   = array( 'qo' => array( 'data' => $product ) );
+$GLOBALS['TACK_CART_REMOVED'] = array();
+$down->check_cart();
+check( 'and at checkout (W20)', array( 'qo' ) === $GLOBALS['TACK_CART_REMOVED'] );
+check( 'and nothing is asked while the ping is failed', count( $client->calls ) === $calls_before );
+$GLOBALS['TACK_CART_LINES']   = array();
+$GLOBALS['TACK_CART_REMOVED'] = array();
+$client->failed               = '';
+$older                        = new Tack_Quote_Rules( $client );
+check( 'a server that never listed the capability: nothing applies', true === $older->validate_add_to_cart( true, 41, 1 ) );
+
+// The real client: a failed re-read never replaces the stored capability list.
+tack_test_reset_transients();
+tack_test_set_option( 'tack_quotes_api_key', 'tq_live_qr_refresh_key_1' );
+$qr_fp = substr( hash( 'sha256', 'tq_live_qr_refresh_key_1' ), 0, 16 );
+$GLOBALS['TACK_TRANSIENTS'][ Tack_Api_Client::CAPABILITIES_TRANSIENT ] = array(
+	'key'    => $qr_fp,
+	'caps'   => array( 'quote_rules' ),
+	'until'  => time() + DAY_IN_SECONDS,
+	'latest' => '',
+	'qrAt'   => time() - 3600,
+	'qrLive' => true,
+);
+tack_test_attach_routes( array( '/ping' => array( 503, array( 'statusCode' => 503, 'message' => 'down' ) ) ) );
+$GLOBALS['TACK_CRON'] = array();
+$http_before          = $GLOBALS['TACK_HTTP_CALLS'];
+$real                 = new Tack_Api_Client();
+check( 'a stale flag is re-read by WP-Cron, not in the request (W22)', true === $real->quote_rules_live() && isset( $GLOBALS['TACK_CRON'][ Tack_Api_Client::QUOTE_RULES_LIVE_HOOK ] ) && $http_before === $GLOBALS['TACK_HTTP_CALLS'] );
+$real->refresh_quote_rules_live();
+$after = $GLOBALS['TACK_TRANSIENTS'][ Tack_Api_Client::CAPABILITIES_TRANSIENT ];
+check( 'a failed re-read keeps the capability list (W21)', isset( $after['caps'] ) && array( 'quote_rules' ) === $after['caps'] && $real->supports( 'quote_rules' ) );
+check( 'and stamps the read time, so the next try is ten minutes away', isset( $after['qrAt'] ) && ( time() - (int) $after['qrAt'] ) < 5 );
+$GLOBALS['TACK_HTTP_RESPONDER'] = null;
+delete_option( 'tack_quotes_api_key' );
