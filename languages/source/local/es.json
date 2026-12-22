@@ -151,6 +151,7 @@
   "woo.quote.request_failed": "No hemos podido enviar su solicitud de presupuesto en este momento. Vuelva a intentarlo en unos minutos.",
   "woo.quote_form.changed": "Este formulario se acaba de actualizar. Revise sus respuestas y envíelo de nuevo.",
   "woo.quote_form.field_files_max": "{label}: adjunte como máximo {max} archivos.",
+  "woo.rules.quote_only": "«{name}» solo está disponible bajo presupuesto. Use el botón de presupuesto para solicitar el precio.",
   "woo.visibility.invalid_id": "ID de producto no válido.",
   "woo.visibility.invalid_slug": "Slug de producto no válido.",
   "woo.visibility.removed": "{product} se ha quitado de su carrito porque no está disponible para su cuenta.",
