@@ -17,6 +17,8 @@
  *   - `woocommerce_store_api_validate_add_to_cart` does the same for Blocks;
  *   - `woocommerce_check_cart_items` (cart AND checkout) removes a quote-only
  *     line a cart already held, so checkout cannot complete with one;
+ *   - `woocommerce_store_api_cart_errors` refuses the Blocks cart and checkout
+ *     while it holds a quote-only line (the Store API's own cart validation);
  *   - `woocommerce_is_purchasable` on the single product page withdraws the
  *     Add to cart button there; the TackQuote quote button stays.
  * `hide_price` replaces the price HTML on the single product page and takes the
@@ -29,15 +31,27 @@
  * is not also quote-only shows its price in the cart.
  *
  * Fails safe to the CURRENT behaviour: no capability on the server's ping, no
- * key, a timeout, an error or an `unknown` answer change nothing. `allow_purchase`
- * never lifts this plugin's own quote-only settings (store mode, per-product
- * checkbox); it only means "no rule restricts this product".
+ * key, a timeout, an error or an `unknown` answer change nothing, EXCEPT that a
+ * failed call reuses the last answer TackQuote gave for the same product and
+ * customer within {@see LAST_KNOWN_TTL} (so an outage does not reopen a
+ * quote-only product to checkout). With no such answer the product is not
+ * restricted: that window (a product never looked up while TackQuote is
+ * unreachable) is documented in the readme. `allow_purchase` never lifts this
+ * plugin's own quote-only settings (store mode, per-product checkbox); it only
+ * means "no rule restricts this product".
+ *
+ * Calls are skipped entirely while the ping says the tenant keeps no live rule
+ * (`quoteRulesLive: false`, re-read every ten minutes), and for
+ * {@see FAIL_TTL} seconds after any failed call (a site-wide breaker, so an
+ * outage costs one timeout, not one per product).
  *
  * Answers are cached in a transient for {@see CACHE_TTL} seconds per product and
- * customer (key: a salted hash, never the address); a failed call for
- * {@see FAIL_TTL}. Product listings are not asked (one request per card would
- * slow every shop page); adding to the cart is, so a listing's button is
- * refused with a notice that says why.
+ * customer (key: a salted hash, never the address; every guest shares one key).
+ * Product listings never ASK (one request per card would slow every shop page):
+ * a card uses only an answer already cached, so hide_price reaches a listing once
+ * the product page, the cart or another shopper has looked the product up.
+ * Adding to the cart does ask, so a listing's button is refused with a notice
+ * that says why.
  *
  * @package TackQuote
  * @since   1.18.0
@@ -61,6 +75,15 @@ class Tack_Quote_Rules {
 
 	/** Seconds a failed call is remembered, so an outage does not slow every page. */
 	const FAIL_TTL = 60;
+
+	/** Seconds the last answer per product and customer is kept, for use when a call fails. */
+	const LAST_KNOWN_TTL = DAY_IN_SECONDS;
+
+	/** Last-known-good transient prefix (same suffix as CACHE_PREFIX). */
+	const LAST_KNOWN_PREFIX = 'tack_qrl_';
+
+	/** The site-wide breaker: set for FAIL_TTL after any failed call. */
+	const DOWN_TRANSIENT = 'tack_qr_down';
 
 	/** The call's timeout, in seconds: a page waits at most this long. */
 	const TIMEOUT = 2;
@@ -98,6 +121,7 @@ class Tack_Quote_Rules {
 		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate_add_to_cart' ), 20, 3 );
 		add_action( 'woocommerce_store_api_validate_add_to_cart', array( $this, 'validate_store_api_add_to_cart' ), 20, 1 );
 		add_action( 'woocommerce_check_cart_items', array( $this, 'check_cart' ), 20 );
+		add_action( 'woocommerce_store_api_cart_errors', array( $this, 'store_api_cart_errors' ), 20, 2 );
 		add_filter( 'woocommerce_is_purchasable', array( $this, 'is_purchasable' ), 30, 2 );
 		add_filter( 'woocommerce_get_price_html', array( $this, 'price_html' ), 30, 2 );
 		add_filter( 'woocommerce_available_variation', array( $this, 'variation_data' ), 30, 3 );
@@ -128,29 +152,45 @@ class Tack_Quote_Rules {
 	}
 
 	/**
-	 * The product's category term ids (the parent's, for a variation), sorted.
+	 * The product's category term ids (the parent's, for a variation) WITH every
+	 * ancestor category, sorted: a rule on "Tools" covers a product filed under
+	 * "Tools > Saws" (review S6). Null when there are more than MAX_CATEGORIES, so no
+	 * list is sent and TackQuote reads category membership as unknown (a cut list
+	 * could drop the one category a rule names).
 	 *
 	 * @param int $product_id Product id.
-	 * @return int[]
+	 * @return int[]|null
 	 */
-	private static function category_ids( $product_id ) {
+	public static function category_ids( $product_id ) {
 		$terms = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
 		if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
 			return array();
 		}
-		$ids = array_values( array_unique( array_filter( array_map( 'intval', $terms ) ) ) );
+		$ids = array();
+		foreach ( array_filter( array_map( 'intval', $terms ) ) as $id ) {
+			$ids[] = $id;
+			foreach ( (array) get_ancestors( $id, 'product_cat', 'taxonomy' ) as $ancestor ) {
+				$ids[] = (int) $ancestor;
+			}
+		}
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+		if ( count( $ids ) > self::MAX_CATEGORIES ) {
+			return null;
+		}
 		sort( $ids );
-		return array_slice( $ids, 0, self::MAX_CATEGORIES );
+		return $ids;
 	}
 
 	/**
 	 * The rule TackQuote resolves for a product and the current customer.
 	 *
 	 * @param WC_Product|null $product Product.
+	 * @param bool            $ask     False: answer only from the caches, never call
+	 *                                 TackQuote (a shop-loop card).
 	 * @return array|null `{action, minQuantity, minValue}` when a rule applies; null for
-	 *                    no rule, unknown, or any failure (the current behaviour).
+	 *                    no rule, unknown, or a failure with no last-known answer.
 	 */
-	public function rule_for( $product ) {
+	public function rule_for( $product, $ask = true ) {
 		if ( ! $product || ! is_object( $product ) || ! method_exists( $product, 'get_id' ) ) {
 			return null;
 		}
@@ -162,10 +202,18 @@ class Tack_Quote_Rules {
 		if ( ! $client->supports( self::CAPABILITY ) ) {
 			return null;
 		}
-		$email      = Tack_B2B_Notices::trusted_buyer_email();
-		$user_id    = is_user_logged_in() ? (int) get_current_user_id() : 0;
+		// The ping says the tenant keeps no live rule: nothing to ask (review S2).
+		if ( method_exists( $client, 'quote_rules_live' ) && false === $client->quote_rules_live() ) {
+			return null;
+		}
+		$email      = (string) Tack_B2B_Notices::trusted_buyer_email();
+		// A guest, or a signed-in customer TackQuote is told nothing about, is asked as a
+		// guest, so every such shopper shares one cache key (review S2).
+		$user_id    = ( '' !== $email && is_user_logged_in() ) ? (int) get_current_user_id() : 0;
 		$categories = self::category_ids( $product_id );
-		$key        = self::CACHE_PREFIX . substr( wp_hash( 'quote-rules|' . $product_id . '|' . implode( ',', $categories ) . '|' . strtolower( (string) $email ) . '|' . $user_id ), 0, 20 );
+		$suffix     = substr( wp_hash( 'quote-rules|' . $product_id . '|' . ( null === $categories ? '-' : implode( ',', $categories ) ) . '|' . strtolower( $email ) . '|' . $user_id ), 0, 20 );
+		$key        = self::CACHE_PREFIX . $suffix;
+		$last_key   = self::LAST_KNOWN_PREFIX . $suffix;
 
 		if ( array_key_exists( $key, $this->memo ) ) {
 			return $this->memo[ $key ];
@@ -175,15 +223,16 @@ class Tack_Quote_Rules {
 			$this->memo[ $key ] = is_array( $cached['rule'] ) ? $cached['rule'] : null;
 			return $this->memo[ $key ];
 		}
-		if ( 'unavailable' === $cached ) {
-			$this->memo[ $key ] = null;
-			return null;
+		if ( 'unavailable' === $cached || ! $ask || false !== get_transient( self::DOWN_TRANSIENT ) ) {
+			// No call now (a recent failure, the breaker, or a listing card): the last answer.
+			$this->memo[ $key ] = $this->last_known( $last_key );
+			return $this->memo[ $key ];
 		}
 
-		$query = array(
-			'product'    => (string) $product_id,
-			'categories' => implode( ',', $categories ),
-		);
+		$query = array( 'product' => (string) $product_id );
+		if ( null !== $categories ) {
+			$query['categories'] = implode( ',', $categories );
+		}
 		if ( '' !== $email ) {
 			$query['buyerEmail'] = $email;
 			if ( $user_id > 0 ) {
@@ -196,13 +245,30 @@ class Tack_Quote_Rules {
 
 		if ( is_wp_error( $answer ) || ! is_array( $answer ) || ! isset( $answer['status'] ) ) {
 			set_transient( $key, 'unavailable', self::FAIL_TTL );
-			$this->memo[ $key ] = null;
-			return null;
+			set_transient( self::DOWN_TRANSIENT, 1, self::FAIL_TTL );
+			$this->memo[ $key ] = $this->last_known( $last_key );
+			return $this->memo[ $key ];
 		}
 		$rule = self::rule_of( $answer );
 		set_transient( $key, array( 'rule' => $rule ), self::CACHE_TTL );
+		// `unknown` is not an answer to keep: it says TackQuote could not tell.
+		if ( 'ok' === $answer['status'] ) {
+			set_transient( $last_key, array( 'rule' => $rule ), self::LAST_KNOWN_TTL );
+		}
 		$this->memo[ $key ] = $rule;
 		return $rule;
+	}
+
+	/**
+	 * The last answer TackQuote gave for this product and customer (at most a day old),
+	 * used when a call cannot be made or fails (review S1). Null when there is none.
+	 *
+	 * @param string $last_key Last-known transient key.
+	 * @return array|null
+	 */
+	private function last_known( $last_key ) {
+		$last = get_transient( $last_key );
+		return is_array( $last ) && isset( $last['rule'] ) && is_array( $last['rule'] ) ? $last['rule'] : null;
 	}
 
 	/**
@@ -302,6 +368,25 @@ class Tack_Quote_Rules {
 	}
 
 	/**
+	 * `woocommerce_store_api_cart_errors` (Blocks cart and checkout): an error per
+	 * quote-only line, so the Store API refuses checkout while the cart holds one.
+	 *
+	 * @param WP_Error $errors Errors collected so far.
+	 * @param WC_Cart  $cart   The cart.
+	 */
+	public function store_api_cart_errors( $errors, $cart ) {
+		if ( ! is_object( $errors ) || ! method_exists( $errors, 'add' ) || ! is_object( $cart ) || ! method_exists( $cart, 'get_cart' ) ) {
+			return;
+		}
+		foreach ( $cart->get_cart() as $item ) {
+			$product = isset( $item['data'] ) ? $item['data'] : null;
+			if ( $product && $this->is_quote_only( $product ) ) {
+				$errors->add( 'tackquote_quote_only', self::refusal( $product ) );
+			}
+		}
+	}
+
+	/**
 	 * Is this the single product page's own product (not a related-products card)?
 	 *
 	 * @param WC_Product $product Product.
@@ -335,8 +420,8 @@ class Tack_Quote_Rules {
 	 * @param WC_Product|null $product Product (a variation is read through its parent).
 	 * @return bool
 	 */
-	public function hides_price( $product ) {
-		$rule = $this->rule_for( $product );
+	public function hides_price( $product, $ask = true ) {
+		$rule = $this->rule_for( $product, $ask );
 		return is_array( $rule ) && 'hide_price' === $rule['action'];
 	}
 
@@ -398,9 +483,11 @@ class Tack_Quote_Rules {
 	 * @return string
 	 */
 	public function price_html( $html, $product ) {
-		if ( ! $product || ! self::is_page_product( $product ) ) {
+		if ( ! $product ) {
 			return $html;
 		}
-		return $this->hides_price( $product ) ? self::price_on_request_html() : $html;
+		// The product page asks; a shop or category card only reads what is cached
+		// (no request per card, review S4).
+		return $this->hides_price( $product, self::is_page_product( $product ) ) ? self::price_on_request_html() : $html;
 	}
 }

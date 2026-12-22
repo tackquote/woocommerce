@@ -6,6 +6,16 @@
  * answer enforces (add to cart, Blocks, cart/checkout, product page), and that
  * every failure keeps the current behaviour.
  *
+ * Mutations (each went red, then was restored):
+ *   W11 rule_for: ignore `quoteRulesLive: false`            -> "no live rule: nothing is asked" red
+ *   W12 rule_for: no breaker after a failure                -> "the breaker holds every product" red
+ *   W13 rule_for: no last-known answer on a failure         -> "an outage keeps a quote-only product closed" red
+ *   W14 rule_for: keep the user id for an unasserted buyer  -> "every guest shares one key" red
+ *   W15 category_ids: no ancestors                          -> "ancestors are sent" red
+ *   W16 category_ids: cut at 50 instead of sending none     -> "more than 50: no list" red
+ *   W17 store_api_cart_errors: add no error                 -> "the Blocks checkout is refused" red
+ *   W18 price_html: ask from a listing card                 -> "a listing card never asks" red
+ *
  * Included by tests/run.php. Uses check() from there.
  */
 
@@ -15,6 +25,12 @@ if ( ! function_exists( 'wp_get_post_terms' ) ) {
 	/** @param int $id Id. @param string $tax Taxonomy. @param array $args Args. @return array */
 	function wp_get_post_terms( $id, $tax, $args = array() ) {
 		return isset( $GLOBALS['TACK_QR_TERMS'][ (int) $id ] ) ? $GLOBALS['TACK_QR_TERMS'][ (int) $id ] : array();
+	}
+}
+if ( ! function_exists( 'get_ancestors' ) ) {
+	/** @param int $id Id. @param string $type Object type. @param string $rt Resource type. @return int[] */
+	function get_ancestors( $id, $type = '', $rt = '' ) {
+		return isset( $GLOBALS['TACK_QR_ANCESTORS'][ (int) $id ] ) ? $GLOBALS['TACK_QR_ANCESTORS'][ (int) $id ] : array();
 	}
 }
 if ( ! function_exists( 'wc_get_product' ) ) {
@@ -48,8 +64,12 @@ class Tack_QR_Client {
 	public $caps    = array( 'quote_rules' );
 	public $answer  = array( 'status' => 'ok', 'action' => null, 'source' => 'default' );
 	public $calls   = array();
+	public $live    = null;
 	public function supports( $cap ) {
 		return in_array( $cap, $this->caps, true );
+	}
+	public function quote_rules_live() {
+		return $this->live;
 	}
 	public function request( $method, $path, $body = null, $timeout = null, $headers = array() ) {
 		$this->calls[] = compact( 'method', 'path', 'timeout', 'headers' );
@@ -162,5 +182,109 @@ foreach ( array(
 list( $rules, $client ) = tack_qr_fresh( new WP_Error( 'http', 'timeout' ) );
 $rules->rule_for( $product );
 $keys = array_keys( $GLOBALS['TACK_TRANSIENTS'] );
-check( 'a failure is remembered briefly', 1 === count( $keys ) && 'unavailable' === $GLOBALS['TACK_TRANSIENTS'][ $keys[0] ] );
+check( 'a failure is remembered briefly', 2 === count( $keys ) && 'unavailable' === $GLOBALS['TACK_TRANSIENTS'][ $keys[0] ] && isset( $GLOBALS['TACK_TRANSIENTS'][ Tack_Quote_Rules::DOWN_TRANSIENT ] ) );
 check( 'the cache key carries no address', 0 === strpos( $keys[0], Tack_Quote_Rules::CACHE_PREFIX ) && false === strpos( $keys[0], '@' ) );
+
+// ── Review S2: the ping flag, the breaker, one guest key ───────────────────
+list( $rules, $client ) = tack_qr_fresh( $quote_only );
+$client->live           = false;
+check( 'no live rule: nothing is asked (W11)', null === $rules->rule_for( $product ) && 0 === count( $client->calls ) );
+$client->live = true;
+check( 'a live rule: asked as before', null !== $rules->rule_for( $product ) && 1 === count( $client->calls ) );
+
+list( $rules, $client ) = tack_qr_fresh( new WP_Error( 'http', 'timeout' ) );
+$rules->rule_for( $product );
+$rules->rule_for( $variation );
+$other = new Tack_QR_Product( 77 );
+$rules->rule_for( $other );
+check( 'the breaker holds every product after one failure (W12)', 1 === count( $client->calls ) );
+
+$GLOBALS['TACK_LOGGED_IN'] = true;
+$GLOBALS['TACK_USER_EMAIL'] = ''; // signed in, but no email TackQuote is told
+list( $rules, $client )    = tack_qr_fresh( $quote_only );
+$rules->rule_for( $product );
+$signed_in_keys = array_keys( $GLOBALS['TACK_TRANSIENTS'] );
+$GLOBALS['TACK_LOGGED_IN'] = false;
+list( $rules, $client )    = tack_qr_fresh( $quote_only );
+$rules->rule_for( $product );
+check( 'every guest shares one key, signed in or not, while no buyer is asserted (W14)', array_keys( $GLOBALS['TACK_TRANSIENTS'] ) === $signed_in_keys );
+
+// ── Review S1: the last-known answer ────────────────────────────────────────
+list( $rules, $client ) = tack_qr_fresh( $quote_only );
+$rules->rule_for( $product );
+$last = array_filter( array_keys( $GLOBALS['TACK_TRANSIENTS'] ), function ( $k ) {
+	return 0 === strpos( $k, Tack_Quote_Rules::LAST_KNOWN_PREFIX );
+} );
+check( 'an ok answer is kept as the last-known one', 1 === count( $last ) );
+foreach ( array_keys( $GLOBALS['TACK_TRANSIENTS'] ) as $k ) {
+	if ( 0 === strpos( $k, Tack_Quote_Rules::CACHE_PREFIX ) ) {
+		unset( $GLOBALS['TACK_TRANSIENTS'][ $k ] ); // the short cache expired
+	}
+}
+$down           = new Tack_Quote_Rules( $client );
+$client->answer = new WP_Error( 'http', 'timeout' );
+check( 'an outage keeps a quote-only product closed at add to cart (W13)', false === $down->validate_add_to_cart( true, 41, 1 ) );
+$GLOBALS['TACK_CART_LINES']   = array( 'qo' => array( 'data' => $product ) );
+$GLOBALS['TACK_CART_REMOVED'] = array();
+$down->check_cart();
+check( 'and at checkout (W13)', array( 'qo' ) === $GLOBALS['TACK_CART_REMOVED'] );
+$GLOBALS['TACK_CART_LINES']   = array();
+$GLOBALS['TACK_CART_REMOVED'] = array();
+list( $rules, $client ) = tack_qr_fresh( new WP_Error( 'http', 'timeout' ) );
+check( 'with no last-known answer an outage changes nothing', true === $rules->validate_add_to_cart( true, 41, 1 ) );
+list( $rules, $client ) = tack_qr_fresh( array( 'status' => 'unknown' ) );
+$rules->rule_for( $product );
+$last = array_filter( array_keys( $GLOBALS['TACK_TRANSIENTS'] ), function ( $k ) {
+	return 0 === strpos( $k, Tack_Quote_Rules::LAST_KNOWN_PREFIX );
+} );
+check( 'an unknown answer is never kept as the last-known one', 0 === count( $last ) );
+
+// ── Review S6: ancestors, and no list over 50 ──────────────────────────────
+$GLOBALS['TACK_QR_ANCESTORS'] = array( 15 => array( 7, 3 ) );
+list( $rules, $client )       = tack_qr_fresh( $quote_only );
+$rules->rule_for( $product );
+check( 'ancestors are sent (W15)', '/storefront/v1/quote-rules?product=41&categories=3%2C7%2C12%2C15' === $client->calls[0]['path'], $client->calls[0]['path'] );
+$GLOBALS['TACK_QR_ANCESTORS'] = array();
+$GLOBALS['TACK_QR_TERMS'][90] = range( 1, Tack_Quote_Rules::MAX_CATEGORIES + 1 );
+list( $rules, $client )       = tack_qr_fresh( $quote_only );
+$rules->rule_for( new Tack_QR_Product( 90 ) );
+check( 'more than 50: no list, so TackQuote reads it as unknown (W16)', '/storefront/v1/quote-rules?product=90' === $client->calls[0]['path'], $client->calls[0]['path'] );
+check( 'a short list is still sent as a list', array( 12, 15 ) === Tack_Quote_Rules::category_ids( 41 ) );
+
+// ── Review S7: the Store API cart ──────────────────────────────────────────
+/** A WP_Error stand-in that records add(). */
+class Tack_QR_Errors {
+	public $codes = array();
+	public function add( $code, $message ) {
+		$this->codes[] = $code;
+	}
+}
+/** A cart with get_cart(). */
+class Tack_QR_Cart {
+	public $lines;
+	public function __construct( $lines ) {
+		$this->lines = $lines;
+	}
+	public function get_cart() {
+		return $this->lines;
+	}
+}
+list( $rules ) = tack_qr_fresh( $quote_only );
+$errors        = new Tack_QR_Errors();
+$rules->store_api_cart_errors( $errors, new Tack_QR_Cart( array( 'qo' => array( 'data' => $product ) ) ) );
+check( 'the Blocks checkout is refused while a quote-only line is held (W17)', array( 'tackquote_quote_only' ) === $errors->codes );
+list( $rules ) = tack_qr_fresh( array( 'status' => 'ok', 'action' => 'hide_price' ) );
+$errors        = new Tack_QR_Errors();
+$rules->store_api_cart_errors( $errors, new Tack_QR_Cart( array( 'hp' => array( 'data' => $product ) ) ) );
+check( 'a hide_price line does not refuse the Blocks checkout', array() === $errors->codes );
+
+// ── Review S4: listing cards read the cache only ────────────────────────────
+list( $rules, $client )         = tack_qr_fresh( array( 'status' => 'ok', 'action' => 'hide_price' ) );
+$GLOBALS['TACK_IS_PRODUCT']     = false;
+check( 'a listing card never asks (W18)', '<span>$10</span>' === $rules->price_html( '<span>$10</span>', $product ) && 0 === count( $client->calls ) );
+$GLOBALS['TACK_IS_PRODUCT']     = true;
+$GLOBALS['TACK_QUERIED_OBJECT'] = 41;
+$rules->price_html( '<span>$10</span>', $product );
+$GLOBALS['TACK_IS_PRODUCT']     = false;
+$fresh_request                  = new Tack_Quote_Rules( $client );
+check( 'once looked up, a listing card hides the price from the cache', false !== strpos( $fresh_request->price_html( '<span>$10</span>', $product ), 'Price on request' ) && 1 === count( $client->calls ) );
