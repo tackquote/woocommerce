@@ -21,7 +21,8 @@
       "includes/class-tack-quote-form.php",
       "includes/class-tack-quick-order.php",
       "includes/blocks/class-tack-cart-quote-block.php",
-      "assets/js/tack-quick-order.js"
+      "assets/js/tack-quick-order.js",
+      "includes/class-tack-my-quotes.php"
     ],
     "notStorefront": {
       "TackQuote answered the form list in a shape this plugin does not read. Update the plugin, or try again later.": "1.17.0 General forms list error, shown in the block editor picker and on TackQuote > Settings > Forms only (Tack_Api_Client::get_general_forms), seen by editors and the shop manager only",
@@ -51,7 +52,8 @@
       "TackQuote refused this store's API key.": "admin notice about a failed shopper quote request, shown to store administrators only",
       "TackQuote answered HTTP %1$d: %2$s": "admin notice about a failed shopper quote request, shown to store administrators only",
       "Check the connection": "admin notice about a failed shopper quote request, shown to store administrators only",
-      "Only administrators see this: no TackQuote wholesale form has the slug \"%s\". Choose a wholesale form for this store in TackQuote.": "hint rendered only for users who can manage the store"
+      "Only administrators see this: no TackQuote wholesale form has the slug \"%s\". Choose a wholesale form for this store in TackQuote.": "hint rendered only for users who can manage the store",
+      "This TackQuote server has no storefront my-quotes route.": "WP_Error text written to the WooCommerce log, never shown"
     }
   },
   "strings": [
@@ -1104,6 +1106,86 @@
       "placeholders": {
         "question": "%s"
       }
+    },
+    {
+      "msgid": "Quotes",
+      "key": "woo.my_quotes.tab"
+    },
+    {
+      "msgid": "Quotes are unavailable right now.",
+      "key": "woo.my_quotes.unavailable"
+    },
+    {
+      "msgid": "You have no quotes yet.",
+      "key": "woo.my_quotes.empty"
+    },
+    {
+      "msgid": "Your quotes will appear here once your account is linked to our quoting system. Contact us if you expected to see quotes.",
+      "key": "woo.my_quotes.unlinked"
+    },
+    {
+      "msgid": "Quote",
+      "key": "woo.my_quotes.col_quote"
+    },
+    {
+      "msgid": "Date",
+      "key": "woo.my_quotes.col_date"
+    },
+    {
+      "msgid": "Status",
+      "key": "woo.my_quotes.col_status"
+    },
+    {
+      "msgid": "Total",
+      "key": "woo.my_quotes.col_total"
+    },
+    {
+      "msgid": "Valid until",
+      "key": "woo.my_quotes.col_valid_until"
+    },
+    {
+      "msgid": "View quote",
+      "key": "woo.my_quotes.view"
+    },
+    {
+      "msgid": "Sign in to view",
+      "key": "woo.my_quotes.sign_in_to_view"
+    },
+    {
+      "msgid": "Older quotes",
+      "key": "woo.my_quotes.older"
+    },
+    {
+      "msgid": "Newest quotes",
+      "key": "woo.my_quotes.newest"
+    },
+    {
+      "msgid": "Awaiting your response",
+      "key": "woo.my_quotes.state_awaiting"
+    },
+    {
+      "msgid": "In discussion",
+      "key": "woo.my_quotes.state_discussion"
+    },
+    {
+      "msgid": "Accepted",
+      "key": "woo.my_quotes.state_accepted"
+    },
+    {
+      "msgid": "Ordered",
+      "key": "woo.my_quotes.state_ordered"
+    },
+    {
+      "msgid": "Declined",
+      "key": "woo.my_quotes.state_declined"
+    },
+    {
+      "msgid": "Expired",
+      "key": "woo.my_quotes.state_expired"
+    },
+    {
+      "msgid": "Withdrawn",
+      "key": "woo.my_quotes.state_withdrawn"
     }
   ]
 }

@@ -29,6 +29,7 @@ require_once TACK_QUOTES_DIR . 'includes/class-tack-catalog-visibility.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-role-mirror.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-net-terms-standing.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-storefront-forms.php';
+require_once TACK_QUOTES_DIR . 'includes/class-tack-my-quotes.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-attachments.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-tax-exempt.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-po-number.php';
@@ -165,6 +166,10 @@ final class Tack_Quotes {
 		// and the admin-post handlers. Registered unconditionally so the rewrite
 		// endpoints always exist; the tab switches only decide what the menu shows.
 		( new Tack_Storefront_Forms() )->init();
+
+		// 1.18.0: the My Account "Quotes" tab. Endpoint registered unconditionally, like the
+		// forms' tabs; the switch decides the menu item and the content.
+		( new Tack_My_Quotes() )->init();
 
 		// 1.17.0: TackQuote General forms embedded from TackQuote (shortcode, block and the
 		// block editor's form list). No submit path here: the framed TackQuote page submits.
@@ -794,6 +799,7 @@ final class Tack_Quotes {
 		add_option( Tack_Storefront_Forms::OPTION_FORM_SLUG, Tack_Storefront_Forms::DEFAULT_SLUG );
 		add_option( Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, 'no' );
 		add_option( Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, 'no' );
+		add_option( Tack_My_Quotes::OPTION_ENABLED, 'no' );
 		add_option( Tack_Tax_Exempt::OPTION_ENABLED, 'no' );
 		add_option( Tack_Catalog_Visibility::OPTION_ENABLED, 'no' );
 		add_option( Tack_Group_Restrictions::OPTION_DISCOUNTS_ENABLED, 'no' );
@@ -803,6 +809,7 @@ final class Tack_Quotes {
 		// flushed (WooCommerce's own guide for custom account tabs), and
 		// WooCommerce's init already ran without this plugin's filter attached.
 		Tack_Storefront_Forms::register_endpoints();
+		Tack_My_Quotes::register_endpoints();
 		flush_rewrite_rules();
 		update_option( Tack_Storefront_Forms::OPTION_REWRITE_VERSION, TACK_QUOTES_VERSION, false );
 	}

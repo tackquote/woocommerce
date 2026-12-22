@@ -1,6 +1,14 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.18.0 =
+Released 2026-12-22.
+
+* New: a "Quotes" tab in My Account (switch in TackQuote → Settings → Forms, off by default). It lists the signed-in customer's own TackQuote quotes, newest first, 20 a page: number, date, status, total, valid-until date, and a button that opens the quote in the TackQuote buyer portal (or its sign-in page when the quote's link has expired). The list comes from `GET /storefront/v1/my-quotes` and needs an API key with the `quotes:read` scope.
+* The customer is named to TackQuote the way every storefront read names them: the account's own email and WordPress user id. TackQuote lists quotes only for a customer linked to a TackQuote buyer (an approved wholesale application, or linked by the seller); anyone else sees a note that their quotes appear once the account is linked.
+* Fails closed: when TackQuote cannot answer, or the key lacks `quotes:read`, the tab says "Quotes are unavailable right now" with no error detail. Nothing is cached; WooCommerce already keeps My Account out of page caches.
+* The tab's text is translated in all seven bundled languages (machine-assisted, pending native review, like the rest of `languages/source/local/`).
+
 = 1.17.3 =
 Released 2026-12-22.
 

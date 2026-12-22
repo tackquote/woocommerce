@@ -1453,6 +1453,37 @@ class Tack_Api_Client {
 	}
 
 	/**
+	 * The signed-in buyer's OWN quotes, newest first (1.18.0, the My Account "Quotes" tab).
+	 *
+	 * `GET /storefront/v1/my-quotes?limit=&cursor=&locale=&buyerEmail=&buyerExternalId=`
+	 * (API key scope `quotes:read`) answers `{status: listed, quotes, nextCursor}`,
+	 * `{status: anonymous}` or `{status: unlinked}`. Never cached: the answer belongs to
+	 * one customer. A server without v1 routes is an error, and the tab fails closed.
+	 *
+	 * @since 1.18.0
+	 *
+	 * @param string $buyer_email Signed-in buyer's (trusted) email.
+	 * @param string $cursor      TackQuote's opaque cursor, '' for the first page.
+	 * @param int    $limit       Rows per page (TackQuote allows 1-50).
+	 * @param string $locale      BCP 47 tag for the formatted totals, '' for none.
+	 * @return array|WP_Error
+	 */
+	public function get_my_quotes( $buyer_email, $cursor = '', $limit = 20, $locale = '' ) {
+		$query = array( 'limit' => (string) max( 1, min( 50, (int) $limit ) ) );
+		if ( '' !== (string) $cursor ) {
+			$query['cursor'] = (string) $cursor;
+		}
+		if ( '' !== (string) $locale ) {
+			$query['locale'] = substr( (string) $locale, 0, 35 );
+		}
+		$result = $this->storefront_v1_get( 'my-quotes', $query, $buyer_email );
+		if ( null === $result ) {
+			return new WP_Error( 'tack_v1_missing', __( 'This TackQuote server has no storefront my-quotes route.', 'tackquote' ), array( 'status' => 404 ) );
+		}
+		return $result;
+	}
+
+	/**
 	 * The HTTP status a WP_Error from request() carries, or 0 for a transport failure.
 	 *
 	 * @param WP_Error $error The failure.

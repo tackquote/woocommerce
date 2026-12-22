@@ -145,6 +145,10 @@ require_once TACK_QUOTES_DIR . 'includes/class-tack-storefront-forms.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-tax-exempt.php';
 require __DIR__ . '/storefront-forms-test.php';
 
+// 1.18.0: the My Account "Quotes" tab (GET /storefront/v1/my-quotes).
+echo "\n-- my quotes: My Account tab --\n";
+require __DIR__ . '/my-quotes-test.php';
+
 // The admin surface: how the settings page is grouped, and what a save does to
 // rules the merchant already had.
 echo "\n-- settings page structure + rule editing --\n";

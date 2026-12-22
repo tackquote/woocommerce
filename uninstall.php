@@ -78,6 +78,7 @@ $tack_quotes_options = array(
 	'tack_quotes_wholesale_form_slug',
 	'tack_quotes_enable_wholesale_account_tab',
 	'tack_quotes_enable_net_terms_tab',
+	'tack_quotes_enable_my_quotes_tab', // Tack_My_Quotes — 1.18.0.
 	'tack_quotes_rewrite_version',
 	'tack_quotes_apply_tax_exempt',
 

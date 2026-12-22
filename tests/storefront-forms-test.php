@@ -579,7 +579,7 @@ foreach ( $GLOBALS['TACK_FIELDS'] as $f ) {
 	}
 }
 check( 'a "Storefront forms" section is registered', in_array( 'tack_quotes_storefront_forms', $section_ids, true ) );
-check( 'it holds the slug and the two tab switches', array( Tack_Storefront_Forms::OPTION_FORM_SLUG, Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, Tack_Storefront_Forms::OPTION_NET_TERMS_TAB ) === $in_section, implode( ',', $in_section ) );
+check( 'it holds the slug and the three My Account tab switches (Quotes since 1.18.0)', array( Tack_Storefront_Forms::OPTION_FORM_SLUG, Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, Tack_My_Quotes::OPTION_ENABLED ) === $in_section, implode( ',', $in_section ) );
 // 1.10.0: the tax-exemption switch changes what checkout charges, so it moved to the B2B pricing tab.
 $tax_section = '';
 foreach ( $GLOBALS['TACK_FIELDS'] as $f ) {

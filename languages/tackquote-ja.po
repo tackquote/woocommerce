@@ -107,6 +107,11 @@ msgstr "取引先の照会先の入力内容が長すぎます。"
 msgid "A valid email address is required."
 msgstr "有効なメールアドレスが必要です。"
 
+#. catalogue: woo.my_quotes.state_accepted
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Accepted"
+msgstr "承認済み"
+
 #. catalogue: tackquote.widget.add_named_to_quote
 #, php-format
 msgid "Add %s to quote"
@@ -194,6 +199,11 @@ msgstr "見積りでのみご購入いただけるため、お買い物カゴか
 #, php-format
 msgid "Awaiting payment on net terms (%d days)."
 msgstr "掛け払いによる支払い待ち（%d 日）。"
+
+#. catalogue: woo.my_quotes.state_awaiting
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Awaiting your response"
+msgstr "ご回答待ち"
 
 #. catalogue: woo.forms.billing_address
 #. plugin catalogue (languages/source/local), pending native review
@@ -317,10 +327,20 @@ msgstr "国"
 msgid "Credit limit: %s"
 msgstr "与信限度額：%s"
 
+#. catalogue: woo.my_quotes.col_date
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Date"
+msgstr "日付"
+
 #. catalogue: woo.forms.seller_calendar
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Dates follow the seller's calendar (%1$s), where today is %2$s."
 msgstr "日付は販売者のカレンダー（%1$s）に基づきます。現地の今日の日付は%2$sです。"
+
+#. catalogue: woo.my_quotes.state_declined
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Declined"
+msgstr "辞退済み"
 
 #. catalogue: tackquote.quote.email
 msgid "Email address"
@@ -336,6 +356,11 @@ msgstr "SKUを1つ以上入力してください。"
 #, php-format
 msgid "Enter at most %d products at a time."
 msgstr "一度に入力できる商品は%d件までです。"
+
+#. catalogue: woo.my_quotes.state_expired
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Expired"
+msgstr "期限切れ"
 
 #. catalogue: woo.forms.files_unsupported_email
 #. plugin catalogue (languages/source/local), pending native review
@@ -361,6 +386,11 @@ msgstr "名"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "I am buying as"
 msgstr "購入者の区分"
+
+#. catalogue: woo.my_quotes.state_discussion
+#. plugin catalogue (languages/source/local), pending native review
+msgid "In discussion"
+msgstr "協議中"
 
 #. catalogue: woo.modal.industry
 #. plugin catalogue (languages/source/local), pending native review
@@ -447,6 +477,11 @@ msgstr "掛け払い"
 msgid "Net terms are not available for this order right now. Please choose another payment method or contact us."
 msgstr "現在、このご注文では掛け払いをご利用いただけません。別のお支払い方法を選択するか、お問い合わせください。"
 
+#. catalogue: woo.my_quotes.newest
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Newest quotes"
+msgstr "最新の見積もり"
+
 #. catalogue: woo.api.no_key
 #. plugin catalogue (languages/source/local), pending native review
 msgid "No TackQuote API key configured."
@@ -495,6 +530,11 @@ msgstr "追加するものがありません。"
 msgid "Number of employees"
 msgstr "従業員数"
 
+#. catalogue: woo.my_quotes.older
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Older quotes"
+msgstr "以前の見積もり"
+
 #. catalogue: tackquote.widget.quick_order_help
 msgid "One SKU and quantity per line, e.g. ABC-123, 10"
 msgstr "1行に1つのSKUと数量（例：ABC-123, 10）"
@@ -518,6 +558,11 @@ msgstr "またはリストを貼り付け"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Order between %1$d and %2$d units of this product."
 msgstr "この商品は %1$d〜%2$d 個の範囲でご注文ください。"
+
+#. catalogue: woo.my_quotes.state_ordered
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Ordered"
+msgstr "注文済み"
 
 #. catalogue: woo.forms.file_help
 #. plugin catalogue (languages/source/local), pending native review
@@ -615,6 +660,11 @@ msgstr "承認済みの見積りで指定された数量"
 msgid "Quantity, row %d"
 msgstr "数量（%d行目）"
 
+#. catalogue: woo.my_quotes.col_quote
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Quote"
+msgstr "見積もり"
+
 #. catalogue: woo.checkout.unavailable_products
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Quote %1$s could not be checked out because these products are not available to buy in this store right now: %2$s. Please contact the seller."
@@ -634,6 +684,16 @@ msgstr "見積りカート"
 #, php-format
 msgid "Quote one %s"
 msgstr "%s を1点見積り依頼"
+
+#. catalogue: woo.my_quotes.tab
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Quotes"
+msgstr "見積もり"
+
+#. catalogue: woo.my_quotes.unavailable
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Quotes are unavailable right now."
+msgstr "現在、見積もりを表示できません。"
 
 #. catalogue: woo.forms.reference_n
 #. plugin catalogue (languages/source/local), pending native review
@@ -706,6 +766,11 @@ msgstr "送信中…"
 msgid "Sign in"
 msgstr "ログイン"
 
+#. catalogue: woo.my_quotes.sign_in_to_view
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Sign in to view"
+msgstr "ログインして表示"
+
 #. catalogue: tackquote.widget.files_signin
 msgid "Sign in to your account to attach files."
 msgstr "ファイルを添付するにはアカウントにログインしてください。"
@@ -717,6 +782,11 @@ msgstr "問題が発生しました。もう一度お試しください。"
 #. catalogue: tackquote.widget.addr_region
 msgid "State / Province"
 msgstr "都道府県・地域"
+
+#. catalogue: woo.my_quotes.col_status
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Status"
+msgstr "ステータス"
 
 #. catalogue: woo.forms.street_address
 #. plugin catalogue (languages/source/local), pending native review
@@ -918,6 +988,11 @@ msgstr "この接続からの検索が多すぎます。数分待ってから、
 msgid "Too many quote requests from this connection. Please wait a few minutes and try again."
 msgstr "この接続からの見積り依頼が多すぎます。数分待ってからもう一度お試しください。"
 
+#. catalogue: woo.my_quotes.col_total
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Total"
+msgstr "合計"
+
 #. catalogue: woo.forms.trade_references
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Trade references"
@@ -947,10 +1022,20 @@ msgstr "お客様の支払い実績を証明できる仕入先（最大 %d 社�
 msgid "Uploading %s…"
 msgstr "%sをアップロード中…"
 
+#. catalogue: woo.my_quotes.col_valid_until
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Valid until"
+msgstr "有効期限"
+
 #. catalogue: woo.quick_order.view_cart
 #. plugin catalogue (languages/source/local), pending native review
 msgid "View cart"
 msgstr "カートを表示"
+
+#. catalogue: woo.my_quotes.view
+#. plugin catalogue (languages/source/local), pending native review
+msgid "View quote"
+msgstr "見積もりを表示"
 
 #. catalogue: tackquote.widget.volume_pricing
 msgid "Volume pricing"
@@ -980,10 +1065,20 @@ msgstr "ウェブサイト"
 msgid "Wholesale account"
 msgstr "卸売アカウント"
 
+#. catalogue: woo.my_quotes.state_withdrawn
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Withdrawn"
+msgstr "取り下げ"
+
 #. catalogue: woo.forms.net_terms_already_pending
 #. plugin catalogue (languages/source/local), pending native review
 msgid "You already have a net-terms application awaiting review. The store will email you with its decision."
 msgstr "審査待ちの掛け払い申請がすでにあります。結果はストアからメールでお知らせします。"
+
+#. catalogue: woo.my_quotes.empty
+#. plugin catalogue (languages/source/local), pending native review
+msgid "You have no quotes yet."
+msgstr "まだ見積もりはありません。"
 
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review
@@ -1055,6 +1150,11 @@ msgstr "見積りカート"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your quote request was received. The seller will reply to you by email."
 msgstr "見積り依頼を受け付けました。販売者からメールで返信があります。"
+
+#. catalogue: woo.my_quotes.unlinked
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Your quotes will appear here once your account is linked to our quoting system. Contact us if you expected to see quotes."
+msgstr "アカウントが当社の見積もりシステムに連携されると、ここに見積もりが表示されます。見積もりが表示されるはずの場合は、お問い合わせください。"
 
 #. catalogue: woo.forms.session_expired
 #. plugin catalogue (languages/source/local), pending native review
