@@ -151,6 +151,7 @@
   "woo.quote.request_failed": "Não foi possível enviar seu pedido de orçamento agora. Tente novamente em alguns minutos.",
   "woo.quote_form.changed": "Este formulário acabou de ser atualizado. Confira suas respostas e envie novamente.",
   "woo.quote_form.field_files_max": "{label}: anexe no máximo {max} arquivos.",
+  "woo.rules.quote_only": "“{name}” está disponível somente sob orçamento. Use o botão de orçamento para solicitar o preço.",
   "woo.visibility.invalid_id": "ID de produto inválido.",
   "woo.visibility.invalid_slug": "Slug de produto inválido.",
   "woo.visibility.removed": "{product} foi removido do seu carrinho porque não está disponível para a sua conta.",

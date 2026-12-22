@@ -21,7 +21,8 @@
       "includes/class-tack-quote-form.php",
       "includes/class-tack-quick-order.php",
       "includes/blocks/class-tack-cart-quote-block.php",
-      "assets/js/tack-quick-order.js"
+      "assets/js/tack-quick-order.js",
+      "includes/class-tack-quote-rules.php"
     ],
     "notStorefront": {
       "TackQuote answered the form list in a shape this plugin does not read. Update the plugin, or try again later.": "1.17.0 General forms list error, shown in the block editor picker and on TackQuote > Settings > Forms only (Tack_Api_Client::get_general_forms), seen by editors and the shop manager only",
@@ -1103,6 +1104,13 @@
       "key": "woo.quote.question_required",
       "placeholders": {
         "question": "%s"
+      }
+    },
+    {
+      "msgid": "\"%s\" is available by quote only. Use the quote button to request pricing.",
+      "key": "woo.rules.quote_only",
+      "placeholders": {
+        "name": "%s"
       }
     }
   ]

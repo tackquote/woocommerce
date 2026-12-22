@@ -21,6 +21,7 @@ require_once TACK_QUOTES_DIR . 'includes/class-tack-sync-gate.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-order-sync.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-price-access.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-catalog-mode.php';
+require_once TACK_QUOTES_DIR . 'includes/class-tack-quote-rules.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-tax-basis.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-wholesale-pricing.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-b2b-notices.php';
@@ -122,6 +123,10 @@ final class Tack_Quotes {
 		// re-checks whether it applies per request, because the current user is
 		// not resolved this early and a page cache would freeze a wrong answer.
 		( new Tack_Catalog_Mode() )->init();
+
+		// 1.18.0: storefront quote rules kept in TackQuote (by category, company or
+		// buyer group). Asks the server only when its ping lists `quote_rules`.
+		( new Tack_Quote_Rules() )->init();
 
 		// B2B pricing resolved by Tack. Registered only when the merchant switched
 		// it on: it filters `woocommerce_product_get_price`, which reaches the cart
