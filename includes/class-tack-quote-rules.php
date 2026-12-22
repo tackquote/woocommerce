@@ -209,8 +209,8 @@ class Tack_Quote_Rules {
 		if ( $product_id <= 0 ) {
 			return null;
 		}
-		$client     = $this->client();
-		$email      = (string) Tack_B2B_Notices::trusted_buyer_email();
+		$client = $this->client();
+		$email  = (string) Tack_B2B_Notices::trusted_buyer_email();
 		// A guest, or a signed-in customer TackQuote is told nothing about, is asked as a
 		// guest, so every such shopper shares one cache key.
 		$user_id    = ( '' !== $email && is_user_logged_in() ) ? (int) get_current_user_id() : 0;
@@ -439,6 +439,7 @@ class Tack_Quote_Rules {
 	 * Does TackQuote hide this product's price from the current customer?
 	 *
 	 * @param WC_Product|null $product Product (a variation is read through its parent).
+	 * @param bool            $ask     False reads only the cache and never calls TackQuote.
 	 * @return bool
 	 */
 	public function hides_price( $product, $ask = true ) {
@@ -461,12 +462,12 @@ class Tack_Quote_Rules {
 	 * the AJAX call is not a product page request.
 	 *
 	 * @param array      $data      Variation data.
-	 * @param WC_Product $parent    The variable product.
+	 * @param WC_Product $variable  The variable product.
 	 * @param WC_Product $variation The variation.
 	 * @return array
 	 */
-	public function variation_data( $data, $parent = null, $variation = null ) {
-		$product = $parent ? $parent : $variation;
+	public function variation_data( $data, $variable = null, $variation = null ) {
+		$product = $variable ? $variable : $variation;
 		if ( ! is_array( $data ) || ! $product || ! $this->hides_price( $product ) ) {
 			return $data;
 		}
