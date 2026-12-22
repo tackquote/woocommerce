@@ -600,9 +600,10 @@ class Tack_Api_Client {
 	/**
 	 * Cache the server's capability list for the saved key.
 	 *
-	 * @param string[] $caps   Capability names.
-	 * @param int      $ttl    Seconds to keep it.
-	 * @param string   $latest Newest plugin release the server named (1.12.0), or ''.
+	 * @param string[]  $caps   Capability names.
+	 * @param int       $ttl    Seconds to keep it.
+	 * @param string    $latest Newest plugin release the server named (1.12.0), or ''.
+	 * @param bool|null $quote_rules_live The ping's quoteRulesLive flag, or null when it was not sent.
 	 */
 	private function remember_capabilities( array $caps, $ttl, $latest = '', $quote_rules_live = null ) {
 		$entry = array(
