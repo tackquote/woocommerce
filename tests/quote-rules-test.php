@@ -104,6 +104,21 @@ try {
 }
 check( 'the Blocks add to cart throws', $threw );
 
+// check_cart: a quote-only line a cart already held is removed, with a notice.
+$GLOBALS['TACK_CART_LINES']   = array( 'qo' => array( 'data' => $product ) );
+$GLOBALS['TACK_CART_REMOVED'] = array();
+$GLOBALS['TACK_NOTICES']      = array();
+$rules->check_cart();
+check( 'checkout drops a quote-only line the cart already held', array( 'qo' ) === $GLOBALS['TACK_CART_REMOVED'] && ! isset( $GLOBALS['TACK_CART_LINES']['qo'] ) );
+check( 'and says why, naming it', isset( $GLOBALS['TACK_NOTICES'][0] ) && false !== strpos( $GLOBALS['TACK_NOTICES'][0], 'Bolt 41' ) );
+list( $hp_rules )             = tack_qr_fresh( array( 'status' => 'ok', 'action' => 'hide_price' ) );
+$GLOBALS['TACK_CART_LINES']   = array( 'hp' => array( 'data' => $product ) );
+$GLOBALS['TACK_CART_REMOVED'] = array();
+$hp_rules->check_cart();
+check( 'a hide_price line stays in the cart (it stays purchasable)', array() === $GLOBALS['TACK_CART_REMOVED'] && isset( $GLOBALS['TACK_CART_LINES']['hp'] ) );
+$GLOBALS['TACK_CART_LINES']   = array();
+$GLOBALS['TACK_CART_REMOVED'] = array();
+
 $GLOBALS['TACK_IS_PRODUCT']      = true;
 $GLOBALS['TACK_QUERIED_OBJECT']  = 41;
 check( 'the product page withdraws Add to cart', false === $rules->is_purchasable( true, $product ) );
