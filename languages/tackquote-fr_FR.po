@@ -113,6 +113,11 @@ msgstr "Une information de référence commerciale est trop longue."
 msgid "A valid email address is required."
 msgstr "Une adresse e-mail valide est obligatoire."
 
+#. catalogue: woo.my_quotes.state_accepted
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Accepted"
+msgstr "Accepté"
+
 #. catalogue: tackquote.widget.add_named_to_quote
 #, php-format
 msgid "Add %s to quote"
@@ -200,6 +205,11 @@ msgstr "Disponibles uniquement sur devis, donc retirés de votre panier : %s. De
 #, php-format
 msgid "Awaiting payment on net terms (%d days)."
 msgstr "En attente de paiement à terme (%d jours)."
+
+#. catalogue: woo.my_quotes.state_awaiting
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Awaiting your response"
+msgstr "En attente de votre réponse"
 
 #. catalogue: woo.forms.billing_address
 #. plugin catalogue (languages/source/local), pending native review
@@ -323,10 +333,20 @@ msgstr "Pays"
 msgid "Credit limit: %s"
 msgstr "Limite de crédit : %s"
 
+#. catalogue: woo.my_quotes.col_date
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Date"
+msgstr "Date"
+
 #. catalogue: woo.forms.seller_calendar
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Dates follow the seller's calendar (%1$s), where today is %2$s."
 msgstr "Les dates suivent le calendrier du vendeur (%1$s). Là-bas, nous sommes aujourd’hui le %2$s."
+
+#. catalogue: woo.my_quotes.state_declined
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Declined"
+msgstr "Refusé"
 
 #. catalogue: tackquote.quote.email
 msgid "Email address"
@@ -342,6 +362,11 @@ msgstr "Saisissez au moins un SKU."
 #, php-format
 msgid "Enter at most %d products at a time."
 msgstr "Saisissez au maximum %d produits à la fois."
+
+#. catalogue: woo.my_quotes.state_expired
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Expired"
+msgstr "Expiré"
 
 #. catalogue: woo.forms.files_unsupported_email
 #. plugin catalogue (languages/source/local), pending native review
@@ -367,6 +392,11 @@ msgstr "Prénom"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "I am buying as"
 msgstr "J’achète en tant que"
+
+#. catalogue: woo.my_quotes.state_discussion
+#. plugin catalogue (languages/source/local), pending native review
+msgid "In discussion"
+msgstr "En discussion"
 
 #. catalogue: woo.modal.industry
 #. plugin catalogue (languages/source/local), pending native review
@@ -453,6 +483,11 @@ msgstr "Paiement à terme"
 msgid "Net terms are not available for this order right now. Please choose another payment method or contact us."
 msgstr "Le paiement à terme n’est pas disponible pour cette commande pour le moment. Veuillez choisir un autre moyen de paiement ou nous contacter."
 
+#. catalogue: woo.my_quotes.newest
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Newest quotes"
+msgstr "Devis les plus récents"
+
 #. catalogue: woo.api.no_key
 #. plugin catalogue (languages/source/local), pending native review
 msgid "No TackQuote API key configured."
@@ -501,6 +536,11 @@ msgstr "Rien à ajouter."
 msgid "Number of employees"
 msgstr "Nombre de salariés"
 
+#. catalogue: woo.my_quotes.older
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Older quotes"
+msgstr "Devis plus anciens"
+
 #. catalogue: tackquote.widget.quick_order_help
 msgid "One SKU and quantity per line, e.g. ABC-123, 10"
 msgstr "Un SKU et une quantité par ligne, par ex. ABC-123, 10"
@@ -524,6 +564,11 @@ msgstr "Ou collez une liste"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Order between %1$d and %2$d units of this product."
 msgstr "Commandez entre %1$d et %2$d unités de ce produit."
+
+#. catalogue: woo.my_quotes.state_ordered
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Ordered"
+msgstr "Commandé"
 
 #. catalogue: woo.forms.file_help
 #. plugin catalogue (languages/source/local), pending native review
@@ -621,6 +666,11 @@ msgstr "Quantité fixée par votre devis accepté"
 msgid "Quantity, row %d"
 msgstr "Quantité, ligne %d"
 
+#. catalogue: woo.my_quotes.col_quote
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Quote"
+msgstr "Devis"
+
 #. catalogue: woo.checkout.unavailable_products
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Quote %1$s could not be checked out because these products are not available to buy in this store right now: %2$s. Please contact the seller."
@@ -640,6 +690,16 @@ msgstr "Panier de devis"
 #, php-format
 msgid "Quote one %s"
 msgstr "Demander un devis pour un exemplaire de %s"
+
+#. catalogue: woo.my_quotes.tab
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Quotes"
+msgstr "Devis"
+
+#. catalogue: woo.my_quotes.unavailable
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Quotes are unavailable right now."
+msgstr "Les devis ne sont pas disponibles pour le moment."
 
 #. catalogue: woo.forms.reference_n
 #. plugin catalogue (languages/source/local), pending native review
@@ -712,6 +772,11 @@ msgstr "Envoi en cours..."
 msgid "Sign in"
 msgstr "Se connecter"
 
+#. catalogue: woo.my_quotes.sign_in_to_view
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Sign in to view"
+msgstr "Connectez-vous pour voir"
+
 #. catalogue: tackquote.widget.files_signin
 msgid "Sign in to your account to attach files."
 msgstr "Connectez-vous à votre compte pour joindre des fichiers."
@@ -723,6 +788,11 @@ msgstr "Une erreur s’est produite. Veuillez réessayer."
 #. catalogue: tackquote.widget.addr_region
 msgid "State / Province"
 msgstr "État / région"
+
+#. catalogue: woo.my_quotes.col_status
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Status"
+msgstr "État"
 
 #. catalogue: woo.forms.street_address
 #. plugin catalogue (languages/source/local), pending native review
@@ -924,6 +994,11 @@ msgstr "Trop de recherches depuis cette connexion. Veuillez patienter quelques m
 msgid "Too many quote requests from this connection. Please wait a few minutes and try again."
 msgstr "Trop de demandes de devis depuis cette connexion. Veuillez patienter quelques minutes, puis réessayer."
 
+#. catalogue: woo.my_quotes.col_total
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Total"
+msgstr "Total"
+
 #. catalogue: woo.forms.trade_references
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Trade references"
@@ -953,10 +1028,20 @@ msgstr "Jusqu’à %d fournisseurs pouvant attester de votre historique de paiem
 msgid "Uploading %s…"
 msgstr "Envoi de %s…"
 
+#. catalogue: woo.my_quotes.col_valid_until
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Valid until"
+msgstr "Valable jusqu'au"
+
 #. catalogue: woo.quick_order.view_cart
 #. plugin catalogue (languages/source/local), pending native review
 msgid "View cart"
 msgstr "Voir le panier"
+
+#. catalogue: woo.my_quotes.view
+#. plugin catalogue (languages/source/local), pending native review
+msgid "View quote"
+msgstr "Voir le devis"
 
 #. catalogue: tackquote.widget.volume_pricing
 msgid "Volume pricing"
@@ -986,10 +1071,20 @@ msgstr "Site web"
 msgid "Wholesale account"
 msgstr "Compte grossiste"
 
+#. catalogue: woo.my_quotes.state_withdrawn
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Withdrawn"
+msgstr "Retiré"
+
 #. catalogue: woo.forms.net_terms_already_pending
 #. plugin catalogue (languages/source/local), pending native review
 msgid "You already have a net-terms application awaiting review. The store will email you with its decision."
 msgstr "Vous avez déjà une demande de paiement à terme en attente d’examen. La boutique vous enverra sa décision par e-mail."
+
+#. catalogue: woo.my_quotes.empty
+#. plugin catalogue (languages/source/local), pending native review
+msgid "You have no quotes yet."
+msgstr "Vous n'avez pas encore de devis."
 
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review
@@ -1061,6 +1156,11 @@ msgstr "Panier de devis"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your quote request was received. The seller will reply to you by email."
 msgstr "Votre demande de devis a bien été reçue. Le vendeur vous répondra par e-mail."
+
+#. catalogue: woo.my_quotes.unlinked
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Your quotes will appear here once your account is linked to our quoting system. Contact us if you expected to see quotes."
+msgstr "Vos devis apparaîtront ici dès que votre compte sera lié à notre système de devis. Contactez-nous si vous vous attendiez à voir des devis."
 
 #. catalogue: woo.forms.session_expired
 #. plugin catalogue (languages/source/local), pending native review

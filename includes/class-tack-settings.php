@@ -337,6 +337,7 @@ class Tack_Settings {
 			Tack_Storefront_Forms::OPTION_FORM_SLUG,
 			Tack_Storefront_Forms::OPTION_WHOLESALE_TAB,
 			Tack_Storefront_Forms::OPTION_NET_TERMS_TAB,
+			Tack_My_Quotes::OPTION_ENABLED,
 			'tack_quotes_enable_order_sync',
 		);
 		foreach ( Tack_Store_Settings::features() as $feature ) {
@@ -547,6 +548,7 @@ class Tack_Settings {
 		$this->setting( 'forms', Tack_Storefront_Forms::OPTION_FORM_SLUG, $server ? array( $this, 'sanitize_server_form_slug' ) : array( $this, 'sanitize_form_slug' ) );
 		$this->setting( 'forms', Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, array( $this, 'sanitize_storefront_forms_checkbox' ) );
 		$this->setting( 'forms', Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, array( $this, 'sanitize_storefront_forms_checkbox' ) );
+		$this->setting( 'forms', Tack_My_Quotes::OPTION_ENABLED, array( $this, 'sanitize_storefront_forms_checkbox' ) );
 
 		$this->section( 'forms', 'tack_quotes_storefront_forms', __( 'Storefront forms', 'tackquote' ), array( $this, 'section_storefront_forms' ) );
 		if ( $server ) {
@@ -556,6 +558,7 @@ class Tack_Settings {
 		}
 		$this->field( 'forms', 'tack_quotes_storefront_forms', Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, __( '"Wholesale account" tab', 'tackquote' ), array( $this, 'field_enable_wholesale_tab' ) );
 		$this->field( 'forms', 'tack_quotes_storefront_forms', Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, __( '"Net terms" tab', 'tackquote' ), array( $this, 'field_enable_net_terms_tab' ) );
+		$this->field( 'forms', 'tack_quotes_storefront_forms', Tack_My_Quotes::OPTION_ENABLED, __( '"Quotes" tab', 'tackquote' ), array( $this, 'field_enable_my_quotes_tab' ) );
 		// 1.17.0: the seller's TackQuote General forms, each with a shortcode to copy.
 		$this->section( 'forms', 'tack_quotes_general_forms', __( 'TackQuote forms on your pages', 'tackquote' ), array( $this, 'section_general_forms' ) );
 
@@ -2504,6 +2507,17 @@ class Tack_Settings {
 	}
 
 	/**
+	 * The "Quotes" tab switch (1.19.0).
+	 */
+	public function field_enable_my_quotes_tab() {
+		$this->checkbox_default_off(
+			Tack_My_Quotes::OPTION_ENABLED,
+			__( 'Add a "Quotes" tab to My Account listing the signed-in customer\'s own TackQuote quotes, each with a link to open it.', 'tackquote' )
+		);
+		$this->help( __( 'Works with the API key TackQuote Connect gave this store (scope storefront:read); no reconnect is needed. Quotes show only for customers linked to a TackQuote buyer (an approved wholesale application, or linked by you on the buyer page). If TackQuote cannot answer, the tab says quotes are unavailable.', 'tackquote' ) );
+	}
+
+	/**
 	 * Sanitize the wholesale form slug: a key, never empty.
 	 *
 	 * Guarded by `manage_woocommerce` as well as the page's own `manage_options`:
@@ -3171,6 +3185,7 @@ class Tack_Settings {
 			array( Tack_Role_Mirror::OPTION_ENABLED, __( 'WordPress role per group', 'tackquote' ) ),
 			array( Tack_Storefront_Forms::OPTION_WHOLESALE_TAB, __( 'Wholesale account tab', 'tackquote' ) ),
 			array( Tack_Storefront_Forms::OPTION_NET_TERMS_TAB, __( 'Net terms tab', 'tackquote' ) ),
+			array( Tack_My_Quotes::OPTION_ENABLED, __( 'Quotes tab', 'tackquote' ) ),
 		);
 		$on       = 0;
 		$state    = array();
