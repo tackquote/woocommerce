@@ -1,6 +1,11 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.19.1 =
+Released 2026-12-24.
+
+* Fixed wording: the note administrators see when no TackQuote wholesale form has the chosen slug now says to create the form under Forms in TackQuote's left menu. TackQuote's menu no longer has a Wholesale, Signup forms entry. Shoppers never see this note, and nothing else changes.
+
 = 1.19.0 =
 Released 2026-12-23.
 
