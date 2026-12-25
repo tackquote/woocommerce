@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.19.1
+Stable tag: 1.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,11 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.20.0 =
+Released 2026-12-25. Full notes are in `changelog.txt`.
+
+* Fields in your TackQuote forms can now be shown or hidden by richer rules (all or any of several conditions, "is not", "contains", "is one of", "is empty", "greater than", "less than"), decided exactly as TackQuote decides them. A hidden field is never required, and its answer is not sent. Forms without such rules work exactly as before.
+
 = 1.19.1 =
 Released 2026-12-24. Full notes are in `changelog.txt`.
 
@@ -482,6 +487,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.20.0 =
+Ready for TackQuote's richer show/hide rules on form fields. Forms without them work exactly as before.
 
 = 1.19.1 =
 Wording fix in one admin-only note. Nothing else changes.

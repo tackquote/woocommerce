@@ -1,6 +1,15 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.20.0 =
+Released 2026-12-25.
+
+* New: TackQuote `showWhen` field conditions on the wholesale and net-terms application forms and the seller-designed quote request form. A condition is `{match: 'all'|'any', rules: [...]}`, up to 10 rules, a rule `{field, op, value?}` or one nested group; operators equals, not_equals, contains, any_of, empty, not_empty, gt, lt. The plugin decides them exactly as TackQuote's own evaluator (`form-conditions.ts`): a rule may only name a field above, a rule on a hidden field is false, text compares trimmed (JavaScript's trim), `contains` ignores letter case, numbers compare as numbers.
+* Server side (`includes/class-tack-show-when.php`, through `Tack_Storefront_Forms::is_shown()`): a hidden field is never required and its answer is not sent, in `collect_answers()`, file fields and the quote form. In the browser (`assets/js/tack-storefront-forms.js`) the field is hidden and its `required` lifted while its rules fail.
+* The rules travel as JSON in a `data-tack-show-when` attribute (escaped with `esc_attr()`), and every field row says its type in `data-tack-field-type`; both are on the forms' `wp_kses` allowlist.
+* Back-compatible: a TackQuote server that sends no `showWhen` (every server today) gives the same forms as 1.19.1. `showIf` is decided exactly as before; when a field carries both, `showWhen` wins, as on the server.
+* Proven against TackQuote: `tests/fixtures/show-when-parity.json` holds 436 cases computed by TackQuote's evaluator (`tests/fixtures/generate-show-when-parity.mjs`), run through both the PHP (`tests/show-when-parity-test.php`) and the page script (`tests/js/show-when-parity.test.js`).
+
 = 1.19.1 =
 Released 2026-12-24.
 
