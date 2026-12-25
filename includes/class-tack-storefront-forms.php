@@ -376,19 +376,66 @@ class Tack_Storefront_Forms {
 	}
 
 	/**
-	 * Flush rewrite rules once per plugin version.
+	 * Once per plugin version: flush rewrite rules and forget cached form definitions.
 	 *
 	 * An update does not re-run activation, so a store upgrading to the first
 	 * version with these endpoints would 404 on them until someone re-saved
 	 * permalinks. Guarded by an option so the flush — an expensive write — happens
-	 * once, not on every request.
+	 * once, not on every request: on every other request this is one option read
+	 * (the option is not autoloaded, and WordPress caches it after the first read).
+	 *
+	 * Since 1.20.1 the same once-per-version step also forgets the cached TackQuote
+	 * form definitions (forget_definition_caches()). Without it a shopper could see a
+	 * form rendered from a definition the previous plugin version cached, for up to
+	 * five minutes (wholesale forms) or the quote form's stale window, after an update.
+	 *
+	 * The option is per site, so on multisite each site clears its own transients
+	 * on its own first request after the update; that is where those transients
+	 * live (set_transient() writes the site's own options table, or the
+	 * object-cache group `transient`, which is per site).
 	 */
 	public static function maybe_flush_rewrite_rules() {
 		if ( (string) get_option( self::OPTION_REWRITE_VERSION, '' ) === TACK_QUOTES_VERSION ) {
 			return;
 		}
+		self::forget_definition_caches();
 		flush_rewrite_rules( false );
 		update_option( self::OPTION_REWRITE_VERSION, TACK_QUOTES_VERSION, false );
+	}
+
+	/**
+	 * Forget every cached definition of what a storefront form or page renders, so the
+	 * next request reads them from TackQuote with this version's code.
+	 *
+	 * Run when the plugin version changes (maybe_flush_rewrite_rules()) and on
+	 * activation (Tack_Quotes::activate(), which stamps the version itself).
+	 *
+	 *  · Tack_Api_Client::FORM_CACHE_TRANSIENT: every wholesale / net-terms form
+	 *    definition, all slugs in one transient.
+	 *  · Tack_Quote_Form::CACHE_TRANSIENT: the seller-designed quote form, all
+	 *    languages in one transient (Tack_Quote_Form::forget() also drops this
+	 *    request's memo).
+	 *  · The registration questions (`tack_quotes_registration_config`), the
+	 *    question set the quote widget renders.
+	 *  · The storefront answer cache (`tack_sfc_*`, Tack_Storefront_Cache): its
+	 *    per-visitor keys cannot be listed, so the generation is bumped instead,
+	 *    which makes every earlier entry unreadable (that class's rule 4).
+	 *
+	 * Deliberately NOT forgotten: the General forms list
+	 * (Tack_Api_Client::GENERAL_FORMS_TRANSIENT), because the storefront only ever
+	 * reads the kept copy (kept_general_forms()) and never refetches it, so dropping
+	 * it would blank saved General form embeds until an administrator opened the
+	 * block editor; the server capability list and the "no v1 routes" memory, which
+	 * describe the server, not a form; and the per-visitor quote-rule, price-access
+	 * and net-terms answers, which have no fixed name and expire within minutes.
+	 *
+	 * @since 1.20.1
+	 */
+	public static function forget_definition_caches() {
+		delete_transient( Tack_Api_Client::FORM_CACHE_TRANSIENT );
+		Tack_Quote_Form::forget();
+		delete_transient( 'tack_quotes_registration_config' );
+		Tack_Storefront_Cache::flush();
 	}
 
 	/**
