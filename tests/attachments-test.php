@@ -459,7 +459,7 @@ tack_test_set_logged_in( true, 'buyer@example.test' );
 $client = $wholesale_client( array( 'capabilities' => array( 'attachments' ) ), $tack_form );
 $forms  = new Tack_Storefront_Forms( $client, new Tack_Test_Attachments( $client ) );
 $html   = $forms->render_wholesale_form( 'trade', 'https://shop.example/apply/' );
-check( 'wholesale, signed in + capable: a file input renders', false !== strpos( $html, 'type="file"' ) && false !== strpos( $html, 'tack_sf_files[resale_cert]' ) );
+check( 'wholesale, signed in + capable: a file input renders', 1 === preg_match( '/<input\b[^>]*\stype="file"/', $html ) && false !== strpos( $html, 'tack_sf_files[resale_cert]' ) );
 check( 'wholesale: the form is multipart', false !== strpos( $html, 'enctype="multipart/form-data"' ) );
 check( 'wholesale: the field\'s accept list is honoured', false !== strpos( $html, 'accept=".pdf,application/pdf"' ) );
 check( 'wholesale: a required file field no longer blocks the submit button', false !== strpos( $html, 'tackquote-submit' ) );
@@ -518,7 +518,8 @@ tack_test_set_logged_in( false, '' );
 $client = $wholesale_client( array( 'capabilities' => array( 'attachments' ) ), $tack_form );
 $forms  = new Tack_Storefront_Forms( $client, new Tack_Test_Attachments( $client ) );
 $html   = $forms->render_wholesale_form( 'trade', 'https://shop.example/apply/' );
-check( 'wholesale guest: no file input', false === strpos( $html, 'type="file"' ) );
+// An <input> whose own type is file: since 1.20.0 every row also says data-tack-field-type="file".
+check( 'wholesale guest: no file input', 1 !== preg_match( '/<input\b[^>]*\stype="file"/', $html ) );
 check( 'wholesale guest: told to sign in', false !== strpos( $html, 'signed in to apply' ) );
 check( 'wholesale guest + required file: no submit button', false === strpos( $html, 'tackquote-submit' ) );
 $gf  = tack_test_upload_file( 'cert.pdf', $tack_pdf );
@@ -532,7 +533,8 @@ tack_test_set_logged_in( true, 'buyer@example.test' );
 $client = $wholesale_client( array( 'ok' => true ), $tack_form );
 $forms  = new Tack_Storefront_Forms( $client, new Tack_Test_Attachments( $client ) );
 $html   = $forms->render_wholesale_form( 'trade', 'https://shop.example/apply/' );
-check( 'wholesale, server without attachments: no file input', false === strpos( $html, 'type="file"' ) );
+// An <input> whose own type is file: since 1.20.0 every row also says data-tack-field-type="file".
+check( 'wholesale, server without attachments: no file input', 1 !== preg_match( '/<input\b[^>]*\stype="file"/', $html ) );
 check( 'wholesale, server without attachments: required file blocks submit', false === strpos( $html, 'tackquote-submit' ) );
 
 tack_test_set_logged_in( false, '' );

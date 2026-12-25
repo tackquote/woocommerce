@@ -155,7 +155,8 @@ check( 'multiselect renders one checkbox per option, as an array name', 2 === su
 check( 'checkbox renders as a single tick box', (bool) preg_match( '/<input type="checkbox"[^>]*name="tack_sf\[terms\]"[^>]*value="1"[^>]*required="required"/', $html ) );
 check( 'textarea renders', false !== strpos( $html, '<textarea name="tack_sf[about]"' ) );
 check( 'date field renders with min=today when the definition says so', (bool) preg_match( '/<input type="date"[^>]*name="tack_sf\[start\]"[^>]*min="' . gmdate( 'Y-m-d' ) . '"/', $html ) );
-check( 'file field on a server without attachments renders a notice, not an upload control', false !== strpos( $html, 'Files cannot be attached on this store yet' ) && false === strpos( $html, 'type="file"' ) );
+// An <input> whose own type is file: since 1.20.0 every row also says data-tack-field-type="file".
+check( 'file field on a server without attachments renders a notice, not an upload control', false !== strpos( $html, 'Files cannot be attached on this store yet' ) && 1 !== preg_match( '/<input\b[^>]*\stype="file"/', $html ) );
 check( 'address renders its six parts', false !== strpos( $html, 'name="tack_sf[address][line1]"' ) && false !== strpos( $html, 'name="tack_sf[address][postalCode]"' ) && false !== strpos( $html, 'name="tack_sf[address][country]"' ) );
 check( 'tax_id renders as a text input', (bool) preg_match( '/<input type="text"[^>]*name="tack_sf\[vat\]"/', $html ) );
 check( 'a conditional field carries its showIf as data attributes', false !== strpos( $html, 'data-tack-show-if-field="terms" data-tack-show-if-equals="true"' ) );

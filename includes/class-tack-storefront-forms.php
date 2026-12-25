@@ -1149,7 +1149,7 @@ class Tack_Storefront_Forms {
 	}
 
 	/**
-	 * is_shown() with one memo per call, so a `showWhen` field named by many rules below
+	 * The is_shown() decision with one memo per call, so a `showWhen` field named by many rules below
 	 * it is decided once (a walk without it is exponential in the form's depth).
 	 *
 	 * @param array $field  Field definition.
