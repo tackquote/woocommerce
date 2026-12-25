@@ -450,6 +450,7 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 Released 2026-12-25. Full notes are in `changelog.txt`.
 
 * Fields in your TackQuote forms can now be shown or hidden by richer rules (all or any of several conditions, "is not", "contains", "is one of", "is empty", "greater than", "less than"), decided exactly as TackQuote decides them. A hidden field is never required, and its answer is not sent. Forms without such rules work exactly as before.
+* Conditional questions whose controlling question is a text, number or address field now work.
 
 = 1.19.1 =
 Released 2026-12-24. Full notes are in `changelog.txt`.

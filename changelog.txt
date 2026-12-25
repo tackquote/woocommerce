@@ -8,7 +8,8 @@ Released 2026-12-25.
 * Server side (`includes/class-tack-show-when.php`, through `Tack_Storefront_Forms::is_shown()`): a hidden field is never required and its answer is not sent, in `collect_answers()`, file fields and the quote form. In the browser (`assets/js/tack-storefront-forms.js`) the field is hidden and its `required` lifted while its rules fail.
 * The rules travel as JSON in a `data-tack-show-when` attribute (escaped with `esc_attr()`), and every field row says its type in `data-tack-field-type`; both are on the forms' `wp_kses` allowlist.
 * Back-compatible: a TackQuote server that sends no `showWhen` (every server today) gives the same forms as 1.19.1. `showIf` is decided exactly as before; when a field carries both, `showWhen` wins, as on the server.
-* Proven against TackQuote: `tests/fixtures/show-when-parity.json` holds 436 cases computed by TackQuote's evaluator (`tests/fixtures/generate-show-when-parity.mjs`), run through both the PHP (`tests/show-when-parity-test.php`) and the page script (`tests/js/show-when-parity.test.js`).
+* Fix: a conditional question whose controlling question is a text, number or address field now works. Those rows now carry `data-tack-field`, so the page can read their answer.
+* Tested against TackQuote: 436 cases computed by TackQuote's own evaluator run through both the PHP and the page script.
 
 = 1.19.1 =
 Released 2026-12-24.
