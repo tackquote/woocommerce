@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.20.0
+Stable tag: 1.20.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,11 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.20.1 =
+Released 2026-12-25. Full notes are in `changelog.txt`.
+
+* After an update, shoppers see your TackQuote forms as this version renders them straight away. The plugin no longer shows a form from a copy the previous version had kept for a few minutes.
+
 = 1.20.0 =
 Released 2026-12-25. Full notes are in `changelog.txt`.
 
@@ -488,6 +493,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.20.1 =
+Forms show as this version renders them right after the update. Nothing else changes.
 
 = 1.20.0 =
 Ready for TackQuote's richer show/hide rules on form fields. Forms without them work exactly as before.

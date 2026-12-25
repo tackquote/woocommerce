@@ -1,6 +1,13 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.20.1 =
+Released 2026-12-25.
+
+* Fix: an update no longer leaves shoppers looking at a form rendered from a definition the previous version cached. Activation does not run on an update, so the cached wholesale and net-terms form definitions (`tack_quotes_wholesale_form_cache`, up to five minutes) and the seller-designed quote form (`tack_quotes_quote_form_cache`, served stale for up to 30 minutes while it refreshes) outlived it.
+* The once-per-version step that already flushed rewrite rules (on `init`, guarded by the `tack_quotes_rewrite_version` option) now also deletes those two transients and the registration questions (`tack_quotes_registration_config`), and bumps the storefront answer cache's generation so no earlier `tack_sfc_*` entry is read. Activation does the same before it stamps the version. On every other request this is one option compare.
+* Per-site transients: on multisite each site clears its own on its first request after the update. The General forms list is kept on purpose: the storefront only reads the kept copy, so dropping it would blank saved embeds until an administrator reopened the block editor.
+
 = 1.20.0 =
 Released 2026-12-25.
 

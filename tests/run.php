@@ -308,5 +308,9 @@ require __DIR__ . '/wholesale-form-css-test.php';
 echo "\n-- showWhen conditions (parity with TackQuote form-conditions.ts) --\n";
 require __DIR__ . '/show-when-parity-test.php';
 
+// 1.20.1: cached form definitions are forgotten when the plugin version changes.
+echo "\n-- Form definition caches cleared on update --\n";
+require __DIR__ . '/version-cache-clear-test.php';
+
 echo $failures ? "\n$failures failure(s)\n" : "\nAll checks passed\n";
 exit( $failures ? 1 : 0 );

@@ -816,6 +816,10 @@ final class Tack_Quotes {
 		Tack_Storefront_Forms::register_endpoints();
 		Tack_My_Quotes::register_endpoints();
 		flush_rewrite_rules();
+		// Stamping the version here skips the once-per-version step on the next request,
+		// so its cache clearing runs here too: transients outlive a deactivation, and a
+		// zip uploaded over an inactive older copy is activated, not updated.
+		Tack_Storefront_Forms::forget_definition_caches();
 		update_option( Tack_Storefront_Forms::OPTION_REWRITE_VERSION, TACK_QUOTES_VERSION, false );
 	}
 
