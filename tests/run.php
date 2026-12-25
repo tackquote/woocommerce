@@ -304,5 +304,9 @@ require __DIR__ . '/wp72-php86-test.php';
 echo "\n-- Wholesale form stylesheet + inline field errors --\n";
 require __DIR__ . '/wholesale-form-css-test.php';
 
+// 1.20.0: TackQuote `showWhen` conditions, against a fixture generated from TackQuote's evaluator.
+echo "\n-- showWhen conditions (parity with TackQuote form-conditions.ts) --\n";
+require __DIR__ . '/show-when-parity-test.php';
+
 echo $failures ? "\n$failures failure(s)\n" : "\nAll checks passed\n";
 exit( $failures ? 1 : 0 );

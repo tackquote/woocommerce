@@ -51,6 +51,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
+require_once __DIR__ . '/class-tack-show-when.php';
+
 /**
  * Wholesale and net-terms application forms on the storefront.
  */
@@ -968,7 +970,7 @@ class Tack_Storefront_Forms {
 	 *
 	 * Mirrors the TackQuote server's form validation for what can
 	 * be checked without the server: a required, shown field must be answered, and
-	 * nothing may exceed the length caps. Hidden (`showIf`) fields are dropped the
+	 * nothing may exceed the length caps. Hidden (`showIf` / `showWhen`) fields are dropped the
 	 * way the server drops them, so a required field behind an unticked box is not
 	 * demanded.
 	 *
@@ -1126,17 +1128,65 @@ class Tack_Storefront_Forms {
 	/**
 	 * Whether a conditional field is shown for the answers collected so far.
 	 *
-	 * Mirrors `isFieldShown()` on the server: the controller must itself be shown,
-	 * and its current value must equal the condition (checkboxes compare booleans,
-	 * everything else trimmed strings). Conditions only look backwards.
+	 * Mirrors the server (TackQuote form-conditions.ts `visibilityFor()`):
+	 *  - `showWhen` (1.20.0), when set: its rules decide, through Tack_Show_When. A rule may
+	 *    only name a field ABOVE this one (`$by_key` is in form order) that is itself shown;
+	 *    any other rule is false. Its value is the answer collected for that field.
+	 *  - otherwise `showIf`, exactly as before: the controller must itself be shown, and its
+	 *    current value must equal the condition (checkboxes compare booleans, everything
+	 *    else trimmed strings). Conditions only look backwards.
+	 *  - neither: shown.
 	 *
 	 * @param array $field  Field definition.
-	 * @param array $by_key Every field keyed by key.
+	 * @param array $by_key Every field keyed by key, in form order.
 	 * @param array $values Answers validated so far.
-	 * @param int   $depth  Recursion guard.
+	 * @param int   $depth  Recursion guard (showIf chains).
 	 * @return bool
 	 */
 	public function is_shown( array $field, array $by_key, array $values, $depth = 0 ) {
+		$memo = array();
+		return $this->shown_in( $field, $by_key, $values, (int) $depth, $memo );
+	}
+
+	/**
+	 * The is_shown() decision with one memo per call, so a `showWhen` field named by many rules below
+	 * it is decided once (a walk without it is exponential in the form's depth).
+	 *
+	 * @param array $field  Field definition.
+	 * @param array $by_key Every field keyed by key, in form order.
+	 * @param array $values Answers validated so far.
+	 * @param int   $depth  Recursion guard (showIf chains).
+	 * @param array $memo   `showWhen` results by field key.
+	 * @return bool
+	 */
+	private function shown_in( array $field, array $by_key, array $values, $depth, array &$memo ) {
+		$show_when = isset( $field['showWhen'] ) ? $field['showWhen'] : null;
+		if ( Tack_Show_When::is_set( $show_when ) ) {
+			$key = isset( $field['key'] ) ? (string) $field['key'] : '';
+			if ( array_key_exists( $key, $memo ) ) {
+				return $memo[ $key ];
+			}
+			// Written first, so a hand-edited self-reference reads as hidden, never loops.
+			$memo[ $key ] = false;
+			$position     = array_flip( array_map( 'strval', array_keys( $by_key ) ) );
+			$at           = isset( $position[ $key ] ) ? $position[ $key ] : -1;
+			$lookup       = function ( $name ) use ( $by_key, $values, $position, $at, $depth, &$memo ) {
+				// Only a field ABOVE this one may decide it, and only while it is shown.
+				if ( ! isset( $position[ $name ], $by_key[ $name ] ) || $position[ $name ] >= $at ) {
+					return null;
+				}
+				$controller = $by_key[ $name ];
+				if ( ! is_array( $controller ) || ! $this->shown_in( $controller, $by_key, $values, $depth + 1, $memo ) ) {
+					return null;
+				}
+				return array(
+					'type'  => isset( $controller['type'] ) ? (string) $controller['type'] : '',
+					'value' => array_key_exists( $name, $values ) ? $values[ $name ] : null,
+				);
+			};
+			$memo[ $key ] = Tack_Show_When::group_holds( $show_when, $lookup );
+			return $memo[ $key ];
+		}
 		if ( empty( $field['showIf'] ) || ! is_array( $field['showIf'] ) || empty( $field['showIf']['field'] ) ) {
 			return true;
 		}
@@ -1144,7 +1194,7 @@ class Tack_Storefront_Forms {
 			return false;
 		}
 		$controller_key = (string) $field['showIf']['field'];
-		if ( ! isset( $by_key[ $controller_key ] ) || ! $this->is_shown( $by_key[ $controller_key ], $by_key, $values, $depth + 1 ) ) {
+		if ( ! isset( $by_key[ $controller_key ] ) || ! $this->shown_in( $by_key[ $controller_key ], $by_key, $values, $depth + 1, $memo ) ) {
 			return false;
 		}
 		$current = array_key_exists( $controller_key, $values ) ? $values[ $controller_key ] : null;
@@ -1755,10 +1805,23 @@ class Tack_Storefront_Forms {
 		$id       = $id_prefix . sanitize_key( $key );
 		$name_of  = $name . '[' . $key . ']';
 		$help     = isset( $field['help'] ) && is_string( $field['help'] ) && '' !== $field['help'] ? $field['help'] : '';
-		$cond     = '';
-		if ( ! empty( $field['showIf'] ) && is_array( $field['showIf'] ) && ! empty( $field['showIf']['field'] ) ) {
+
+		// 1.20.0: every field says its key and type, so the page script can read a `showWhen`
+		// rule that names it (a checkbox, a multi-select and a number are compared
+		// differently). The rows written here carry data-tack-field themselves; the two
+		// shared helpers below (input_row, address_fieldset) get it through $holder, which
+		// until 1.20.0 left text, number and address rows without it, so the script could not
+		// find them.
+		$holder = ' data-tack-field="' . esc_attr( $key ) . '"';
+		$cond   = ' data-tack-field-type="' . esc_attr( $type ) . '"';
+		if ( Tack_Show_When::is_set( isset( $field['showWhen'] ) ? $field['showWhen'] : null ) ) {
+			// The rules as JSON in one attribute: esc_attr() encodes quotes, `<`, `>` and `&`,
+			// so the seller's text in a rule cannot leave the attribute. It wins over showIf,
+			// as on the server, so showIf is not written beside it.
+			$cond .= ' data-tack-show-when="' . esc_attr( (string) wp_json_encode( $field['showWhen'] ) ) . '"';
+		} elseif ( ! empty( $field['showIf'] ) && is_array( $field['showIf'] ) && ! empty( $field['showIf']['field'] ) ) {
 			$equals = array_key_exists( 'equals', $field['showIf'] ) ? $field['showIf']['equals'] : '';
-			$cond   = ' data-tack-show-if-field="' . esc_attr( (string) $field['showIf']['field'] ) . '"'
+			$cond  .= ' data-tack-show-if-field="' . esc_attr( (string) $field['showIf']['field'] ) . '"'
 				. ' data-tack-show-if-equals="' . esc_attr( is_bool( $equals ) ? ( $equals ? 'true' : 'false' ) : (string) $equals ) . '"';
 		}
 		$label_html = esc_html( $label ) . ( $required
@@ -1854,7 +1917,7 @@ class Tack_Storefront_Forms {
 					. '<span>' . $label_html . '</span></label>' . $help_html . $error_html . '</p>';
 
 			case 'address':
-				return $this->address_fieldset( $name_of, $label, is_array( $value ) ? $value : array(), $required, $cond, $help, $error_msg );
+				return $this->address_fieldset( $name_of, $label, is_array( $value ) ? $value : array(), $required, $holder . $cond, $help, $error_msg );
 
 			default:
 				$input_type = in_array( $type, array( 'email', 'tel', 'number', 'date' ), true ) ? $type : 'text';
@@ -1878,7 +1941,7 @@ class Tack_Storefront_Forms {
 						$after                           = $this->seller_calendar_hint( $id, $calendar );
 					}
 				}
-				return $this->input_row( $name_of, $label, is_string( $value ) ? $value : '', $input_type, $required, $extra, $id, $cond, $help, $after, $error_msg, 'tackquote-field-short' );
+				return $this->input_row( $name_of, $label, is_string( $value ) ? $value : '', $input_type, $required, $extra, $id, $holder . $cond, $help, $after, $error_msg, 'tackquote-field-short' );
 		}
 	}
 
@@ -1892,7 +1955,7 @@ class Tack_Storefront_Forms {
 	 * @param bool   $required Whether the input is required.
 	 * @param array  $extra    Extra attributes (maxlength, min, step, autocomplete, inputmode).
 	 * @param string $id       Element id, derived from the name when ''.
-	 * @param string $cond     Pre-escaped showIf data attributes.
+	 * @param string $cond     Pre-escaped type and condition (showIf / showWhen) data attributes.
 	 * @param string $help     Help text.
 	 * @param string $after    Pre-escaped markup placed after the help (the seller-calendar hint).
 	 * @param string $error    Inline error for this input, or '' (1.17.4).
@@ -2038,7 +2101,7 @@ class Tack_Storefront_Forms {
 	 * @param string $label    Group label.
 	 * @param array  $value    Current parts.
 	 * @param bool   $required Whether the whole address is required.
-	 * @param string $cond     Pre-escaped showIf data attributes.
+	 * @param string $cond     Pre-escaped type and condition (showIf / showWhen) data attributes.
 	 * @param string $help     Help text.
 	 * @param string $error    Inline error for the address, or '' (1.17.4).
 	 * @return string
@@ -2558,6 +2621,8 @@ class Tack_Storefront_Forms {
 				'data-tack-field'          => true,
 				'data-tack-show-if-field'  => true,
 				'data-tack-show-if-equals' => true,
+				'data-tack-show-when'      => true,
+				'data-tack-field-type'     => true,
 			),
 			'form'     => $common + array(
 				'method'         => true,
@@ -2570,12 +2635,16 @@ class Tack_Storefront_Forms {
 				'data-tack-field'          => true,
 				'data-tack-show-if-field'  => true,
 				'data-tack-show-if-equals' => true,
+				'data-tack-show-when'      => true,
+				'data-tack-field-type'     => true,
 			),
 			'legend'   => $common,
 			'p'        => $common + array(
 				'data-tack-field'          => true,
 				'data-tack-show-if-field'  => true,
 				'data-tack-show-if-equals' => true,
+				'data-tack-show-when'      => true,
+				'data-tack-field-type'     => true,
 			),
 			'label'    => $common + array( 'for' => true ),
 			'input'    => $common + array(

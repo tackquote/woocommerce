@@ -46,6 +46,7 @@ jobs:
           node tests/js/quote-success.test.js
           node --check assets/js/tack-storefront-forms.js
           node tests/js/seller-calendar.test.js
+          node tests/js/show-when-parity.test.js
           node --check assets/js/tack-quick-order.js
           node --check assets/js/tack-quick-order-block.js
           node --check assets/js/tack-cart-quote-block.js
