@@ -282,7 +282,8 @@ class Tack_Show_When {
 	 * one code point at a time). A host with neither used to fall back to strtolower(),
 	 * which lowers ASCII only, so a "contains" on "Ärger" against "ärger" read as not
 	 * contained. That last fallback now also maps the scripts a store most likely types
-	 * (Latin-1, Latin Extended-A, Greek, Cyrillic) with the Unicode simple lower-case pairs.
+	 * (Latin-1, Latin Extended-A, Greek, Cyrillic, plus Romanian Ș Ț, Ukrainian Ґ and
+	 * Azerbaijani Ə) with the Unicode simple lower-case pairs.
 	 * Not mapped there: U+0130 (JavaScript gives "i" + U+0307), and Greek final sigma
 	 * (JavaScript writes "ς" at a word end; mb_strtolower() before PHP 8.3 does not either).
 	 * Both sides of a comparison go through this same function, so a pair this table does
@@ -296,10 +297,22 @@ class Tack_Show_When {
 		if ( function_exists( 'mb_strtolower' ) ) {
 			return mb_strtolower( $text, 'UTF-8' );
 		}
+		return self::lower_without_mbstring( $text, class_exists( 'IntlChar' ) );
+	}
+
+	/**
+	 * lower() on a host without mbstring: ASCII by strtr(), every other character through
+	 * IntlChar when $intl is true, else through lower_char(). A separate method so the
+	 * parity test can run both branches on a host that does have mbstring.
+	 *
+	 * @param string $text Text.
+	 * @param bool   $intl Whether IntlChar is available.
+	 * @return string
+	 */
+	private static function lower_without_mbstring( $text, $intl ) {
 		// strtr(), not strtolower(): PHP 7.4's strtolower() follows the locale and could
 		// rewrite UTF-8 bytes under a single-byte one.
-		$ascii  = strtr( $text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz' );
-		$intl   = class_exists( 'IntlChar' );
+		$ascii  = strtr( (string) $text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz' );
 		$result = preg_replace_callback(
 			'/[^\x00-\x7F]/u',
 			function ( $m ) use ( $intl ) {
@@ -331,6 +344,12 @@ class Tack_Show_When {
 			$lc = 1 === $cp % 2 ? $cp + 1 : $cp;
 		} elseif ( 0x178 === $cp ) {
 			$lc = 0xFF;
+		} elseif ( 0x218 === $cp || 0x21A === $cp || 0x490 === $cp ) {
+			// Romanian comma-below Ș and Ț, Ukrainian Ґ: each lower case is the next code point.
+			$lc = $cp + 1;
+		} elseif ( 0x18F === $cp ) {
+			// Azerbaijani Ə (schwa): its lower case is U+0259, not the next code point.
+			$lc = 0x259;
 		} elseif ( 0x386 === $cp ) {
 			$lc = 0x3AC;
 		} elseif ( $cp >= 0x388 && $cp <= 0x38A ) {

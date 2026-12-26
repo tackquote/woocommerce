@@ -152,6 +152,8 @@ check( 'render: a field with neither condition carries none', false === strpos( 
  * MUTATIONS (scripts/mutation/datanits.py in the tack repo):
  *   W1 decode_json() goes back to json_decode( ..., true )      -> "rules: {} hides" red
  *   W2 the lower-case table drops Latin-1 (U+00C0..U+00DE)       -> "fallback lower case" red
+ *   W3 the no-mbstring path stops mapping non-ASCII characters    -> "no-mbstring path" red
+ *   W4 the table drops Ș Ț Ґ                                     -> "fallback lower case" red
  */
 $tack_sw_lookup = function () {
 	return null;
@@ -176,12 +178,12 @@ if ( PHP_VERSION_ID < 80100 ) {
 	$tack_sw_lower_char->setAccessible( true );
 }
 $tack_sw_lowered = '';
-foreach ( array( 'Ä', 'Þ', '×', 'Ł', 'Ÿ', 'Ź', 'Ω', 'Ά', 'Ώ', 'Ж', 'Ё', 'ß', 'İ' ) as $tack_sw_char ) {
+foreach ( array( 'Ä', 'Þ', '×', 'Ł', 'Ÿ', 'Ź', 'Ω', 'Ά', 'Ώ', 'Ж', 'Ё', 'ß', 'İ', 'Ș', 'Ț', 'Ґ', 'Ə' ) as $tack_sw_char ) {
 	$tack_sw_lowered .= $tack_sw_lower_char->invoke( null, $tack_sw_char );
 }
 check(
 	'showWhen: fallback lower case (no mbstring, no intl) maps Latin-1, Latin Extended-A, Greek and Cyrillic, and leaves the rest',
-	'äþ×łÿźωάώжёßİ' === $tack_sw_lowered,
+	'äþ×łÿźωάώжёßİșțґə' === $tack_sw_lowered,
 	$tack_sw_lowered
 );
 check(
@@ -189,3 +191,43 @@ check(
 	Tack_Show_When::rule_holds( array( 'op' => 'contains', 'value' => 'ärg' ), 'text', 'ÄRGER' )
 		&& 'ärger' === Tack_Show_When::lower( 'ÄRGER' )
 );
+
+/*
+ * The no-mbstring path itself (strtr() for ASCII, the per-character callback, and
+ * IntlChar when present), forced on any host by calling it directly. Where mbstring is
+ * present its answer must equal mb_strtolower() for every character the table maps.
+ */
+$tack_sw_no_mb = new ReflectionMethod( 'Tack_Show_When', 'lower_without_mbstring' );
+if ( PHP_VERSION_ID < 80100 ) {
+	$tack_sw_no_mb->setAccessible( true );
+}
+$tack_sw_sample   = 'ÄRGER Ölweg ÞÉ ŁÓDŹ ŸES ΩΜΕΓΑ ΆΈΉΊΌΎΏ ЖЁЛТЫЙ ЄЇ ȘȚ ҐАНОК ƏLİ123 ×÷ß';
+$tack_sw_expected = 'ärger ölweg þé łódź ÿes ωμεγα άέήίόύώ жёлтый єї șț ґанок əlİ123 ×÷ß';
+$tack_sw_table    = $tack_sw_no_mb->invoke( null, $tack_sw_sample, false );
+check(
+	'showWhen: no-mbstring path (strtr + table) lowers ASCII and the mapped scripts, and leaves İ, × and ß',
+	$tack_sw_expected === $tack_sw_table,
+	$tack_sw_table
+);
+check(
+	'showWhen: no-mbstring path keeps ASCII lower case when the text is not valid UTF-8',
+	"abc\xC3" === $tack_sw_no_mb->invoke( null, "ABC\xC3", false )
+);
+if ( function_exists( 'mb_strtolower' ) ) {
+	// İ is left out: JavaScript and mb_strtolower() give "i" + U+0307, the table keeps it.
+	$tack_sw_mb_sample = str_replace( 'İ', 'I', $tack_sw_sample );
+	check(
+		'showWhen: no-mbstring table agrees with mb_strtolower() on every mapped character',
+		mb_strtolower( $tack_sw_mb_sample, 'UTF-8' ) === $tack_sw_no_mb->invoke( null, $tack_sw_mb_sample, false )
+	);
+}
+if ( class_exists( 'IntlChar' ) ) {
+	$tack_sw_intl = $tack_sw_no_mb->invoke( null, str_replace( 'İ', 'I', $tack_sw_sample ), true );
+	check(
+		'showWhen: no-mbstring path through IntlChar lowers the same sample',
+		str_replace( 'İ', 'i', $tack_sw_expected ) === $tack_sw_intl,
+		$tack_sw_intl
+	);
+} else {
+	echo "SKIP showWhen: IntlChar branch (ext-intl is not loaded on this PHP)\n";
+}
