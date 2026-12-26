@@ -211,7 +211,8 @@ class Tack_Show_When {
 	}
 
 	/**
-	 * A stored group: an object whose `rules` is a list.
+	 * A stored group: an object whose `rules` is a list. A `rules: {}` arrives as a stdClass
+	 * (Tack_Api_Client::decode_json()), so it is not a list and not a group, as in JavaScript.
 	 *
 	 * @param mixed $node The node.
 	 * @return bool
@@ -276,13 +277,100 @@ class Tack_Show_When {
 
 	/**
 	 * JavaScript's toLowerCase(): the full Unicode lower case.
-	 * UNVERIFIED on a host without mbstring: strtolower() lowers ASCII only there, so a
-	 * "contains" on non-ASCII letters in a different case reads as not contained.
+	 *
+	 * mbstring first (mb_strtolower(), the Unicode default mapping), then intl (IntlChar,
+	 * one code point at a time). A host with neither used to fall back to strtolower(),
+	 * which lowers ASCII only, so a "contains" on "Ärger" against "ärger" read as not
+	 * contained. That last fallback now also maps the scripts a store most likely types
+	 * (Latin-1, Latin Extended-A, Greek, Cyrillic) with the Unicode simple lower-case pairs.
+	 * Not mapped there: U+0130 (JavaScript gives "i" + U+0307), and Greek final sigma
+	 * (JavaScript writes "ς" at a word end; mb_strtolower() before PHP 8.3 does not either).
+	 * Both sides of a comparison go through this same function, so a pair this table does
+	 * not know stays as typed on both sides.
 	 *
 	 * @param string $text Text.
 	 * @return string
 	 */
-	private static function lower( $text ) {
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
+	public static function lower( $text ) {
+		$text = (string) $text;
+		if ( function_exists( 'mb_strtolower' ) ) {
+			return mb_strtolower( $text, 'UTF-8' );
+		}
+		// strtr(), not strtolower(): PHP 7.4's strtolower() follows the locale and could
+		// rewrite UTF-8 bytes under a single-byte one.
+		$ascii  = strtr( $text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz' );
+		$intl   = class_exists( 'IntlChar' );
+		$result = preg_replace_callback(
+			'/[^\x00-\x7F]/u',
+			function ( $m ) use ( $intl ) {
+				return $intl ? (string) IntlChar::tolower( $m[0] ) : self::lower_char( $m[0] );
+			},
+			$ascii
+		);
+		// Not valid UTF-8: preg_replace_callback() refuses it; ASCII lower case is the nearest.
+		return null === $result ? $ascii : $result;
+	}
+
+	/**
+	 * The Unicode simple lower case of one UTF-8 character, for the ranges listed in
+	 * lower(); any other character is returned unchanged.
+	 *
+	 * @param string $char One UTF-8 character.
+	 * @return string
+	 */
+	private static function lower_char( $char ) {
+		$cp = self::code_point( $char );
+		$lc = $cp;
+		if ( ( $cp >= 0xC0 && $cp <= 0xDE && 0xD7 !== $cp ) || ( $cp >= 0x391 && $cp <= 0x3AB && 0x3A2 !== $cp ) || ( $cp >= 0x410 && $cp <= 0x42F ) ) {
+			$lc = $cp + 0x20;
+		} elseif ( $cp >= 0x400 && $cp <= 0x40F ) {
+			$lc = $cp + 0x50;
+		} elseif ( ( $cp >= 0x100 && $cp <= 0x12F ) || ( $cp >= 0x132 && $cp <= 0x137 ) || ( $cp >= 0x14A && $cp <= 0x177 ) ) {
+			$lc = 0 === $cp % 2 ? $cp + 1 : $cp;
+		} elseif ( ( $cp >= 0x139 && $cp <= 0x148 ) || ( $cp >= 0x179 && $cp <= 0x17E ) ) {
+			$lc = 1 === $cp % 2 ? $cp + 1 : $cp;
+		} elseif ( 0x178 === $cp ) {
+			$lc = 0xFF;
+		} elseif ( 0x386 === $cp ) {
+			$lc = 0x3AC;
+		} elseif ( $cp >= 0x388 && $cp <= 0x38A ) {
+			$lc = $cp + 0x25;
+		} elseif ( 0x38C === $cp ) {
+			$lc = 0x3CC;
+		} elseif ( 0x38E === $cp || 0x38F === $cp ) {
+			$lc = $cp + 0x3F;
+		}
+		return $lc === $cp ? $char : self::utf8( $lc );
+	}
+
+	/**
+	 * The code point of one UTF-8 character.
+	 *
+	 * @param string $char One UTF-8 character.
+	 * @return int
+	 */
+	private static function code_point( $char ) {
+		$b = array_values( unpack( 'C*', $char ) );
+		$n = count( $b );
+		if ( 1 === $n ) {
+			return $b[0];
+		}
+		if ( 2 === $n ) {
+			return ( ( $b[0] & 0x1F ) << 6 ) | ( $b[1] & 0x3F );
+		}
+		if ( 3 === $n ) {
+			return ( ( $b[0] & 0x0F ) << 12 ) | ( ( $b[1] & 0x3F ) << 6 ) | ( $b[2] & 0x3F );
+		}
+		return ( ( $b[0] & 0x07 ) << 18 ) | ( ( $b[1] & 0x3F ) << 12 ) | ( ( $b[2] & 0x3F ) << 6 ) | ( $b[3] & 0x3F );
+	}
+
+	/**
+	 * UTF-8 bytes of a code point below U+0800 (every target of lower_char()).
+	 *
+	 * @param int $cp Code point.
+	 * @return string
+	 */
+	private static function utf8( $cp ) {
+		return $cp < 0x80 ? chr( $cp ) : chr( 0xC0 | ( $cp >> 6 ) ) . chr( 0x80 | ( $cp & 0x3F ) );
 	}
 }

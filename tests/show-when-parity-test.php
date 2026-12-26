@@ -143,3 +143,49 @@ check(
 );
 $tack_sw_none = $tack_sw_forms->render_field( array( 'key' => 'plain', 'label' => 'Plain', 'type' => 'text', 'showWhen' => null ), 'tack_sf', null );
 check( 'render: a field with neither condition carries none', false === strpos( $tack_sw_none, 'data-tack-show-' ) );
+
+/*
+ * 12-25 (lane datanits): `rules: {}` is not a group in JavaScript (Array.isArray), so the
+ * server hides the field; json_decode( ..., true ) made it an empty list (an empty group:
+ * shown). Tack_Api_Client::decode_json() keeps that one empty object a stdClass.
+ *
+ * MUTATIONS (scripts/mutation/datanits.py in the tack repo):
+ *   W1 decode_json() goes back to json_decode( ..., true )      -> "rules: {} hides" red
+ *   W2 the lower-case table drops Latin-1 (U+00C0..U+00DE)       -> "fallback lower case" red
+ */
+$tack_sw_lookup = function () {
+	return null;
+};
+$tack_sw_obj    = Tack_Api_Client::decode_json( '{"showWhen":{"match":"all","rules":{}},"settings":{},"list":[{}]}' );
+$tack_sw_arr    = Tack_Api_Client::decode_json( '{"showWhen":{"match":"all","rules":[]}}' );
+check(
+	'showWhen: rules: {} hides the field (not a group), rules: [] is an empty group that holds, as on the server',
+	$tack_sw_obj['showWhen']['rules'] instanceof stdClass
+		&& false === Tack_Show_When::group_holds( $tack_sw_obj['showWhen'], $tack_sw_lookup )
+		&& true === Tack_Show_When::group_holds( $tack_sw_arr['showWhen'], $tack_sw_lookup )
+);
+check(
+	'showWhen: rules: {} is written back to the page script as {} (not []); every other empty object still decodes to an array',
+	'{"match":"all","rules":{}}' === json_encode( $tack_sw_obj['showWhen'] )
+		&& array() === $tack_sw_obj['settings']
+		&& array( array() ) === $tack_sw_obj['list']
+		&& null === Tack_Api_Client::decode_json( 'not json' )
+);
+$tack_sw_lower_char = new ReflectionMethod( 'Tack_Show_When', 'lower_char' );
+if ( PHP_VERSION_ID < 80100 ) {
+	$tack_sw_lower_char->setAccessible( true );
+}
+$tack_sw_lowered = '';
+foreach ( array( 'Ä', 'Þ', '×', 'Ł', 'Ÿ', 'Ź', 'Ω', 'Ά', 'Ώ', 'Ж', 'Ё', 'ß', 'İ' ) as $tack_sw_char ) {
+	$tack_sw_lowered .= $tack_sw_lower_char->invoke( null, $tack_sw_char );
+}
+check(
+	'showWhen: fallback lower case (no mbstring, no intl) maps Latin-1, Latin Extended-A, Greek and Cyrillic, and leaves the rest',
+	'äþ×łÿźωάώжёßİ' === $tack_sw_lowered,
+	$tack_sw_lowered
+);
+check(
+	'showWhen: "contains" folds non-ASCII case like JavaScript ("ÄRGER" contains "ärg")',
+	Tack_Show_When::rule_holds( array( 'op' => 'contains', 'value' => 'ärg' ), 'text', 'ÄRGER' )
+		&& 'ärger' === Tack_Show_When::lower( 'ÄRGER' )
+);
