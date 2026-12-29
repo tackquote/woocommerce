@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.20.1
+Stable tag: 1.20.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,12 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.20.2 =
+Released 2026-12-29. Full notes are in `changelog.txt`.
+
+* Show/hide rules on form fields: "contains" now ignores letter case for accented, Greek and Cyrillic letters on hosts whose PHP has no mbstring extension. Before, it did so for A to Z only there.
+* A field whose show/hide rule holds an empty object where its list of conditions belongs is now hidden, as TackQuote hides it. Before, the plugin showed it.
+
 = 1.20.1 =
 Released 2026-12-25. Full notes are in `changelog.txt`.
 
@@ -493,6 +499,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.20.2 =
+Show/hide rules on form fields now decide two rare cases exactly as TackQuote does. Nothing else changes.
 
 = 1.20.1 =
 Forms show as this version renders them right after the update. Nothing else changes.

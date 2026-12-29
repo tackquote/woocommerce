@@ -1,6 +1,12 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.20.2 =
+Released 2026-12-29.
+
+* Fix: on a host without the mbstring extension, a show/hide rule's "contains" compared letter case for A to Z only (`strtolower()`), so "Ärger" did not contain "ärger" although TackQuote says it does. `Tack_Show_When::lower()` now uses `mb_strtolower()` when present, then `IntlChar::tolower()` per character, then a table of the Unicode simple lower-case pairs for Latin-1, Latin Extended-A, Greek and Cyrillic (plus Romanian Ș Ț, Ukrainian Ґ and Azerbaijani Ə). ASCII is lowered with `strtr()`, which does not depend on the locale. Not covered by the last fallback: U+0130 and the Greek final sigma; both sides of a comparison go through the same function.
+* Fix: a condition group whose `rules` is an empty object (`rules: {}`) is not a group for TackQuote, which hides the field. `json_decode( ..., true )` turned it into an empty list, so the plugin read an empty group (shown) and wrote `[]` back to the page script. API responses are now decoded by `Tack_Api_Client::decode_json()`, which keeps exactly that value (an empty object under the key `rules`) as an object; every other value decodes as before. TackQuote's own validation never stores it; a hand-edited definition can.
+
 = 1.20.1 =
 Released 2026-12-25.
 
