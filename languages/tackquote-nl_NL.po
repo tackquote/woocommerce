@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
+"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -167,12 +167,12 @@ msgstr "Alles wat de verkoper over deze aanvraag moet weten…"
 
 #. catalogue: tackquote.credit.heading
 msgid "Apply for net terms"
-msgstr "Betalen op rekening aanvragen"
+msgstr "Betaling op termijn aanvragen"
 
 #. catalogue: woo.forms.net_terms_intro
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Apply to pay on account. The store reviews every application and will email you with its decision."
-msgstr "Vraag betaling op rekening aan. De winkel beoordeelt elke aanvraag en laat u het besluit per e-mail weten."
+msgstr "Vraag betaling op termijn aan. De winkel beoordeelt elke aanvraag en laat u het besluit per e-mail weten."
 
 #. catalogue: tackquote.widget.files_max
 #, php-format
@@ -239,7 +239,7 @@ msgstr "Controleren…"
 #. catalogue: woo.widget.checkout_as_quote
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Checkout as Quote"
-msgstr "Afrekenen als offerte"
+msgstr "Offerte aanvragen voor winkelwagen"
 
 #. catalogue: woo.forms.choose_country
 #. plugin catalogue (languages/source/local), pending native review
@@ -548,7 +548,7 @@ msgstr "Eén SKU en aantal per regel, bijv. ABC-123, 10"
 #. catalogue: woo.modal.portal_link
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Open your buyer portal"
-msgstr "Uw inkoopportaal openen"
+msgstr "Uw kopersportaal openen"
 
 #. catalogue: woo.modal.optional
 #. plugin catalogue (languages/source/local), pending native review
@@ -588,7 +588,7 @@ msgstr "Telefoon"
 #. catalogue: woo.gateway.description
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Place this order on your approved payment terms. We will send an invoice."
-msgstr "Plaats deze bestelling op uw goedgekeurde betalingstermijn. We sturen u een factuur."
+msgstr "Plaats deze bestelling met uw goedgekeurde betalingstermijn. We sturen u een factuur."
 
 #. catalogue: woo.quote.question_required
 #. plugin catalogue (languages/source/local), pending native review
@@ -967,7 +967,7 @@ msgstr "Deze winkel werkt op dit moment alleen met offertes. Vraag in plaats daa
 #. catalogue: woo.quick_order.add_rate_limited
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Too many additions to the cart from this connection. Please wait a few minutes and try again."
-msgstr "Te veel toevoegingen aan de winkelwagen vanaf deze verbinding. Wacht een paar minuten en probeer het opnieuw."
+msgstr "Er is via deze verbinding te vaak iets aan de winkelwagen toegevoegd. Wacht een paar minuten en probeer het opnieuw."
 
 #. catalogue: woo.forms.rate_limited
 #. plugin catalogue (languages/source/local), pending native review
@@ -1011,7 +1011,7 @@ msgstr "Prijs per stuk"
 #. catalogue: woo.page.unit_price_excl
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Unit price (excl. tax)"
-msgstr "Prijs per stuk (excl. belasting)"
+msgstr "Prijs per stuk (excl. btw)"
 
 #. catalogue: tackquote.widget.files_help
 msgid "Up to %1$d PDF, JPEG or PNG files, %2$d MB each. Only the seller can open them."
@@ -1089,7 +1089,7 @@ msgstr "U hebt nog geen offertes."
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your account can pay on net terms."
-msgstr "Uw account kan op termijn betalen."
+msgstr "U kunt met dit account op termijn betalen."
 
 #. catalogue: woo.forms.email_unconfirmed
 #. plugin catalogue (languages/source/local), pending native review

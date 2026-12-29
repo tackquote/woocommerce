@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
+"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -187,7 +187,7 @@ msgstr "Dateien anhängen (optional)"
 #. plugin catalogue (languages/source/local), pending native review
 #, php-format
 msgid "Available credit: %s"
-msgstr "Verfügbarer Kreditrahmen: %s"
+msgstr "Verfügbares Kreditlimit: %s"
 
 #. catalogue: woo.catalog.available_on_quote
 #. plugin catalogue (languages/source/local), pending native review
@@ -741,7 +741,7 @@ msgstr "Gewünschtes Kreditlimit"
 #. catalogue: woo.forms.limit_range
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Requested credit limit must be a number between 0 and 100,000,000."
-msgstr "Der gewünschte Kreditrahmen muss eine Zahl zwischen 0 und 100.000.000 sein."
+msgstr "Das gewünschte Kreditlimit muss eine Zahl zwischen 0 und 100.000.000 sein."
 
 #. catalogue: woo.forms.requested_terms
 #. plugin catalogue (languages/source/local), pending native review
@@ -967,7 +967,7 @@ msgstr "In diesem Shop sind derzeit nur Angebotsanfragen möglich. Fragen Sie st
 #. catalogue: woo.quick_order.add_rate_limited
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Too many additions to the cart from this connection. Please wait a few minutes and try again."
-msgstr "Zu viele Warenkorb-Hinzufügungen von dieser Verbindung. Bitte warten Sie einige Minuten und versuchen Sie es erneut."
+msgstr "Über diese Verbindung wurden zu oft Artikel in den Warenkorb gelegt. Bitte warten Sie einige Minuten und versuchen Sie es erneut."
 
 #. catalogue: woo.forms.rate_limited
 #. plugin catalogue (languages/source/local), pending native review
@@ -1089,7 +1089,7 @@ msgstr "Sie haben noch keine Angebote."
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your account can pay on net terms."
-msgstr "Ihr Konto kann auf Ziel zahlen."
+msgstr "Für Ihr Konto ist Zahlung auf Ziel freigeschaltet."
 
 #. catalogue: woo.forms.email_unconfirmed
 #. plugin catalogue (languages/source/local), pending native review
@@ -1190,7 +1190,7 @@ msgstr "Adresszusatz"
 #. catalogue: woo.forms.part_city
 #. plugin catalogue (languages/source/local), pending native review
 msgid "city"
-msgstr "Stadt"
+msgstr "Ort"
 
 #. catalogue: woo.forms.part_country
 #. plugin catalogue (languages/source/local), pending native review

@@ -190,6 +190,46 @@ try {
 }
 check( 'a catalogue text missing a declared {placeholder} stops the build', $tack_threw );
 
+// ── Every catalogue entry keeps the English {placeholders}, mapped or not ───
+// The generator checks only the keys strings.json maps. This compares every key of
+// every source catalogue (the plugin's own local/ and the vendored widget/) with its
+// English entry by placeholder name and count, so a translation edited for a key that
+// is not mapped yet cannot lose or invent a {placeholder} unnoticed.
+/**
+ * Sorted {placeholder} tokens of a catalogue text.
+ *
+ * @param string $text Catalogue text.
+ * @return string[]
+ */
+function tack_i18n_test_placeholders( $text ) {
+	preg_match_all( '/\{[A-Za-z0-9_]+\}/', (string) $text, $m );
+	$found = $m[0];
+	sort( $found );
+	return $found;
+}
+foreach ( array( 'local', 'widget' ) as $tack_dir ) {
+	$tack_en_cat = json_decode( (string) file_get_contents( $tack_lang . 'source/' . $tack_dir . '/en.json' ), true );
+	$tack_ph_n   = 0;
+	foreach ( array( 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pt-BR' ) as $tack_code ) {
+		$tack_cat = json_decode( (string) file_get_contents( $tack_lang . 'source/' . $tack_dir . '/' . $tack_code . '.json' ), true );
+		$tack_bad = array();
+		foreach ( (array) $tack_cat as $tack_key => $tack_text ) {
+			if ( ! isset( $tack_en_cat[ $tack_key ] ) ) {
+				$tack_bad[] = $tack_key . ' (not in en.json)';
+				continue;
+			}
+			++$tack_ph_n;
+			if ( tack_i18n_test_placeholders( $tack_text ) !== tack_i18n_test_placeholders( $tack_en_cat[ $tack_key ] ) ) {
+				$tack_bad[] = $tack_key;
+			}
+		}
+		check( "source/$tack_dir/$tack_code.json keeps every {placeholder} of the English, no more, no fewer", array() === $tack_bad, implode( ', ', $tack_bad ) );
+	}
+	// Positive control: a reader that matched nothing would pass every check above.
+	check( "source/$tack_dir: the placeholder check compared entries", $tack_ph_n > 500, (string) $tack_ph_n );
+}
+check( 'the placeholder reader finds {tokens}', array( '{max}', '{min}' ) === tack_i18n_test_placeholders( 'Order between {min} and {max}' ) );
+
 // ── Wiring ──────────────────────────────────────────────────────────────────
 $tack_main = (string) file_get_contents( TACK_QUOTES_DIR . 'tackquote.php' );
 check( 'the plugin header declares Domain Path: /languages', 1 === preg_match( '/^ \* Domain Path:\s+\/languages$/m', $tack_main ) );

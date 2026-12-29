@@ -19,7 +19,7 @@
                 "%s：PDF、JPEG、PNGファイルを添付してください。"
             ],
             "(optional)": [
-                "(任意)"
+                "（任意）"
             ],
             "A company": [
                 "法人"
@@ -106,7 +106,7 @@
                 "電話番号"
             ],
             "Please answer: %s": [
-                "次の質問に回答してください: %s"
+                "次の質問に回答してください：%s"
             ],
             "Please choose the quantity of each product you want quoted.": [
                 "見積りを希望する各商品の数量を選択してください。"
@@ -127,7 +127,7 @@
                 "数量"
             ],
             "Registration number": [
-                "登記番号"
+                "法人番号（会社登録番号）"
             ],
             "Reload page": [
                 "ページを再読み込み"

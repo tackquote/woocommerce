@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
+"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -215,7 +215,7 @@ msgstr "In attesa di pagamento dilazionato (%d giorni)."
 #. catalogue: woo.my_quotes.state_awaiting
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Awaiting your response"
-msgstr "In attesa della tua risposta"
+msgstr "In attesa della Sua risposta"
 
 #. catalogue: woo.forms.billing_address
 #. plugin catalogue (languages/source/local), pending native review
@@ -321,7 +321,7 @@ msgstr "Il telefono di contatto è troppo lungo."
 #. catalogue: tackquote.widget.continue_shopping
 #. machine-translated, pending native review
 msgid "Continue shopping"
-msgstr "Continua lo shopping"
+msgstr "Continua gli acquisti"
 
 #. catalogue: woo.modal.create_failed
 #. plugin catalogue (languages/source/local), pending native review
@@ -519,7 +519,7 @@ msgstr "Nessun prodotto da inserire nel preventivo."
 #. catalogue: woo.api.no_form_slug
 #. plugin catalogue (languages/source/local), pending native review
 msgid "No wholesale form slug is configured."
-msgstr "Nessuno slug del modulo all’ingrosso configurato."
+msgstr "Nessuno slug del modulo per l’account all’ingrosso configurato."
 
 #. catalogue: woo.quick_order.not_found
 #. plugin catalogue (languages/source/local), pending native review
@@ -564,7 +564,7 @@ msgstr "Uno SKU e una quantità per riga, ad es. ABC-123, 10"
 #. catalogue: woo.modal.portal_link
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Open your buyer portal"
-msgstr "Apri il Suo portale acquirente"
+msgstr "Apra il Suo portale acquirente"
 
 #. catalogue: woo.modal.optional
 #. plugin catalogue (languages/source/local), pending native review
@@ -579,7 +579,7 @@ msgstr "Oppure incolli un elenco"
 #. catalogue: woo.limits.between
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Order between %1$d and %2$d units of this product."
-msgstr "Ordini tra %1$d e %2$d unità di questo prodotto."
+msgstr "Quantità ordinabile per questo prodotto: da %1$d a %2$d unità."
 
 #. catalogue: woo.my_quotes.state_ordered
 #. plugin catalogue (languages/source/local), pending native review
@@ -595,7 +595,7 @@ msgstr "PDF, JPEG o PNG, fino a %d MB."
 #. catalogue: woo.gateway.title
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Pay on net terms"
-msgstr "Paga con pagamento dilazionato"
+msgstr "Pagamento dilazionato"
 
 #. catalogue: tackquote.widget.phone
 #. machine-translated, pending native review
@@ -611,7 +611,7 @@ msgstr "Effettui questo ordine con i termini di pagamento approvati. Le invierem
 #. plugin catalogue (languages/source/local), pending native review
 #, php-format
 msgid "Please answer: %s"
-msgstr "Rispondi a: %s"
+msgstr "Risponda a: %s"
 
 #. catalogue: woo.forms.choose_terms
 #. plugin catalogue (languages/source/local), pending native review
@@ -758,7 +758,7 @@ msgstr "Richiesta ricevuta. Se il Suo account aziendale deve essere approvato, L
 
 #. catalogue: tackquote.credit.label_limit
 msgid "Requested credit limit"
-msgstr "Fido richiesto"
+msgstr "Limite di credito richiesto"
 
 #. catalogue: woo.forms.limit_range
 #. plugin catalogue (languages/source/local), pending native review
@@ -905,7 +905,7 @@ msgstr "Il numero d’ordine d’acquisto può contenere al massimo %d caratteri
 #. catalogue: woo.checkout.qty_locked
 #. plugin catalogue (languages/source/local), pending native review
 msgid "The quantities of an accepted quote cannot be changed in the store. Please ask the seller to revise the quote."
-msgstr "Le quantità di un preventivo accettato non possono essere modificate nel negozio. Chieda al venditore di rivedere il preventivo."
+msgstr "Le quantità di un preventivo accettato non possono essere modificate nel negozio. Chieda al venditore di modificare il preventivo."
 
 #. catalogue: woo.forms.connection_refused
 #. plugin catalogue (languages/source/local), pending native review
@@ -915,7 +915,7 @@ msgstr "La connessione TackQuote del negozio ha rifiutato questa richiesta. Cont
 #. catalogue: woo.forms.wholesale_form_unavailable
 #. plugin catalogue (languages/source/local), pending native review
 msgid "The wholesale application form is not available right now. Please try again later."
-msgstr "Il modulo di richiesta per l’ingrosso non è disponibile in questo momento. Riprovi più tardi."
+msgstr "Il modulo di richiesta dell’account all’ingrosso non è disponibile in questo momento. Riprovi più tardi."
 
 #. catalogue: tackquote.widget.wholesale_signin_required
 #. machine-translated, pending native review
@@ -1118,12 +1118,12 @@ msgstr "Ha già una richiesta di pagamento dilazionato in attesa di valutazione.
 #. catalogue: woo.my_quotes.empty
 #. plugin catalogue (languages/source/local), pending native review
 msgid "You have no quotes yet."
-msgstr "Non hai ancora preventivi."
+msgstr "Non ha ancora preventivi."
 
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your account can pay on net terms."
-msgstr "Il Suo account può pagare con pagamento dilazionato."
+msgstr "Il Suo account può usufruire del pagamento dilazionato."
 
 #. catalogue: woo.forms.email_unconfirmed
 #. plugin catalogue (languages/source/local), pending native review
@@ -1196,7 +1196,7 @@ msgstr "La Sua richiesta di preventivo è stata ricevuta. Il venditore Le rispon
 #. catalogue: woo.my_quotes.unlinked
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your quotes will appear here once your account is linked to our quoting system. Contact us if you expected to see quotes."
-msgstr "I tuoi preventivi appariranno qui quando il tuo account sarà collegato al nostro sistema di preventivi. Contattaci se ti aspettavi di vedere dei preventivi."
+msgstr "I Suoi preventivi appariranno qui quando il Suo account sarà collegato al nostro sistema di preventivi. Ci contatti se si aspettava di vedere dei preventivi."
 
 #. catalogue: woo.forms.session_expired
 #. plugin catalogue (languages/source/local), pending native review
@@ -1216,7 +1216,7 @@ msgstr "Il Suo account all’ingrosso è approvato."
 #. catalogue: woo.forms.wholesale_being_reviewed
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your wholesale application is being reviewed. We will email you when it has been decided."
-msgstr "La Sua richiesta per l’ingrosso è in fase di valutazione. Le invieremo un’email quando sarà stata presa una decisione."
+msgstr "La Sua richiesta di account all’ingrosso è in fase di valutazione. Le invieremo un’email quando sarà stata presa una decisione."
 
 #. catalogue: woo.forms.part_line2
 #. plugin catalogue (languages/source/local), pending native review

@@ -3,10 +3,11 @@
 These files are a COPY of tack `packages/widget/locales/` (en, de, es, fr, it, ja, nl,
 pt-BR and `machine-translated.json`) at commit
 
-    8e8b11b1e4279f1aa764e74f57b354769262b4dd
+    90f527215a5770fec83325b3feab418e85823fd0
 
-(2026-10-10, "fix(widget): formal register for the es/nl/it parity keys"), taken from
-`origin/main` with `git show <sha>:packages/widget/locales/<file>`. The plugin build reads
+(2026-12-29, "fix(widget): translation review fixes in seven storefront languages"), taken
+with `git show <sha>:packages/widget/locales/<file>` from tack `origin/main` (checked
+byte for byte against it on 2026-12-30). The plugin build reads
 only this copy; it never reaches into a tack checkout, so a release builds the same way
 anywhere.
 

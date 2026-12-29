@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
+"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -331,7 +331,7 @@ msgstr "Pays"
 #. catalogue: tackquote.widget.credit_limit
 #, php-format
 msgid "Credit limit: %s"
-msgstr "Limite de crédit : %s"
+msgstr "Plafond de crédit : %s"
 
 #. catalogue: woo.my_quotes.col_date
 #. plugin catalogue (languages/source/local), pending native review
@@ -741,7 +741,7 @@ msgstr "Plafond de crédit demandé"
 #. catalogue: woo.forms.limit_range
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Requested credit limit must be a number between 0 and 100,000,000."
-msgstr "La limite de crédit demandée doit être un nombre compris entre 0 et 100 000 000."
+msgstr "Le plafond de crédit demandé doit être un nombre compris entre 0 et 100 000 000."
 
 #. catalogue: woo.forms.requested_terms
 #. plugin catalogue (languages/source/local), pending native review
@@ -761,7 +761,7 @@ msgstr "SKU, ligne %d"
 
 #. catalogue: tackquote.widget.submit_request
 msgid "Send request"
-msgstr "Soumettre la demande de devis"
+msgstr "Envoyer la demande de devis"
 
 #. catalogue: tackquote.widget.submitting
 msgid "Sending…"
@@ -1031,7 +1031,7 @@ msgstr "Envoi de %s…"
 #. catalogue: woo.my_quotes.col_valid_until
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Valid until"
-msgstr "Valable jusqu'au"
+msgstr "Valable jusqu’au"
 
 #. catalogue: woo.quick_order.view_cart
 #. plugin catalogue (languages/source/local), pending native review
@@ -1084,7 +1084,7 @@ msgstr "Vous avez déjà une demande de paiement à terme en attente d’examen.
 #. catalogue: woo.my_quotes.empty
 #. plugin catalogue (languages/source/local), pending native review
 msgid "You have no quotes yet."
-msgstr "Vous n'avez pas encore de devis."
+msgstr "Vous n’avez pas encore de devis."
 
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review

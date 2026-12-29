@@ -31,7 +31,7 @@
                 "一度に入力できる商品は%d件までです。"
             ],
             "Items added to your cart: %d": [
-                "カートに追加した商品：%d件"
+                "お買い物カゴに追加した商品：%d件"
             ],
             "Items added to your quote list: %d": [
                 "見積りリストに追加した商品：%d件"
@@ -55,7 +55,7 @@
                 "問題が発生しました。もう一度お試しください。"
             ],
             "View cart": [
-                "カートを表示"
+                "お買い物カゴを表示"
             ],
             "We could not check these items right now. Please try again.": [
                 "現在これらの商品を確認できません。もう一度お試しください。"

@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
+"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -163,7 +163,7 @@ msgstr "Pessoa física"
 #. catalogue: woo.modal.note_placeholder
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Anything the seller should know about this request…"
-msgstr "Tudo o que o vendedor deve saber sobre esta solicitação…"
+msgstr "Algo que o vendedor deva saber sobre esta solicitação…"
 
 #. catalogue: tackquote.credit.heading
 msgid "Apply for net terms"
@@ -543,7 +543,7 @@ msgstr "Orçamentos anteriores"
 
 #. catalogue: tackquote.widget.quick_order_help
 msgid "One SKU and quantity per line, e.g. ABC-123, 10"
-msgstr "Um SKU e quantidade por linha, por ex. ABC-123, 10"
+msgstr "Um SKU e quantidade por linha, p. ex. ABC-123, 10"
 
 #. catalogue: woo.modal.portal_link
 #. plugin catalogue (languages/source/local), pending native review
@@ -877,7 +877,7 @@ msgstr "O número do pedido de compra pode ter no máximo %d caracteres."
 #. catalogue: woo.checkout.qty_locked
 #. plugin catalogue (languages/source/local), pending native review
 msgid "The quantities of an accepted quote cannot be changed in the store. Please ask the seller to revise the quote."
-msgstr "As quantidades de um orçamento aceito não podem ser alteradas na loja. Peça ao vendedor que revise o orçamento."
+msgstr "As quantidades de um orçamento aceito não podem ser alteradas na loja. Peça ao vendedor que altere o orçamento."
 
 #. catalogue: woo.forms.connection_refused
 #. plugin catalogue (languages/source/local), pending native review
@@ -967,7 +967,7 @@ msgstr "No momento, esta loja trabalha apenas com orçamentos. Solicite um orça
 #. catalogue: woo.quick_order.add_rate_limited
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Too many additions to the cart from this connection. Please wait a few minutes and try again."
-msgstr "Muitas adições ao carrinho a partir desta conexão. Aguarde alguns minutos e tente novamente."
+msgstr "Muitos itens foram adicionados ao carrinho a partir desta conexão. Aguarde alguns minutos e tente novamente."
 
 #. catalogue: woo.forms.rate_limited
 #. plugin catalogue (languages/source/local), pending native review
@@ -1059,7 +1059,7 @@ msgstr "Não foi possível verificar esses itens agora. Tente novamente."
 #. catalogue: woo.quote.request_failed
 #. plugin catalogue (languages/source/local), pending native review
 msgid "We could not send your quote request right now. Please try again in a few minutes."
-msgstr "Não foi possível enviar seu pedido de orçamento agora. Tente novamente em alguns minutos."
+msgstr "Não foi possível enviar sua solicitação de orçamento agora. Tente novamente em alguns minutos."
 
 #. catalogue: woo.modal.website
 #. plugin catalogue (languages/source/local), pending native review
