@@ -6,10 +6,8 @@ pt-BR and `machine-translated.json`) at commit
     90f527215a5770fec83325b3feab418e85823fd0
 
 (2026-12-29, "fix(widget): translation review fixes in seven storefront languages"), taken
-with `git show <sha>:packages/widget/locales/<file>` from the head of tack PR #1874, not yet
-from `origin/main`: that PR carries the shopping-list wording fix this copy needs. Once it
-merges, refresh from its merge commit on `origin/main` (the text is identical) and replace the
-sha. The plugin build reads
+with `git show <sha>:packages/widget/locales/<file>` from tack `origin/main` (checked
+byte for byte against it on 2026-12-30). The plugin build reads
 only this copy; it never reaches into a tack checkout, so a release builds the same way
 anywhere.
 
