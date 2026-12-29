@@ -334,7 +334,7 @@ class Tack_Api_Client {
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
-		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		$data = self::decode_json( wp_remote_retrieve_body( $response ) );
 
 		if ( $code < 200 || $code >= 300 ) {
 			$message = is_array( $data ) && isset( $data['message'] )
@@ -1578,5 +1578,48 @@ class Tack_Api_Client {
 	private static function error_status( $error ) {
 		$data = $error->get_error_data();
 		return is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
+	}
+
+	/**
+	 * Decodes like json_decode( $json, true ), except that a `"rules": {}` stays an object.
+	 *
+	 * A form condition's group is `{match, rules: [...]}`, and the TackQuote server tests
+	 * `Array.isArray(rules)`: `rules: {}` is NOT a group there, so the field it guards is
+	 * hidden. json_decode( ..., true ) turns `{}` and `[]` into the same empty array, which
+	 * Tack_Show_When then read as an empty group (every() of nothing: shown), and which
+	 * wp_json_encode() wrote back to the page script as `[]`. Keeping that one empty object
+	 * as a stdClass keeps it "not a list" on both sides. Only an EMPTY object under the key
+	 * `rules` is kept; every other value decodes exactly as before (stdClass to array, at
+	 * every depth), so no other reader sees a change. Not reachable through the server's own
+	 * validation (it never stores `rules: {}`); a hand-edited definition can carry it.
+	 *
+	 * @param string $json The body.
+	 * @return mixed The decoded value, or null when it is not JSON.
+	 */
+	public static function decode_json( $json ) {
+		return self::arrays_keeping_empty_rules( json_decode( (string) $json, false ) );
+	}
+
+	/**
+	 * Converts a json_decode()d object tree to arrays, keeping an empty `rules` object.
+	 *
+	 * @param mixed $value The decoded value.
+	 * @return mixed
+	 */
+	private static function arrays_keeping_empty_rules( $value ) {
+		if ( $value instanceof stdClass ) {
+			$value = get_object_vars( $value );
+			$out   = array();
+			foreach ( $value as $key => $item ) {
+				$out[ $key ] = 'rules' === $key && $item instanceof stdClass && array() === get_object_vars( $item )
+					? new stdClass()
+					: self::arrays_keeping_empty_rules( $item );
+			}
+			return $out;
+		}
+		if ( is_array( $value ) ) {
+			return array_map( array( __CLASS__, 'arrays_keeping_empty_rules' ), $value );
+		}
+		return $value;
 	}
 }
