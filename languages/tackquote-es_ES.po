@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 8e8b11b1e4279f1aa764e74f57b354769262b4dd\n"
+"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -172,7 +172,7 @@ msgstr "Solicitar pago aplazado"
 #. catalogue: woo.forms.net_terms_intro
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Apply to pay on account. The store reviews every application and will email you with its decision."
-msgstr "Solicite pagar a plazo. La tienda revisa cada solicitud y le comunicará su decisión por correo electrónico."
+msgstr "Solicite el pago aplazado. La tienda revisa cada solicitud y le comunicará su decisión por correo electrónico."
 
 #. catalogue: tackquote.widget.files_max
 #, php-format
@@ -259,7 +259,7 @@ msgstr "Elegir opciones"
 #. catalogue: tackquote.widget.choose_options_for
 #, php-format
 msgid "Choose options for %s to quote"
-msgstr "Elija opciones para %s y añádalo a un presupuesto"
+msgstr "Elija las opciones de %s para añadirlo a un presupuesto"
 
 #. catalogue: tackquote.widget.choose_options_to_quote
 msgid "Choose options to quote"
@@ -579,7 +579,7 @@ msgstr "PDF, JPEG o PNG, hasta %d MB."
 #. catalogue: woo.gateway.title
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Pay on net terms"
-msgstr "Pagar a plazo"
+msgstr "Pago aplazado"
 
 #. catalogue: tackquote.widget.phone
 msgid "Phone"
@@ -877,7 +877,7 @@ msgstr "El número de orden de compra puede tener como máximo %d caracteres."
 #. catalogue: woo.checkout.qty_locked
 #. plugin catalogue (languages/source/local), pending native review
 msgid "The quantities of an accepted quote cannot be changed in the store. Please ask the seller to revise the quote."
-msgstr "Las cantidades de un presupuesto aceptado no se pueden cambiar en la tienda. Pida al vendedor que revise el presupuesto."
+msgstr "Las cantidades de un presupuesto aceptado no se pueden cambiar en la tienda. Pida al vendedor que modifique el presupuesto."
 
 #. catalogue: woo.forms.connection_refused
 #. plugin catalogue (languages/source/local), pending native review
@@ -967,7 +967,7 @@ msgstr "Esta tienda solo admite presupuestos en este momento. Solicite un presup
 #. catalogue: woo.quick_order.add_rate_limited
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Too many additions to the cart from this connection. Please wait a few minutes and try again."
-msgstr "Demasiadas adiciones al carrito desde esta conexión. Espere unos minutos y vuelva a intentarlo."
+msgstr "Se han añadido demasiados artículos al carrito desde esta conexión. Espere unos minutos y vuelva a intentarlo."
 
 #. catalogue: woo.forms.rate_limited
 #. plugin catalogue (languages/source/local), pending native review
@@ -1089,7 +1089,7 @@ msgstr "Todavía no tiene presupuestos."
 #. catalogue: woo.forms.can_pay_net_terms
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your account can pay on net terms."
-msgstr "Su cuenta puede pagar a plazo."
+msgstr "Su cuenta admite pago aplazado."
 
 #. catalogue: woo.forms.email_unconfirmed
 #. plugin catalogue (languages/source/local), pending native review
