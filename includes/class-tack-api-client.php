@@ -1581,7 +1581,7 @@ class Tack_Api_Client {
 	}
 
 	/**
-	 * json_decode( $json, true ), except that a `"rules": {}` stays an object.
+	 * Decodes like json_decode( $json, true ), except that a `"rules": {}` stays an object.
 	 *
 	 * A form condition's group is `{match, rules: [...]}`, and the TackQuote server tests
 	 * `Array.isArray(rules)`: `rules: {}` is NOT a group there, so the field it guards is

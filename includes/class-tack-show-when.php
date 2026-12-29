@@ -278,7 +278,7 @@ class Tack_Show_When {
 	/**
 	 * JavaScript's toLowerCase(): the full Unicode lower case.
 	 *
-	 * mbstring first (mb_strtolower(), the Unicode default mapping), then intl (IntlChar,
+	 * Uses mbstring first (mb_strtolower(), the Unicode default mapping), then intl (IntlChar,
 	 * one code point at a time). A host with neither used to fall back to strtolower(),
 	 * which lowers ASCII only, so a "contains" on "Ärger" against "ärger" read as not
 	 * contained. That last fallback now also maps the scripts a store most likely types
@@ -301,7 +301,7 @@ class Tack_Show_When {
 	}
 
 	/**
-	 * lower() on a host without mbstring: ASCII by strtr(), every other character through
+	 * The lower() of a host without mbstring: ASCII by strtr(), every other character through
 	 * IntlChar when $intl is true, else through lower_char(). A separate method so the
 	 * parity test can run both branches on a host that does have mbstring.
 	 *
