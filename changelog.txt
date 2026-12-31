@@ -1,6 +1,13 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.20.3 =
+Unreleased.
+
+* New: TackQuote can say that a buyer's net-terms line has no credit limit (`noLimit: true` in `GET /storefront/v1/net-terms`, with `creditLimit` and `available` null). `Tack_Gateway_Net_Terms::evaluate()` now offers net terms on such a line. Every other check still applies: active line, terms days, currency, trusted email, and the fresh read when the order is placed. Only a JSON `true` counts, and an amount in the answer always wins over it.
+* Unchanged with an older TackQuote answer: one without `noLimit` and without an amount still hides the method, and a limit of 0 still means no credit.
+* Translations: wording fixes from a review of the German, Spanish, French, Italian, Japanese, Dutch and Brazilian Portuguese translations. The vendored widget catalogue is refreshed (33 keys were missing). `tests/i18n-test.php` now compares the `{placeholder}` tokens of every translated text with English.
+
 = 1.20.2 =
 Released 2026-12-29.
 

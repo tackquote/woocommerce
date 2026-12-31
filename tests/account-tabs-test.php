@@ -93,6 +93,17 @@ check( 'net terms: a second reader in the same request makes no second call', is
 list( $tabs_html ) = tack_tabs_render_net_terms( tack_tabs_standing( array( 'available' => null ) ) );
 check( 'net terms ACTIVE, no available figure: no "Available credit" line, the rest shown', false === strpos( $tabs_html, 'Available credit' ) && false !== strpos( $tabs_html, 'Credit limit:' ) && false === strpos( $tabs_html, '<form' ) );
 
+list( $tabs_html ) = tack_tabs_render_net_terms(
+	tack_tabs_standing(
+		array(
+			'creditLimit' => null,
+			'available'   => null,
+			'noLimit'     => true,
+		)
+	)
+);
+check( 'net terms ACTIVE with no credit limit: the terms, no amount and no form', false !== strpos( $tabs_html, 'Net 30 days' ) && false === strpos( $tabs_html, 'Credit limit' ) && false === strpos( $tabs_html, 'Available credit' ) && false === strpos( $tabs_html, '<form' ), $tabs_html );
+
 list( $tabs_html ) = tack_tabs_render_net_terms( tack_tabs_standing( array(), 'pending' ) );
 check( 'net terms ACTIVE with a new application under review: the terms AND a pending notice', false !== strpos( $tabs_html, 'Net 30 days' ) && false !== strpos( $tabs_html, 'being reviewed' ) && false === strpos( $tabs_html, '<form' ) );
 
