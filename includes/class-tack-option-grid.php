@@ -67,6 +67,10 @@ class Tack_Option_Grid {
 	/** Largest quantity in one box (Tack_Quick_Order::MAX_QUANTITY). */
 	const MAX_QUANTITY = 100000;
 
+	/** Most order-limit sentences under the grid, and the longest (characters). */
+	const MAX_NOTES = 5;
+	const MAX_NOTE  = 500;
+
 	/** Requests per client and window: typing asks once per pause, so it gets the most. */
 	const RATE_LIMIT_GRID  = 60;
 	const RATE_LIMIT_CHECK = 300;
@@ -549,10 +553,37 @@ class Tack_Option_Grid {
 			}
 		}
 		$out['problems'] = array_values( $problems );
+		$out['notes']    = self::notes_of( isset( $answer['answer'] ) && is_array( $answer['answer'] ) ? $answer['answer'] : array() );
 		if ( $shown ) {
 			$out['unpriced'] = $unpriced;
 			if ( 0 === $unpriced ) {
 				$out['total'] = $total;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The seller's order limits this cart would break, told while the shopper types.
+	 *
+	 * Only what the cart really refuses: the switch and the kinds of limit are the ones
+	 * Tack_B2B_Notices enforces with. The script writes them as text, never as markup.
+	 *
+	 * @param array $answer TackQuote's `answer`; an older server sends no notes.
+	 * @return string[]
+	 */
+	private static function notes_of( array $answer ) {
+		if ( ! Tack_B2B_Notices::order_limits_enabled() ) {
+			return array();
+		}
+		$notes = isset( $answer['notes'] ) && is_array( $answer['notes'] ) ? $answer['notes'] : array();
+		$types = isset( $answer['noteTypes'] ) && is_array( $answer['noteTypes'] ) ? $answer['noteTypes'] : array();
+		$out   = array();
+		foreach ( $notes as $i => $note ) {
+			$applies = isset( $types[ $i ] ) && in_array( $types[ $i ], Tack_B2B_Notices::ENFORCED_LIMITS, true );
+			$note    = $applies && is_string( $note ) ? self::cut( $note, self::MAX_NOTE ) : '';
+			if ( '' !== $note && count( $out ) < self::MAX_NOTES ) {
+				$out[] = $note;
 			}
 		}
 		return $out;

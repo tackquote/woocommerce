@@ -170,7 +170,7 @@ class Tack_OG_Client extends Tack_Api_Client {
 		foreach ( $body['lines'] as $line ) {
 			$lines[] = $line + ( $priced && isset( $sku[ $line['id'] ] ) ? array( 'unitPrice' => self::price( $all ), 'accountPrice' => true ) : array() );
 		}
-		return array( 'status' => 'ok', 'answer' => array( 'lines' => $lines, 'problems' => isset( $this->answers['problems'] ) ? $this->answers['problems'] : array() ) );
+		return array( 'status' => 'ok', 'answer' => array( 'lines' => $lines, 'problems' => isset( $this->answers['problems'] ) ? $this->answers['problems'] : array() ) + ( isset( $this->answers['notes'] ) ? $this->answers['notes'] : array() ) );
 	}
 }
 
@@ -385,6 +385,27 @@ $og_api->asked = array();
 $og_got        = $og_grid->describe( $og_shirt );
 check( 'OG: B2B pricing off: a signed-in customer sees the price the cart charges, the store\'s, and is not named', 'store' === $og_got['prices'] && 12.0 === tack_og_cell( $og_got, '7001' )['unitPrice'] && ! isset( $og_api->asked[0][1]['buyerEmail'] ) );
 tack_test_set_option( Tack_Wholesale_Pricing::OPTION_ENABLED, 'yes' );
+
+// The seller's order limits: said while typing, only where this store's cart applies them.
+$og_notes = function ( $lines = array( 7001 => 2 ) ) use ( $og_grid, $og_shirt ) {
+	return $og_grid->evaluate( $og_shirt, $lines )['notes'];
+};
+$og_min   = 'Quantity for TEE-7001 must be at least 3.';
+tack_test_set_option( Tack_B2B_Notices::OPTION_ORDER_LIMITS, 'yes' );
+check( 'OG: a TackQuote that sends no notes: none', array() === $og_notes() );
+$og_api->answers['notes'] = array( 'notes' => array( $og_min, 'Order total must be at least 50.', 'Order must contain at least 6 items.', 'Each at least 3.' ), 'noteTypes' => array( 'product_qty', 'order_total', 'order_item_count', 'per_product_qty' ) );
+check( 'OG: a limit the cart refuses is said in the grid; one it does not check is not', array( $og_min, 'Each at least 3.' ) === $og_notes(), wp_json_encode( $og_notes() ) );
+tack_test_set_option( Tack_B2B_Notices::OPTION_ORDER_LIMITS, 'no' );
+check( 'OG: ...nothing when the store does not apply order limits', array() === $og_notes() );
+tack_test_set_option( Tack_B2B_Notices::OPTION_ORDER_LIMITS, 'yes' );
+$og_api->answers['notes'] = array( 'notes' => array( $og_min ) );
+check( 'OG: ...nor a note of no known kind', array() === $og_notes() );
+$og_api->answers['notes'] = array( 'notes' => array( array( 'x' ), ' ', str_repeat( 'é', 600 ), 'b', 'c', 'd', 'e', 'f' ), 'noteTypes' => array_fill( 0, 8, 'product_qty' ) );
+check( 'OG: ...at most five, none longer than 500 characters, and only text', array( str_repeat( 'é', 500 ), 'b', 'c', 'd', 'e' ) === $og_notes(), wp_json_encode( $og_notes() ) );
+$og_api->answers['notes'] = array( 'notes' => 'x', 'noteTypes' => 'y' );
+check( 'OG: ...and an answer of another shape is no note', array() === $og_notes() );
+unset( $og_api->answers['notes'] );
+tack_test_set_option( Tack_B2B_Notices::OPTION_ORDER_LIMITS, 'no' );
 
 $GLOBALS['TACK_CART_LINES'] = array( 'a' => $og_line( 7002, 5 ), 'q' => $og_line( 7003, 40, array( Tack_Quote_Checkout::ITEM_REF => 'tqco_x', Tack_Quote_Checkout::ITEM_PRICE => '3.00' ) ) );
 $og_quote_line              = Tack_Quote_Checkout::is_quote_item( $GLOBALS['TACK_CART_LINES']['q'] );

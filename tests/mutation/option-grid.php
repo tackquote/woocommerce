@@ -84,6 +84,13 @@ $mutants = array(
 	'hidden-counted'  => array( $grid, "array_merge( \$options['variants'], \$hidden )", "\$options['variants']" ),
 	'hidden-stock'    => array( $grid, '$variations + $hidden as', '$variations as' ),
 	'layout-kept'     => array( 'includes/class-tack-storefront-cache.php', "'option-grid-layout' => 1800", "'option-grid-layout' => 60" ),
+	'notes-off'       => array( $grid, '! Tack_B2B_Notices::order_limits_enabled()', 'false' ),
+	'notes-kind'      => array( $grid, 'in_array( $types[ $i ], Tack_B2B_Notices::ENFORCED_LIMITS, true )', 'true' ),
+	'notes-no-kind'   => array( $grid, 'isset( $types[ $i ] ) && in_array( $types[ $i ], Tack_B2B_Notices::ENFORCED_LIMITS, true )', '! isset( $types[ $i ] ) || in_array( $types[ $i ], Tack_B2B_Notices::ENFORCED_LIMITS, true )' ),
+	'notes-long'      => array( $grid, 'self::cut( $note, self::MAX_NOTE )', 'trim( $note )' ),
+	'notes-many'      => array( $grid, ' && count( $out ) < self::MAX_NOTES', '' ),
+	'notes-lost'      => array( $grid, '$out[] = $note;', '' ),
+	'limits-kinds'    => array( 'includes/class-tack-b2b-notices.php', "ENFORCED_LIMITS = array( 'product_qty', 'per_product_qty' )", "ENFORCED_LIMITS = array( 'product_qty', 'per_product_qty', 'order_total' )" ),
 	'price-filter'    => array( $cart, 'public static function charged_net( $unit, $product, $sku ) {', "public static function charged_net( \$unit, \$product, \$sku ) {\n		if ( \$unit ) {\n			return \$unit;\n		}" ),
 );
 

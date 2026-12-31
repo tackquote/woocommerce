@@ -47,6 +47,9 @@ class Tack_B2B_Notices {
 	/** Show the minimum/maximum order notice and enforce it. */
 	const OPTION_ORDER_LIMITS = 'tack_quotes_enable_order_limits';
 
+	/** The kinds of limit the cart is checked against. Any other kind is not applied by this store. */
+	const ENFORCED_LIMITS = array( 'product_qty', 'per_product_qty' );
+
 	/** Show the buyer-group badge. */
 	const OPTION_BUYER_GROUP = 'tack_quotes_enable_buyer_group';
 
@@ -214,7 +217,7 @@ class Tack_B2B_Notices {
 		 */
 		$first = null;
 		foreach ( $response['limits'] as $limit ) {
-			if ( is_array( $limit ) && isset( $limit['limitType'] ) && in_array( $limit['limitType'], array( 'product_qty', 'per_product_qty' ), true ) ) {
+			if ( is_array( $limit ) && isset( $limit['limitType'] ) && in_array( $limit['limitType'], self::ENFORCED_LIMITS, true ) ) {
 				$first = $limit;
 				break;
 			}
