@@ -246,6 +246,71 @@ check(
 check( 'no rule for the cart means none, whatever the page says', array() === tack_test_limit_cart( array( 'S' => $old + array( 'cartRules' => array() ) ), array( 'S' => 99 ) ) );
 check( 'a SKU of digits only is matched and named', array( 'Shirt has a maximum order quantity of 10. You have 11 in your cart.' ) === tack_test_limit_cart( array( '1001' => array( $whole ) ), array( '1001' => 11 ) ), var_export( tack_test_notices(), true ) );
 
+// A real variation line: `product_id` is the parent, `data` the chosen variation. The Store API
+// validates the whole cart in every cart answer, the one to "add item" included.
+$tack_variation = new class() {
+	/** @return string */
+	public function get_type() {
+		return 'variation';
+	}
+	/** @param string $type Type. @return bool */
+	public function is_type( $type ) {
+		return in_array( 'variation', (array) $type, true );
+	}
+	/** @return string */
+	public function get_sku() {
+		return 'TEE-BK-S';
+	}
+	/** @return string */
+	public function get_name() {
+		return 'Tee - Black, S';
+	}
+	/** @return string */
+	public function get_title() {
+		return 'Tee';
+	}
+};
+tack_test_set_cart( array( array( 'sku' => 'x', 'qty' => 1, 'name' => 'x' ) ) );
+$tack_lines = new class( $tack_variation ) {
+	/** @var object */
+	private $data;
+	/** @param object $data The variation. */
+	public function __construct( $data ) {
+		$this->data = $data;
+	}
+	/** @return array */
+	public function get_cart() {
+		return array(
+			'k' => array(
+				'product_id'   => 10,
+				'variation_id' => 11,
+				'quantity'     => 18,
+				'data'         => $this->data,
+			),
+		);
+	}
+};
+$tack_answer = array(
+	'order-limits?sku=TEE-BK-S' => array(
+		'status'    => 'limited',
+		'cartRules' => array( array( 'group' => null, 'wholeProduct' => false ) + $whole ),
+	),
+);
+$tack_errors = new class() {
+	/** @var string[] */
+	public $said = array();
+	/** @param string $code Code. @param string $message Message. */
+	public function add( $code, $message ) {
+		$this->said[] = $code . ': ' . $message;
+	}
+};
+( new Tack_B2B_Notices( new Tack_Test_Notices_Client( $tack_answer ) ) )->add_store_api_cart_errors( $tack_errors, $tack_lines );
+check(
+	'a variation is held to the rule on its own SKU on the Store API path',
+	array( 'tackquote_order_limit: Tee - Black, S has a maximum order quantity of 10. You have 18 in your cart.' ) === $tack_errors->said,
+	var_export( $tack_errors->said, true )
+);
+
 // ── Fail OPEN, which is the opposite requirement ────────────────────────────
 
 $down    = new Tack_Test_Notices_Client( array( 'order-limits' => new WP_Error( 'timeout', 'Connection timed out' ) ) );

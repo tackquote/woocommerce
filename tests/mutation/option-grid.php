@@ -103,6 +103,8 @@ $mutants = array(
 	'limits-twice'    => array( 'includes/class-tack-b2b-notices.php', 'array_values( array_unique( $messages ) )', '$messages' ),
 	'limits-money'    => array( 'includes/class-tack-b2b-notices.php', "|| ! in_array( \$rule['limitType'], self::ENFORCED_LIMITS, true ) ) {\n				continue;", ") {\n				continue;" ),
 	'limits-ceil'     => array( 'includes/class-tack-b2b-notices.php', "(int) ceil( (float) \$rule['min'] )", "(int) \$rule['min']" ),
+	'limits-variation' => array( 'includes/class-tack-b2b-notices.php', "\$sku = (string) \$item['data']->get_sku();", "\$sku = method_exists( \$item['data'], 'is_type' ) && \$item['data']->is_type( 'variation' ) ? '' : (string) \$item['data']->get_sku();" ),
+	'touch-size'      => array( 'assets/css/tack-quotes-layout.css', 'min-height: var(--tackquote-launcher-size, 44px)', 'min-height: 32px' ),
 	'limits-digits'   => array( 'includes/class-tack-b2b-notices.php', "\$sku    = (string) \$sku; // PHP", '// PHP' ),
 	'price-filter'    => array( $cart, 'public static function charged_net( $unit, $product, $sku ) {', "public static function charged_net( \$unit, \$product, \$sku ) {\n		if ( \$unit ) {\n			return \$unit;\n		}" ),
 );

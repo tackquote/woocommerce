@@ -180,6 +180,15 @@
   }
 }
 
+/* A comfortable touch target on phones and touch screens, whatever the size setting. */
+@media (max-width: 768px), (pointer: coarse) {
+
+  .tack-quote-list-toggle {
+    min-width: 44px;
+    min-height: var(--tackquote-launcher-size, 44px);
+  }
+}
+
 /* Narrow phones: always compact, at least 48px tall, lifted above the home
  * indicator; the label stays for assistive technology (aria-label carries it too). */
 @media (max-width: 480px) {
