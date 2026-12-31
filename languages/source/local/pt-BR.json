@@ -184,5 +184,6 @@
   "woo.my_quotes.state_ordered": "Pedido realizado",
   "woo.my_quotes.state_declined": "Recusado",
   "woo.my_quotes.state_expired": "Expirado",
-  "woo.my_quotes.state_withdrawn": "Retirado"
+  "woo.my_quotes.state_withdrawn": "Retirado",
+  "woo.grid.too_many": "Preencha no máximo {count} opções por vez."
 }

@@ -60,6 +60,9 @@ $tack_quotes_options = array(
 	// B2B pricing — 1.6.0.
 	'tack_quotes_enable_wholesale_pricing',
 	'tack_quotes_show_quantity_breaks',
+	// Size and colour grid (Tack_Option_Grid::OPTION_*) — 1.21.0.
+	'tack_quotes_enable_option_grid',
+	'tack_quotes_option_grid_visitor_prices',
 
 	// Order limits + buyer group badge — 1.7.0.
 	'tack_quotes_enable_order_limits',

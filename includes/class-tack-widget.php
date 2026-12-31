@@ -204,6 +204,9 @@ class Tack_Widget {
 		// storefront widget: its quote-list half is this script's list.
 		( new Tack_Quick_Order() )->init();
 
+		// 1.21.0: the size and colour grid. Its quote button fills this script's list.
+		( new Tack_Option_Grid() )->init();
+
 		/*
 		 * Product cards (1.10.0; on after the first connection since 1.15.0). `woocommerce_after_shop_loop_item`
 		 * is the hook WooCommerce's own loop button uses, at priority 10

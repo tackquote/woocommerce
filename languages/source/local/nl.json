@@ -184,5 +184,6 @@
   "woo.my_quotes.state_ordered": "Besteld",
   "woo.my_quotes.state_declined": "Afgewezen",
   "woo.my_quotes.state_expired": "Verlopen",
-  "woo.my_quotes.state_withdrawn": "Ingetrokken"
+  "woo.my_quotes.state_withdrawn": "Ingetrokken",
+  "woo.grid.too_many": "Vul maximaal {count} opties tegelijk in."
 }

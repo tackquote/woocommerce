@@ -514,3 +514,12 @@ body:has(.tack-quote-cart-fixed) .tack-quote-list-widget {
     inset-block-end: calc(var(--tackquote-launcher-offset-y, var(--tack-fab-y, 20px)) + 72px + var(--tackquote-bottom-bar) + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* 1.21.0: the size grid's place. It clears the floated picture and summary of classic
+ * themes, and an empty one still has a height, so it is seen coming before it is filled. */
+.tack-option-grid {
+	clear: both;
+	min-height: 1px;
+	max-width: 100%;
+	margin-block: 1.5em;
+}

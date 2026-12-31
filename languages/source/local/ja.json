@@ -184,5 +184,6 @@
   "woo.my_quotes.state_ordered": "注文済み",
   "woo.my_quotes.state_declined": "辞退済み",
   "woo.my_quotes.state_expired": "期限切れ",
-  "woo.my_quotes.state_withdrawn": "取り下げ"
+  "woo.my_quotes.state_withdrawn": "取り下げ",
+  "woo.grid.too_many": "一度に入力できるオプションは{count}件までです。"
 }

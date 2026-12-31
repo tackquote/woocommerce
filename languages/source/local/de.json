@@ -184,5 +184,6 @@
   "woo.my_quotes.state_ordered": "Bestellt",
   "woo.my_quotes.state_declined": "Abgelehnt",
   "woo.my_quotes.state_expired": "Abgelaufen",
-  "woo.my_quotes.state_withdrawn": "Zurückgezogen"
+  "woo.my_quotes.state_withdrawn": "Zurückgezogen",
+  "woo.grid.too_many": "Füllen Sie höchstens {count} Optionen auf einmal aus."
 }

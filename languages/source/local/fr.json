@@ -184,5 +184,6 @@
   "woo.my_quotes.state_ordered": "Commandé",
   "woo.my_quotes.state_declined": "Refusé",
   "woo.my_quotes.state_expired": "Expiré",
-  "woo.my_quotes.state_withdrawn": "Retiré"
+  "woo.my_quotes.state_withdrawn": "Retiré",
+  "woo.grid.too_many": "Remplissez au maximum {count} options à la fois."
 }
