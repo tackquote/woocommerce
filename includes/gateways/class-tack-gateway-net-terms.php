@@ -26,7 +26,8 @@
  *   - `GET /storefront/v1/net-terms` answered `standing` with an account whose
  *     status is `active`, a positive `termsDays`, a `currency` equal to the
  *     checkout currency, and remaining credit (`available`, or on an older
- *     server the whole `creditLimit`) that covers the total.
+ *     server the whole `creditLimit`) that covers the total, or `noLimit: true`
+ *     (the seller set no credit limit, so there is no figure to compare).
  * Any error, timeout, 404, unknown shape or missing field hides the gateway.
  *
  * REMAINING CREDIT WHEN KNOWN. A server that sends `available` (remaining
@@ -262,14 +263,14 @@ class Tack_Gateway_Net_Terms extends WC_Payment_Gateway {
 			if ( $amount_units > (int) round( $available * self::MONEY_SCALE ) ) {
 				return self::verdict( 'insufficient_available_credit' );
 			}
-		} else {
-			// Older server: only the whole line is known.
-			if ( ! isset( $account['creditLimit'] ) || ! is_numeric( $account['creditLimit'] ) ) {
-				return self::verdict( 'no_limit' );
-			}
+		} elseif ( isset( $account['creditLimit'] ) && is_numeric( $account['creditLimit'] ) ) {
+			// Older server: only the whole line is known. A figure always wins over `noLimit`.
 			if ( $amount_units > (int) round( (float) $account['creditLimit'] * self::MONEY_SCALE ) ) {
 				return self::verdict( 'over_limit' );
 			}
+		} elseif ( ! isset( $account['noLimit'] ) || true !== $account['noLimit'] ) {
+			// No figure and no `noLimit: true` (a server that does not say why): refuse.
+			return self::verdict( 'no_limit' );
 		}
 		return array(
 			'eligible'  => true,

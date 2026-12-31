@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.20.2
+Stable tag: 1.20.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -446,6 +446,12 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.20.3 =
+Released 2026-12-31. Full notes are in `changelog.txt`.
+
+* Buyers whose net terms have no credit limit in TackQuote can now pay on net terms at checkout. Before, the method stayed hidden for them.
+* Better wording in the German, Spanish, French, Italian, Japanese, Dutch and Brazilian Portuguese translations.
+
 = 1.20.2 =
 Released 2026-12-29. Full notes are in `changelog.txt`.
 
@@ -499,6 +505,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.20.3 =
+Net terms work at checkout for buyers with no credit limit, and translations read better. Nothing else changes.
 
 = 1.20.2 =
 Show/hide rules on form fields now decide two rare cases exactly as TackQuote does. Nothing else changes.

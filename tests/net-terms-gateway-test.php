@@ -218,6 +218,29 @@ check( 'available negative (over-drawn) -> refused', 'insufficient_available_cre
 check( 'available present and no creditLimit -> judged on available alone', true === $tack_nt_eval( array( 'available' => '2000', 'creditLimit' => null ), 1200.00 )['eligible'] );
 check( 'available absent (older server): creditLimit comparison kept', 'over_limit' === $tack_nt_eval( array( 'creditLimit' => '1000.0000' ), 1200.00 )['reason'] && true === $tack_nt_eval( array(), 1200.00 )['eligible'] );
 check( 'available non-numeric counts as absent (falls back to the limit)', 'over_limit' === $tack_nt_eval( array( 'available' => 'n/a', 'creditLimit' => '1000' ), 1200.00 )['reason'] );
+// ── A line with no credit limit (`noLimit: true`, tack migration 834) ──
+$tack_nt_no_limit = array(
+	'creditLimit' => null,
+	'available'   => null,
+	'noLimit'     => true,
+);
+check( 'noLimit true: any total is offered', true === $tack_nt_eval( $tack_nt_no_limit, 987654.32 )['eligible'] && 30 === $tack_nt_eval( $tack_nt_no_limit, 987654.32 )['termsDays'] );
+foreach ( array( false, null, 1, '1', 'true' ) as $tack_nt_not_true ) {
+	check( 'noLimit ' . wp_json_encode( $tack_nt_not_true ) . ' is not true: refused as before', 'no_limit' === $tack_nt_eval( array_merge( $tack_nt_no_limit, array( 'noLimit' => $tack_nt_not_true ) ), 1.00 )['reason'] );
+}
+check( 'an older answer with null amounts and no noLimit: refused as before', 'no_limit' === $tack_nt_eval( array( 'creditLimit' => null, 'available' => null ), 1.00 )['reason'] );
+check( 'noLimit never beats a figure: available', 'insufficient_available_credit' === $tack_nt_eval( array( 'available' => '10', 'creditLimit' => null, 'noLimit' => true ), 11.00 )['reason'] );
+check( 'noLimit never beats a figure: creditLimit 0 is no credit', 'over_limit' === $tack_nt_eval( array( 'creditLimit' => '0.0000', 'noLimit' => true ), 0.01 )['reason'] );
+check( 'noLimit on a held line: refused', 'account_inactive' === $tack_nt_eval( array_merge( $tack_nt_no_limit, array( 'status' => 'hold' ) ), 1.00 )['reason'] );
+check( 'noLimit in another currency: refused', 'currency_mismatch' === $tack_nt_eval( array_merge( $tack_nt_no_limit, array( 'currency' => 'EUR' ) ), 1.00 )['reason'] );
+tack_nt_reset();
+tack_test_set_http_response( 200, tack_nt_standing( $tack_nt_no_limit ) );
+$gw = tack_nt_gateway();
+check( 'noLimit (wire): offered', true === $gw->is_available() );
+$gw->order = new Tack_NT_Test_Order( array( 'id' => 85, 'customer_id' => 1, 'total' => 1200.00, 'currency' => 'USD' ) );
+tack_test_set_http_response( 200, tack_nt_standing( $tack_nt_no_limit ) );
+check( 'noLimit (wire): the order is placed on terms', 'success' === ( $gw->process_payment( 85 )['result'] ?? '' ) );
+
 $tack_nt_top = json_decode( tack_nt_standing(), true );
 $tack_nt_top['available'] = 100;
 check( 'top-level available is honoured too', 'insufficient_available_credit' === Tack_Gateway_Net_Terms::evaluate( $tack_nt_top, 1200.00, 'USD' )['reason'] );
