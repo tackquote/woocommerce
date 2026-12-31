@@ -19,10 +19,20 @@ msgstr ""
 msgid "\"%s\" is available by quote only. Use the quote button to request pricing."
 msgstr "“%s” is alleen op offerte verkrijgbaar. Gebruik de offerteknop om een prijs aan te vragen."
 
+#. catalogue: woo.limits.max_in_cart_all
+#. plugin catalogue (languages/source/local), pending native review
+msgid "%1$s has a maximum order quantity of %2$d across all options. You have %3$d in your cart."
+msgstr "Voor %1$s geldt een maximale bestelhoeveelheid van %2$d over alle opties samen. U hebt er %3$d in uw winkelwagen."
+
 #. catalogue: woo.limits.max_in_cart
 #. plugin catalogue (languages/source/local), pending native review
 msgid "%1$s has a maximum order quantity of %2$d. You have %3$d in your cart."
 msgstr "Voor %1$s geldt een maximale bestelhoeveelheid van %2$d. U hebt er %3$d in uw winkelwagen."
+
+#. catalogue: woo.limits.min_in_cart_all
+#. plugin catalogue (languages/source/local), pending native review
+msgid "%1$s has a minimum order quantity of %2$d across all options. You have %3$d in your cart."
+msgstr "Voor %1$s geldt een minimale bestelhoeveelheid van %2$d over alle opties samen. U hebt er %3$d in uw winkelwagen."
 
 #. catalogue: woo.limits.min_in_cart
 #. plugin catalogue (languages/source/local), pending native review

@@ -405,12 +405,15 @@ class Tack_B2B_Notices {
 				continue;
 			}
 
-			$name = $this->product_name_for( $cart, $check['skus'], $check['whole'] );
+			list( $name, $all ) = $this->subject_of( $cart, $check['skus'], $check['whole'] );
 
 			if ( $short ) {
 				$messages[] = sprintf(
-					/* translators: 1: product name, 2: minimum quantity, 3: quantity currently in the cart. */
-					__( '%1$s has a minimum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
+					$all
+						/* translators: 1: product name, 2: minimum quantity, 3: quantity currently in the cart. */
+						? __( '%1$s has a minimum order quantity of %2$d across all options. You have %3$d in your cart.', 'tackquote' )
+						/* translators: 1: product name, 2: minimum quantity, 3: quantity currently in the cart. */
+						: __( '%1$s has a minimum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
 					$name,
 					$check['min'],
 					$check['qty']
@@ -419,8 +422,11 @@ class Tack_B2B_Notices {
 
 			if ( $over ) {
 				$messages[] = sprintf(
-					/* translators: 1: product name, 2: maximum quantity, 3: quantity currently in the cart. */
-					__( '%1$s has a maximum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
+					$all
+						/* translators: 1: product name, 2: maximum quantity, 3: quantity currently in the cart. */
+						? __( '%1$s has a maximum order quantity of %2$d across all options. You have %3$d in your cart.', 'tackquote' )
+						/* translators: 1: product name, 2: maximum quantity, 3: quantity currently in the cart. */
+						: __( '%1$s has a maximum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
 					$name,
 					$check['max'],
 					$check['qty']
@@ -607,39 +613,47 @@ class Tack_B2B_Notices {
 	}
 
 	/**
-	 * A product name for the SKUs a check covers, for the error message: the product's
-	 * own name when the rule is the product's or they are several of its options, else the first line's.
+	 * What a broken rule is about: the name to say, and whether it counts every option.
+	 *
+	 * A rule on one size or color names it, "Tee (Black, S)": several of them can be in the cart,
+	 * and WooCommerce leaves the options out of some variation names (three attributes, long terms).
 	 *
 	 * @param object   $cart WC_Cart.
 	 * @param string[] $skus SKUs, at least one.
 	 * @param bool     $whole The rule is set on the whole product.
-	 * @return string
+	 * @return array{0: string, 1: bool}
 	 */
-	private function product_name_for( $cart, array $skus, $whole ) {
+	private function subject_of( $cart, array $skus, $whole ) {
 		$names  = array();
 		$titles = array();
+		$option = '';
+		$varied = false;
 		foreach ( $cart->get_cart() as $item ) {
 			if ( empty( $item['data'] ) || ! method_exists( $item['data'], 'get_sku' ) ) {
 				continue;
 			}
-			if ( ! in_array( (string) $item['data']->get_sku(), $skus, true ) ) {
+			$product = $item['data'];
+			if ( ! in_array( (string) $product->get_sku(), $skus, true ) ) {
 				continue;
 			}
-			if ( method_exists( $item['data'], 'get_name' ) ) {
-				$names[] = (string) $item['data']->get_name();
+			if ( method_exists( $product, 'get_name' ) ) {
+				$names[] = (string) $product->get_name();
 			}
 			// For a variation, WooCommerce answers the parent product's name here.
-			$titles[] = method_exists( $item['data'], 'get_title' ) ? (string) $item['data']->get_title() : '';
+			$titles[] = method_exists( $product, 'get_title' ) ? (string) $product->get_title() : '';
+			if ( ! $varied && method_exists( $product, 'is_type' ) && $product->is_type( 'variation' ) ) {
+				$varied = true;
+				$option = Tack_Block_Product::variation_label( $product );
+			}
 		}
-		if ( ( $whole || count( $skus ) > 1 ) && 1 === count( array_unique( $titles ) ) && '' !== $titles[0] ) {
-			return $titles[0];
-		}
-		if ( $names ) {
-			return $names[0];
+		$several   = $whole || count( $skus ) > 1;
+		$one_title = 1 === count( array_unique( $titles ) ) && '' !== $titles[0];
+		if ( $one_title && ( $several || '' !== $option ) ) {
+			return array( $several ? $titles[0] : $titles[0] . ' (' . $option . ')', $several && $varied );
 		}
 		// Falls back to the SKU rather than an empty string: "has a minimum
 		// order quantity of 25" with no subject names nothing.
-		return $skus[0];
+		return array( $names ? $names[0] : $skus[0], false );
 	}
 
 	/**

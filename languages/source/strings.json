@@ -384,8 +384,26 @@
       }
     },
     {
+      "msgid": "%1$s has a minimum order quantity of %2$d across all options. You have %3$d in your cart.",
+      "key": "woo.limits.min_in_cart_all",
+      "placeholders": {
+        "product": "%1$s",
+        "min": "%2$d",
+        "qty": "%3$d"
+      }
+    },
+    {
       "msgid": "%1$s has a maximum order quantity of %2$d. You have %3$d in your cart.",
       "key": "woo.limits.max_in_cart",
+      "placeholders": {
+        "product": "%1$s",
+        "max": "%2$d",
+        "qty": "%3$d"
+      }
+    },
+    {
+      "msgid": "%1$s has a maximum order quantity of %2$d across all options. You have %3$d in your cart.",
+      "key": "woo.limits.max_in_cart_all",
       "placeholders": {
         "product": "%1$s",
         "max": "%2$d",

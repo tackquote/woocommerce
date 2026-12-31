@@ -249,6 +249,8 @@ check( 'a SKU of digits only is matched and named', array( 'Shirt has a maximum 
 // A real variation line: `product_id` is the parent, `data` the chosen variation. The Store API
 // validates the whole cart in every cart answer, the one to "add item" included.
 $tack_variation = new class() {
+	/** @var string[] The chosen values, read by the stub. */
+	public $attrs = array( 'Black', 'S' );
 	/** @return string */
 	public function get_type() {
 		return 'variation';
@@ -261,15 +263,18 @@ $tack_variation = new class() {
 	public function get_sku() {
 		return 'TEE-BK-S';
 	}
-	/** @return string */
+	/** @return string WooCommerce leaves the options out of the name of a product with three attributes. */
 	public function get_name() {
-		return 'Tee - Black, S';
+		return 'Tee';
 	}
 	/** @return string */
 	public function get_title() {
 		return 'Tee';
 	}
+
 };
+require_once __DIR__ . '/formatted-variation-stub.php';
+require_once TACK_QUOTES_DIR . 'includes/class-tack-block-product.php';
 tack_test_set_cart( array( array( 'sku' => 'x', 'qty' => 1, 'name' => 'x' ) ) );
 $tack_lines = new class( $tack_variation ) {
 	/** @var object */
@@ -307,8 +312,26 @@ $tack_errors = new class() {
 ( new Tack_B2B_Notices( new Tack_Test_Notices_Client( $tack_answer ) ) )->add_store_api_cart_errors( $tack_errors, $tack_lines );
 check(
 	'a variation is held to the rule on its own SKU on the Store API path',
-	array( 'tackquote_order_limit: Tee - Black, S has a maximum order quantity of 10. You have 18 in your cart.' ) === $tack_errors->said,
+	array( 'tackquote_order_limit: Tee (Black, S) has a maximum order quantity of 10. You have 18 in your cart.' ) === $tack_errors->said,
 	var_export( $tack_errors->said, true )
+);
+$tack_said = array();
+foreach ( array( array( 'min' => null, 'max' => 10 ), array( 'min' => 30, 'max' => null ) ) as $tack_bound ) {
+	$tack_all = array(
+		'order-limits?sku=TEE-BK-S' => array(
+			'status'    => 'limited',
+			'cartRules' => array( $tack_bound + $whole ),
+		),
+	);
+	$tack_said = array_merge( $tack_said, ( new Tack_B2B_Notices( new Tack_Test_Notices_Client( $tack_all ) ) )->order_limit_violations( $tack_lines ) );
+}
+check(
+	'a rule on the whole product keeps its name and says that all options count',
+	array(
+		'Tee has a maximum order quantity of 10 across all options. You have 18 in your cart.',
+		'Tee has a minimum order quantity of 30 across all options. You have 18 in your cart.',
+	) === $tack_said,
+	var_export( $tack_said, true )
 );
 
 // ── Fail OPEN, which is the opposite requirement ────────────────────────────

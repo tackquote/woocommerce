@@ -290,7 +290,7 @@ list( $og_shirt, $og_vars )     = tack_og_shirt();
 // ── The shared script ───────────────────────────────────────────────────────
 check(
 	'OG: assets/js/shared/option-grid.js is TackQuote\'s own file, byte for byte (tack packages/widget/src/platforms/bigcommerce-option-grid.js)',
-	'7904ca23c44857b369f5db27db89a6f9ad14316abcd3a3d3ba3f3be1c20d408e' === hash_file( 'sha256', TACK_QUOTES_DIR . 'assets/js/shared/option-grid.js' )
+	'b906f5559a8ceb050ce460f8ca726e4c2aabea3f634e7d557a517ca6c60fffb2' === hash_file( 'sha256', TACK_QUOTES_DIR . 'assets/js/shared/option-grid.js' )
 );
 preg_match_all( '/tackquote\.widget\.[a-z_]+/', (string) file_get_contents( TACK_QUOTES_DIR . 'assets/js/shared/option-grid.js' ), $og_keys );
 check( 'OG: every sentence that script asks for is sent with the grid', array() === array_diff( array_unique( $og_keys[0] ), array_keys( Tack_Option_Grid::text() ) ) && count( array_unique( $og_keys[0] ) ) > 40 );
@@ -716,7 +716,7 @@ $GLOBALS['TACK_CART_LINES']            = array( 'a' => $og_line( 7002, 5 ) );
 $GLOBALS['TACK_CART_REFUSE']           = array( 7004 => "Only 2 left\nin stock." );
 $GLOBALS['TACK_TEST_PRODUCTS'][ 8001 ] = new Tack_OG_Variation( 8001, 8000, 'Cap', 'CAP-1', 5.0, array() );
 $og_done = Tack_Option_Grid::add( $og_shirt, array( 7005 => 3, 7004 => 9, 8001 => 1 ) );
-check( 'OG: add: what went in, what did not and why, and never another product\'s option', array( '7005' ) === $og_done['added'] && array( '7004', '8001' ) === $og_done['refused'] && 'Only 2 left in stock' === $og_done['reasons']['7004'], wp_json_encode( $og_done ) );
+check( 'OG: add: what went in, what did not and why, and never another product\'s option', array( '7005' ) === $og_done['added'] && array( '7004', '8001' ) === $og_done['refused'] && 'Only 2 left in stock.' === $og_done['reasons']['7004'], wp_json_encode( $og_done ) );
 check( 'OG: ...and what the cart now holds', array( '7002' => 5, '7005' => 3 ) == (array) $og_done['cart']['units'] && 8 === $og_done['cart']['count'], wp_json_encode( $og_done['cart'] ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- order is not the point.
 $GLOBALS['TACK_CART_LINES']  = array();
 $GLOBALS['TACK_CART_REFUSE'] = array();

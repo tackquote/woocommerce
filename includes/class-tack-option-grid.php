@@ -620,7 +620,7 @@ class Tack_Option_Grid {
 				continue;
 			}
 			$out['refused'][]      = $id;
-			$out['reasons'][ $id ] = rtrim( trim( str_replace( "\n", ' ', (string) $line['message'] ) ), '.' );
+			$out['reasons'][ $id ] = trim( str_replace( "\n", ' ', (string) $line['message'] ) );
 		}
 		$units       = self::cart_units( $product );
 		$out['cart'] = self::cart_answer( $units['priced'] );
