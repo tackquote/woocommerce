@@ -447,7 +447,7 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 == Changelog ==
 
 = 1.20.3 =
-Unreleased. Full notes are in `changelog.txt`.
+Released 2026-12-31. Full notes are in `changelog.txt`.
 
 * Buyers whose net terms have no credit limit in TackQuote can now pay on net terms at checkout. Before, the method stayed hidden for them.
 * Better wording in the German, Spanish, French, Italian, Japanese, Dutch and Brazilian Portuguese translations.
