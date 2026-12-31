@@ -457,10 +457,12 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 == Changelog ==
 
 = 1.21.0 =
-Released 2026-12-31. Full notes are in `changelog.txt`.
+Released 2027-01-01. Full notes are in `changelog.txt`.
 
 * New: a size and color grid on products with options. Shoppers type a quantity for each option, then add everything to the cart or ask for a quote at once. Off by default: TackQuote → Settings → Storefront.
 * Different options of one product now count together toward TackQuote quantity discounts in the cart, as they do on a quote.
+* A minimum or maximum set on a whole product now adds up all its sizes and colors, and the message says which option a limit is on.
+* Fixed: some notices about the cart did not show on the Cart block.
 
 = 1.20.3 =
 Released 2026-12-31. Full notes are in `changelog.txt`.
