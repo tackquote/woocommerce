@@ -47,6 +47,9 @@ class Tack_B2B_Notices {
 	/** Show the minimum/maximum order notice and enforce it. */
 	const OPTION_ORDER_LIMITS = 'tack_quotes_enable_order_limits';
 
+	/** The kinds of limit the cart is checked against. Any other kind is not applied by this store. */
+	const ENFORCED_LIMITS = array( 'product_qty', 'per_product_qty' );
+
 	/** Show the buyer-group badge. */
 	const OPTION_BUYER_GROUP = 'tack_quotes_enable_buyer_group';
 
@@ -70,6 +73,20 @@ class Tack_B2B_Notices {
 	 * @var array<string, array|false>
 	 */
 	private $limits = array();
+
+	/**
+	 * What the cart must enforce, per SKU answered with `cartRules`.
+	 *
+	 * @var array<string, array[]>
+	 */
+	private $rules = array();
+
+	/**
+	 * SKUs whose lookup failed in this request.
+	 *
+	 * @var array<string, true>
+	 */
+	private $unanswered = array();
 
 	/**
 	 * Product ids whose order-limit notice was already printed this request.
@@ -194,7 +211,12 @@ class Tack_B2B_Notices {
 		$response = $this->client->get_order_limits( $sku, $this->buyer_email() );
 		if ( is_wp_error( $response ) ) {
 			$this->log( 'order-limits lookup failed: ' . $response->get_error_message() );
+			$this->unanswered[ $sku ] = true;
 			return null;
+		}
+		$rules = is_array( $response ) ? self::cart_rules_of( $response ) : null;
+		if ( null !== $rules ) {
+			$this->rules[ $sku ] = $rules;
 		}
 
 		// Anything that is not an explicit `limited` means there is nothing to
@@ -214,7 +236,7 @@ class Tack_B2B_Notices {
 		 */
 		$first = null;
 		foreach ( $response['limits'] as $limit ) {
-			if ( is_array( $limit ) && isset( $limit['limitType'] ) && in_array( $limit['limitType'], array( 'product_qty', 'per_product_qty' ), true ) ) {
+			if ( is_array( $limit ) && isset( $limit['limitType'] ) && in_array( $limit['limitType'], self::ENFORCED_LIMITS, true ) ) {
 				$first = $limit;
 				break;
 			}
@@ -357,10 +379,10 @@ class Tack_B2B_Notices {
 
 		/*
 		 * Quantities are summed per SKU across cart lines before checking. The
-		 * same product can appear as several lines (different variations, or a
-		 * line added twice with different meta), and checking each line alone
-		 * would refuse a cart of 10 + 20 against a minimum of 25 — which the
-		 * buyer has in fact met.
+		 * same SKU can appear as several lines (a line added twice with different
+		 * meta), and checking each line alone would refuse a cart of 10 + 20 against
+		 * a minimum of 25 — which the buyer has in fact met. The sizes and colors of
+		 * one product are then added up where the rule covers all of them (checks_of()).
 		 */
 		$totals = array();
 		foreach ( $cart->get_cart() as $item ) {
@@ -376,37 +398,115 @@ class Tack_B2B_Notices {
 		}
 
 		$messages = array();
-		foreach ( $totals as $sku => $qty ) {
-			$limits = $this->limits_for( $sku );
-			if ( null === $limits ) {
-				// No answer: nothing is blocked. See the fail-open note above.
+		foreach ( $this->checks_of( $totals ) as $check ) {
+			$short = null !== $check['min'] && $check['qty'] < $check['min'] && $check['complete'];
+			$over  = null !== $check['max'] && $check['qty'] > $check['max'];
+			if ( ! $short && ! $over ) {
 				continue;
 			}
 
-			$name = $this->product_name_for( $cart, $sku );
+			list( $name, $all ) = $this->subject_of( $cart, $check['skus'], $check['whole'] );
 
-			if ( null !== $limits['min'] && $qty < $limits['min'] ) {
+			if ( $short ) {
 				$messages[] = sprintf(
-					/* translators: 1: product name, 2: minimum quantity, 3: quantity currently in the cart. */
-					__( '%1$s has a minimum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
+					$all
+						/* translators: 1: product name, 2: minimum quantity, 3: quantity currently in the cart. */
+						? __( '%1$s has a minimum order quantity of %2$d across all options. You have %3$d in your cart.', 'tackquote' )
+						/* translators: 1: product name, 2: minimum quantity, 3: quantity currently in the cart. */
+						: __( '%1$s has a minimum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
 					$name,
-					$limits['min'],
-					$qty
+					$check['min'],
+					$check['qty']
 				);
 			}
 
-			if ( null !== $limits['max'] && $qty > $limits['max'] ) {
+			if ( $over ) {
 				$messages[] = sprintf(
-					/* translators: 1: product name, 2: maximum quantity, 3: quantity currently in the cart. */
-					__( '%1$s has a maximum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
+					$all
+						/* translators: 1: product name, 2: maximum quantity, 3: quantity currently in the cart. */
+						? __( '%1$s has a maximum order quantity of %2$d across all options. You have %3$d in your cart.', 'tackquote' )
+						/* translators: 1: product name, 2: maximum quantity, 3: quantity currently in the cart. */
+						: __( '%1$s has a maximum order quantity of %2$d. You have %3$d in your cart.', 'tackquote' ),
 					$name,
-					$limits['max'],
-					$qty
+					$check['max'],
+					$check['qty']
 				);
 			}
 		}
 
-		return $messages;
+		return array_values( array_unique( $messages ) );
+	}
+
+	/**
+	 * What to compare, for the quantities in a cart: each rule once.
+	 *
+	 * A rule on a whole product is answered for each of its sizes and colors with the same
+	 * `group`, and their quantities are added up, as TackQuote does on a quote. A rule
+	 * without a group holds one SKU. An older TackQuote names no rules for the cart
+	 * (`cartRules`): then the product page's first quantity rule holds each SKU, as before.
+	 *
+	 * `complete` is false when a SKU got no answer: it might belong to the same product, so a
+	 * minimum that looks unmet refuses nothing (fail open; a maximum passed is still passed).
+	 *
+	 * @param array<int|string, int> $totals SKU => quantity.
+	 * @return array[] Each {min:int|null, max:int|null, qty:int, whole:bool, skus:string[], complete:bool}
+	 */
+	private function checks_of( array $totals ) {
+		$checks   = array();
+		$complete = true;
+		foreach ( $totals as $sku => $qty ) {
+			$sku    = (string) $sku; // PHP turns a numeric SKU into an integer key.
+			$limits = $this->limits_for( $sku );
+			$rules  = isset( $this->rules[ $sku ] ) ? $this->rules[ $sku ] : null;
+			if ( null === $rules ) {
+				$complete = $complete && empty( $this->unanswered[ $sku ] );
+				$rules    = null === $limits ? array() : array( $limits + array( 'group' => '' ) );
+			}
+			foreach ( $rules as $i => $rule ) {
+				$key = '' !== $rule['group'] ? 'group ' . $rule['group'] : 'sku ' . $sku . ' ' . $i;
+				if ( ! isset( $checks[ $key ] ) ) {
+					$checks[ $key ] = array(
+						'min'   => $rule['min'],
+						'max'   => $rule['max'],
+						'whole' => ! empty( $rule['whole'] ),
+						'qty'   => 0,
+						'skus'  => array(),
+					);
+				}
+				$checks[ $key ]['qty']   += $qty;
+				$checks[ $key ]['skus'][] = $sku;
+			}
+		}
+		foreach ( $checks as $key => $check ) {
+			$checks[ $key ]['complete'] = $complete || 0 !== strpos( $key, 'group ' );
+		}
+		return array_values( $checks );
+	}
+
+	/**
+	 * The quantity rules TackQuote tells a cart to enforce, or null from an older TackQuote.
+	 *
+	 * @param array $response `OrderLimitsNoticeResult`.
+	 * @return array[]|null Each {min:int|null, max:int|null, group:string, whole:bool}
+	 */
+	private static function cart_rules_of( array $response ) {
+		if ( ! isset( $response['cartRules'] ) || ! is_array( $response['cartRules'] ) ) {
+			return null;
+		}
+		$rules = array();
+		foreach ( $response['cartRules'] as $rule ) {
+			if ( ! is_array( $rule ) || ! isset( $rule['limitType'] ) || ! in_array( $rule['limitType'], self::ENFORCED_LIMITS, true ) ) {
+				continue;
+			}
+			$rules[] = array(
+				'min'   => isset( $rule['min'] ) && is_numeric( $rule['min'] ) ? (int) ceil( (float) $rule['min'] ) : null,
+				'max'   => isset( $rule['max'] ) && is_numeric( $rule['max'] ) ? (int) floor( (float) $rule['max'] ) : null,
+				'group' => isset( $rule['group'] ) && is_string( $rule['group'] ) ? $rule['group'] : '',
+				// The rule is set on the product this SKU is a size or color of.
+				'whole' => isset( $rule['wholeProduct'] ) && true === $rule['wholeProduct'],
+			);
+		}
+		return $rules;
 	}
 
 	/**
@@ -513,27 +613,47 @@ class Tack_B2B_Notices {
 	}
 
 	/**
-	 * A product name for the SKU in the cart, for the error message.
+	 * What a broken rule is about: the name to say, and whether it counts every option.
 	 *
-	 * @param object $cart WC_Cart.
-	 * @param string $sku  SKU.
-	 * @return string
+	 * A rule on one size or color names it, "Tee (Black, S)": several of them can be in the cart,
+	 * and WooCommerce leaves the options out of some variation names (three attributes, long terms).
+	 *
+	 * @param object   $cart WC_Cart.
+	 * @param string[] $skus SKUs, at least one.
+	 * @param bool     $whole The rule is set on the whole product.
+	 * @return array{0: string, 1: bool}
 	 */
-	private function product_name_for( $cart, $sku ) {
+	private function subject_of( $cart, array $skus, $whole ) {
+		$names  = array();
+		$titles = array();
+		$option = '';
+		$varied = false;
 		foreach ( $cart->get_cart() as $item ) {
 			if ( empty( $item['data'] ) || ! method_exists( $item['data'], 'get_sku' ) ) {
 				continue;
 			}
-			if ( (string) $item['data']->get_sku() !== $sku ) {
+			$product = $item['data'];
+			if ( ! in_array( (string) $product->get_sku(), $skus, true ) ) {
 				continue;
 			}
-			if ( method_exists( $item['data'], 'get_name' ) ) {
-				return (string) $item['data']->get_name();
+			if ( method_exists( $product, 'get_name' ) ) {
+				$names[] = (string) $product->get_name();
 			}
+			// For a variation, WooCommerce answers the parent product's name here.
+			$titles[] = method_exists( $product, 'get_title' ) ? (string) $product->get_title() : '';
+			if ( ! $varied && method_exists( $product, 'is_type' ) && $product->is_type( 'variation' ) ) {
+				$varied = true;
+				$option = Tack_Block_Product::variation_label( $product );
+			}
+		}
+		$several   = $whole || count( $skus ) > 1;
+		$one_title = 1 === count( array_unique( $titles ) ) && '' !== $titles[0];
+		if ( $one_title && ( $several || '' !== $option ) ) {
+			return array( $several ? $titles[0] : $titles[0] . ' (' . $option . ')', $several && $varied );
 		}
 		// Falls back to the SKU rather than an empty string: "has a minimum
 		// order quantity of 25" with no subject names nothing.
-		return $sku;
+		return array( $names ? $names[0] : $skus[0], false );
 	}
 
 	/**

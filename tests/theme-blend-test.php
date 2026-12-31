@@ -101,6 +101,10 @@ check( 'panels take the theme text: --tackquote-text falls back to the contrast 
 foreach ( array( '--tackquote-accent', '--tackquote-radius', '--tackquote-border', '--tackquote-shadow', '--tackquote-z-index', '--tackquote-drawer-width', '--tackquote-launcher-offset-x', '--tackquote-launcher-offset-y', '--tackquote-launcher-size', '--tackquote-gap', '--tackquote-space', '--tackquote-overlay' ) as $tack_prop ) {
 	check( "custom property $tack_prop is read with a fallback", (bool) preg_match( '/var\(' . preg_quote( $tack_prop, '/' ) . ',/', $tack_all ), $tack_prop );
 }
+check(
+	'the floating quote list button is at least 44px on phones and touch screens',
+	(bool) preg_match( '/@media \(max-width: 768px\), \(pointer: coarse\) \{\s+\.tack-quote-list-toggle \{\s+min-width: 44px;\s+min-height: var\(--tackquote-launcher-size, 44px\);/', $tack_layout )
+);
 check( 'no font-family is imposed (the theme\'s type is inherited)', false === stripos( $tack_all, 'font-family' ) );
 check( 'the drawer/modal animation only runs without prefers-reduced-motion', false !== strpos( $tack_main, '@media (prefers-reduced-motion: no-preference)' ) && 1 === substr_count( $tack_main, 'animation:' ) && strpos( $tack_main, '@media (prefers-reduced-motion: no-preference)' ) < strpos( $tack_main, 'animation:' ) );
 check( 'RTL: the layout uses logical sides (no physical left/right offsets)', ! preg_match( '/^\s*(left|right|margin-left|margin-right|padding-left|padding-right)\s*:/m', $tack_all ) );

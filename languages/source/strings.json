@@ -23,9 +23,12 @@
       "includes/blocks/class-tack-cart-quote-block.php",
       "assets/js/tack-quick-order.js",
       "includes/class-tack-my-quotes.php",
-      "includes/class-tack-quote-rules.php"
+      "includes/class-tack-quote-rules.php",
+      "includes/class-tack-option-grid.php"
     ],
     "notStorefront": {
+      "No size grid": "product editor checkbox (Tack_Option_Grid::render_product_field), seen by the shop manager only",
+      "Do not show the TackQuote size and color grid for this product.": "product editor checkbox (Tack_Option_Grid::render_product_field), seen by the shop manager only",
       "TackQuote answered the form list in a shape this plugin does not read. Update the plugin, or try again later.": "1.17.0 General forms list error, shown in the block editor picker and on TackQuote > Settings > Forms only (Tack_Api_Client::get_general_forms), seen by editors and the shop manager only",
       "This TackQuote server does not list General forms yet. Try again after TackQuote is updated.": "1.17.0 General forms list error, shown in the block editor picker and on TackQuote > Settings > Forms only (Tack_Api_Client::general_forms_error_message), seen by editors and the shop manager only",
       "The API key saved on this site does not have the %s scope this needs. Press Connect with TackQuote on the Connection tab, or create a key with that scope in TackQuote under Settings → Developer → API keys and save it here.": "scope refusal named on the TackQuote settings, dashboard and Connection screens (Tack_Api_Client::missing_scope_message), seen by the shop manager only",
@@ -381,8 +384,26 @@
       }
     },
     {
+      "msgid": "%1$s has a minimum order quantity of %2$d across all options. You have %3$d in your cart.",
+      "key": "woo.limits.min_in_cart_all",
+      "placeholders": {
+        "product": "%1$s",
+        "min": "%2$d",
+        "qty": "%3$d"
+      }
+    },
+    {
       "msgid": "%1$s has a maximum order quantity of %2$d. You have %3$d in your cart.",
       "key": "woo.limits.max_in_cart",
+      "placeholders": {
+        "product": "%1$s",
+        "max": "%2$d",
+        "qty": "%3$d"
+      }
+    },
+    {
+      "msgid": "%1$s has a maximum order quantity of %2$d across all options. You have %3$d in your cart.",
+      "key": "woo.limits.max_in_cart_all",
       "placeholders": {
         "product": "%1$s",
         "max": "%2$d",
@@ -1194,6 +1215,366 @@
       "placeholders": {
         "name": "%s"
       }
+    },
+    {
+      "msgid": "Add all to cart",
+      "key": "tackquote.widget.grid_add_all"
+    },
+    {
+      "msgid": "Added to your cart: {options}.",
+      "key": "tackquote.widget.grid_added",
+      "placeholders": {
+        "options": "{options}"
+      }
+    },
+    {
+      "msgid": "Adding",
+      "key": "tackquote.widget.grid_adding"
+    },
+    {
+      "msgid": "Request a quote to get your price.",
+      "key": "tackquote.widget.grid_ask_price"
+    },
+    {
+      "msgid": "Back order",
+      "key": "tackquote.widget.grid_backorder"
+    },
+    {
+      "msgid": "{option}, quantity",
+      "key": "tackquote.widget.grid_box_name",
+      "placeholders": {
+        "option": "{option}"
+      }
+    },
+    {
+      "msgid": "Price breaks count per {row} and {column}.",
+      "key": "tackquote.widget.grid_breaks_axes",
+      "placeholders": {
+        "row": "{row}",
+        "column": "{column}"
+      }
+    },
+    {
+      "msgid": "Price breaks count for each option on its own.",
+      "key": "tackquote.widget.grid_breaks_each"
+    },
+    {
+      "msgid": "All options count together toward a price break.",
+      "key": "tackquote.widget.grid_breaks_together"
+    },
+    {
+      "msgid": "We could not confirm your cart. Check it before you add these again.",
+      "key": "tackquote.widget.grid_cart_unsure"
+    },
+    {
+      "msgid": "Clear",
+      "key": "tackquote.widget.grid_clear"
+    },
+    {
+      "msgid": "All quantities cleared.",
+      "key": "tackquote.widget.grid_cleared"
+    },
+    {
+      "msgid": "No quantities yet",
+      "key": "tackquote.widget.grid_empty"
+    },
+    {
+      "msgid": "Estimated total",
+      "key": "tackquote.widget.grid_estimated"
+    },
+    {
+      "msgid": "Find an option",
+      "key": "tackquote.widget.grid_find"
+    },
+    {
+      "msgid": "Order between {min} and {max} in total, in any mix.",
+      "key": "tackquote.widget.grid_intro_between",
+      "placeholders": {
+        "min": "{min}",
+        "max": "{max}"
+      }
+    },
+    {
+      "msgid": "Order {max} at most in total, in any mix.",
+      "key": "tackquote.widget.grid_intro_max",
+      "placeholders": {
+        "max": "{max}"
+      }
+    },
+    {
+      "msgid": "Order at least {min} in total, in any mix.",
+      "key": "tackquote.widget.grid_intro_min",
+      "placeholders": {
+        "min": "{min}"
+      }
+    },
+    {
+      "msgid": "Prices are quote prices for one unit.",
+      "key": "tackquote.widget.grid_intro_quote_price"
+    },
+    {
+      "msgid": "The price of one unit is shown.",
+      "key": "tackquote.widget.grid_intro_store_price"
+    },
+    {
+      "msgid": "Your price is shown for one unit.",
+      "key": "tackquote.widget.grid_intro_your_price"
+    },
+    {
+      "msgid": "{count} left",
+      "key": "tackquote.widget.grid_left",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Low stock",
+      "key": "tackquote.widget.grid_low_stock"
+    },
+    {
+      "msgid": "Show more",
+      "key": "tackquote.widget.grid_more"
+    },
+    {
+      "msgid": "{count} more to check.",
+      "key": "tackquote.widget.grid_more_to_check",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "The store did not accept: {refused}.",
+      "key": "tackquote.widget.grid_not_accepted",
+      "placeholders": {
+        "refused": "{refused}"
+      }
+    },
+    {
+      "msgid": "Not made",
+      "key": "tackquote.widget.grid_not_made"
+    },
+    {
+      "msgid": "Nothing was added yet. {reason}",
+      "key": "tackquote.widget.grid_nothing_added",
+      "placeholders": {
+        "reason": "{reason}"
+      }
+    },
+    {
+      "msgid": "{count} options",
+      "key": "tackquote.widget.grid_options_many",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "{count} option",
+      "key": "tackquote.widget.grid_options_one",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Left out: {count}. These were not whole numbers, or were outside the grid.",
+      "key": "tackquote.widget.grid_paste_ignored",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Quantities pasted: {count}.",
+      "key": "tackquote.widget.grid_pasted",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Pre-order",
+      "key": "tackquote.widget.grid_preorder"
+    },
+    {
+      "msgid": "Prices could not be updated. Please try again.",
+      "key": "tackquote.widget.grid_price_failed"
+    },
+    {
+      "msgid": "This option is no longer available.",
+      "key": "tackquote.widget.grid_problem_gone"
+    },
+    {
+      "msgid": "Order {limit} at most.",
+      "key": "tackquote.widget.grid_problem_max",
+      "placeholders": {
+        "limit": "{limit}"
+      }
+    },
+    {
+      "msgid": "Order {limit} at most in total across all options. You have {count}.",
+      "key": "tackquote.widget.grid_problem_max_total",
+      "placeholders": {
+        "limit": "{limit}",
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Order at least {limit}.",
+      "key": "tackquote.widget.grid_problem_min",
+      "placeholders": {
+        "limit": "{limit}"
+      }
+    },
+    {
+      "msgid": "Order at least {limit} in total across all options. You have {count}.",
+      "key": "tackquote.widget.grid_problem_min_total",
+      "placeholders": {
+        "limit": "{limit}",
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Order in multiples of {limit}.",
+      "key": "tackquote.widget.grid_problem_multiple",
+      "placeholders": {
+        "limit": "{limit}"
+      }
+    },
+    {
+      "msgid": "Only {limit} left.",
+      "key": "tackquote.widget.grid_problem_only_left",
+      "placeholders": {
+        "limit": "{limit}"
+      }
+    },
+    {
+      "msgid": "Sold in packs of {limit}.",
+      "key": "tackquote.widget.grid_problem_pack",
+      "placeholders": {
+        "limit": "{limit}"
+      }
+    },
+    {
+      "msgid": "This option can be quoted, but not added to the cart.",
+      "key": "tackquote.widget.grid_problem_quote_only"
+    },
+    {
+      "msgid": "Not enough in stock for this quantity.",
+      "key": "tackquote.widget.grid_problem_stock"
+    },
+    {
+      "msgid": "The store did not accept this quantity.",
+      "key": "tackquote.widget.grid_problem_store_refused"
+    },
+    {
+      "msgid": "Request a quote",
+      "key": "tackquote.widget.grid_quote"
+    },
+    {
+      "msgid": "Quote total",
+      "key": "tackquote.widget.grid_quote_total"
+    },
+    {
+      "msgid": "Added to your quote: {options}.",
+      "key": "tackquote.widget.grid_quoted",
+      "placeholders": {
+        "options": "{options}"
+      }
+    },
+    {
+      "msgid": "The store did not accept: {refused}. Nothing was added.",
+      "key": "tackquote.widget.grid_refused_all",
+      "placeholders": {
+        "refused": "{refused}"
+      }
+    },
+    {
+      "msgid": "Units and total",
+      "key": "tackquote.widget.grid_row_total"
+    },
+    {
+      "msgid": "Sign in to see your price, or request a quote.",
+      "key": "tackquote.widget.grid_sign_in"
+    },
+    {
+      "msgid": "Sold out",
+      "key": "tackquote.widget.grid_sold_out"
+    },
+    {
+      "msgid": "You can still request a quote.",
+      "key": "tackquote.widget.grid_still_quote"
+    },
+    {
+      "msgid": "Order by {row} and {column}",
+      "key": "tackquote.widget.grid_title",
+      "placeholders": {
+        "row": "{row}",
+        "column": "{column}"
+      }
+    },
+    {
+      "msgid": "Order several at once",
+      "key": "tackquote.widget.grid_title_list"
+    },
+    {
+      "msgid": "including {options} to check",
+      "key": "tackquote.widget.grid_total_includes",
+      "placeholders": {
+        "options": "{options}"
+      }
+    },
+    {
+      "msgid": "Type a quantity in at least one box first.",
+      "key": "tackquote.widget.grid_type_first"
+    },
+    {
+      "msgid": "Undo",
+      "key": "tackquote.widget.grid_undo"
+    },
+    {
+      "msgid": "Units",
+      "key": "tackquote.widget.grid_units"
+    },
+    {
+      "msgid": "{count} units",
+      "key": "tackquote.widget.grid_units_many",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "{count} unit",
+      "key": "tackquote.widget.grid_units_one",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "Some options have no price yet. Request a quote to get one.",
+      "key": "tackquote.widget.grid_unpriced"
+    },
+    {
+      "msgid": "Use {count}",
+      "key": "tackquote.widget.grid_use",
+      "placeholders": {
+        "count": "{count}"
+      }
+    },
+    {
+      "msgid": "View quote cart",
+      "key": "tackquote.widget.view_quote_cart"
+    },
+    {
+      "msgid": "Fill in at most %d options at a time.",
+      "key": "woo.grid.too_many",
+      "placeholders": {
+        "count": "%d"
+      }
+    },
+    {
+      "msgid": "We could not confirm your account prices. This cart shows the store's prices.",
+      "key": "woo.pricing.unconfirmed_shown"
+    },
+    {
+      "msgid": "We could not confirm your account prices, so the order was not placed. Please review your cart.",
+      "key": "woo.pricing.unconfirmed_stopped"
     }
   ]
 }

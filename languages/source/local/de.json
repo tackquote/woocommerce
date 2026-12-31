@@ -93,8 +93,10 @@
   "woo.limits.between": "Bestellen Sie zwischen {min} und {max} Stück dieses Produkts.",
   "woo.limits.max": "Höchstbestellmenge: {qty} Stück.",
   "woo.limits.max_in_cart": "Die Höchstbestellmenge für {product} beträgt {max}. In Ihrem Warenkorb befinden sich {qty}.",
+  "woo.limits.max_in_cart_all": "Die Höchstbestellmenge für {product} beträgt über alle Varianten {max}. In Ihrem Warenkorb befinden sich {qty}.",
   "woo.limits.min": "Mindestbestellmenge: {qty} Stück.",
   "woo.limits.min_in_cart": "Die Mindestbestellmenge für {product} beträgt {min}. In Ihrem Warenkorb befinden sich {qty}.",
+  "woo.limits.min_in_cart_all": "Die Mindestbestellmenge für {product} beträgt über alle Varianten {min}. In Ihrem Warenkorb befinden sich {qty}.",
   "woo.modal.added": "Hinzugefügt ✓",
   "woo.modal.awaiting_approval": "Anfrage erhalten. Falls Ihr Firmenkonto freigegeben werden muss, benachrichtigen wir Sie per E-Mail, sobald es bereit ist.",
   "woo.modal.buying_as": "Ich kaufe als",
@@ -184,5 +186,8 @@
   "woo.my_quotes.state_ordered": "Bestellt",
   "woo.my_quotes.state_declined": "Abgelehnt",
   "woo.my_quotes.state_expired": "Abgelaufen",
-  "woo.my_quotes.state_withdrawn": "Zurückgezogen"
+  "woo.my_quotes.state_withdrawn": "Zurückgezogen",
+  "woo.grid.too_many": "Füllen Sie höchstens {count} Optionen auf einmal aus.",
+  "woo.pricing.unconfirmed_shown": "Wir konnten Ihre Kontopreise nicht bestätigen. Dieser Warenkorb zeigt die Preise des Shops.",
+  "woo.pricing.unconfirmed_stopped": "Wir konnten Ihre Kontopreise nicht bestätigen, daher wurde die Bestellung nicht aufgegeben. Bitte prüfen Sie Ihren Warenkorb."
 }

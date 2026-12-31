@@ -134,6 +134,206 @@ check(
 	var_export( tack_test_notices(), true )
 );
 
+// ── A rule on a whole product: its sizes and colors are added up ────────────
+
+/**
+ * What the cart says when each SKU has its own answer. The same sentences must reach the
+ * Cart and Checkout blocks, which every call here checks.
+ *
+ * @param array $answers SKU => the rules TackQuote names for the cart, or a WP_Error, or a
+ *                       whole answer (an array with `status`).
+ * @param array $lines   SKU => quantity.
+ * @return string[]
+ */
+function tack_test_limit_cart( $answers, $lines ) {
+	$responses = array();
+	foreach ( $answers as $sku => $rules ) {
+		$responses[ 'order-limits?sku=' . $sku ] = is_wp_error( $rules ) || isset( $rules['status'] ) ? $rules : array(
+			'status'    => 'none',
+			'cartRules' => $rules,
+		);
+	}
+	$cart = array();
+	foreach ( $lines as $sku => $qty ) {
+		$cart[] = array(
+			'sku'   => (string) $sku,
+			'qty'   => $qty,
+			'name'  => 'Shirt - ' . $sku,
+			'title' => 'CUP' === $sku ? 'Mug' : 'Shirt',
+		);
+	}
+	tack_test_set_cart( $cart );
+	$notices = new Tack_B2B_Notices( new Tack_Test_Notices_Client( $responses ) );
+	tack_test_reset_notices();
+	$notices->enforce_order_limits();
+	$blocks = new class() {
+		/** @var string[] */
+		public $said = array();
+
+		/**
+		 * @param string $code    Code.
+		 * @param string $message Message.
+		 */
+		public function add( $code, $message ) {
+			$this->said[] = $message;
+		}
+	};
+	$notices->add_store_api_cart_errors( $blocks, WC()->cart );
+	$said = tack_test_notices();
+	check( 'the blocks are told what the classic cart is told', $said === $blocks->said, var_export( $blocks->said, true ) );
+	return $said;
+}
+
+$whole = array( 'limitType' => 'product_qty', 'min' => 3, 'max' => 10, 'currency' => null, 'message' => null, 'group' => 'abc', 'wholeProduct' => true );
+$sizes = array( 'S' => array( $whole ), 'M' => array( $whole ) );
+
+check( 'minimum 3 on the product: 2 S and 2 M are accepted', array() === tack_test_limit_cart( $sizes, array( 'S' => 2, 'M' => 2 ) ) );
+check(
+	'maximum 10 on the product: 6 S and 6 M are refused, once, by the product\'s name',
+	array( 'Shirt has a maximum order quantity of 10. You have 12 in your cart.' ) === tack_test_limit_cart( $sizes, array( 'S' => 6, 'M' => 6 ) ),
+	var_export( tack_test_notices(), true )
+);
+check(
+	'minimum 3: 1 S and 1 M are refused, once',
+	array( 'Shirt has a minimum order quantity of 3. You have 2 in your cart.' ) === tack_test_limit_cart( $sizes, array( 'S' => 1, 'M' => 1 ) )
+);
+check( 'exactly the minimum and exactly the maximum are accepted', array() === tack_test_limit_cart( $sizes, array( 'S' => 1, 'M' => 2 ) ) && array() === tack_test_limit_cart( $sizes, array( 'S' => 4, 'M' => 6 ) ) );
+check(
+	'one size alone: the rule is the product\'s, so the product is named',
+	array( 'Shirt has a minimum order quantity of 3. You have 1 in your cart.' ) === tack_test_limit_cart( $sizes, array( 'S' => 1 ) )
+);
+
+$each = array( 'limitType' => 'per_product_qty', 'min' => 3, 'max' => 10, 'group' => null );
+check(
+	'a rule on each SKU stays on each SKU: 2 S and 2 M are refused twice, 6 S and 6 M are fine',
+	2 === count( tack_test_limit_cart( array( 'S' => array( $each ), 'M' => array( $each ) ), array( 'S' => 2, 'M' => 2 ) ) )
+		&& array() === tack_test_limit_cart( array( 'S' => array( $each ), 'M' => array( $each ) ), array( 'S' => 6, 'M' => 6 ) )
+);
+
+$only_s = array( 'limitType' => 'product_qty', 'min' => null, 'max' => 2, 'group' => 'def' );
+check(
+	'every rule on a SKU is checked, not the first one only',
+	array( 'Shirt - S has a maximum order quantity of 2. You have 4 in your cart.' ) === tack_test_limit_cart( array( 'S' => array( $whole, $only_s ), 'M' => array( $whole ) ), array( 'S' => 4, 'M' => 4 ) ),
+	var_export( tack_test_notices(), true )
+);
+check( 'two rules that say the same are said once', 1 === count( tack_test_limit_cart( array( 'S' => array( $whole, array( 'group' => 'x' ) + $whole ) ), array( 'S' => 11 ) ) ) );
+check(
+	'another product is not added to it',
+	array() === tack_test_limit_cart( $sizes + array( 'CUP' => array( array( 'group' => 'cup' ) + $whole ) ), array( 'S' => 5, 'M' => 5, 'CUP' => 3 ) )
+);
+check(
+	'an order total is money, never a quantity',
+	array() === tack_test_limit_cart( array( 'S' => array( array( 'limitType' => 'order_total', 'min' => 500, 'max' => null, 'group' => null ) ) ), array( 'S' => 1 ) )
+);
+check(
+	'a fraction is met by the next whole piece',
+	1 === count( tack_test_limit_cart( array( 'S' => array( array( 'min' => 2.5, 'max' => null ) + $whole ) ), array( 'S' => 2 ) ) )
+);
+
+// M might be a size of the same product: with its answer missing, nobody can say 2 is too few.
+$gone = array( 'S' => array( $whole ), 'M' => new WP_Error( 'timeout', 'Connection timed out' ) );
+check( 'a missing answer for one size refuses no minimum', array() === tack_test_limit_cart( $gone, array( 'S' => 2, 'M' => 2 ) ) );
+check( 'but the sizes that are known can pass a maximum', 1 === count( tack_test_limit_cart( $gone, array( 'S' => 11, 'M' => 2 ) ) ) );
+
+// An older TackQuote sends no `cartRules`: the first quantity rule of `limits`, per SKU, as before.
+$old = array( 'status' => 'limited', 'limits' => array( array( 'min' => 3, 'max' => 10 ) + $whole, $only_s ) );
+unset( $old['limits'][0]['group'], $old['limits'][1]['group'] );
+check(
+	'an older TackQuote is read as before: per SKU, the first rule',
+	2 === count( tack_test_limit_cart( array( 'S' => $old, 'M' => $old ), array( 'S' => 2, 'M' => 2 ) ) )
+		&& array() === tack_test_limit_cart( array( 'S' => $old, 'M' => $old ), array( 'S' => 6, 'M' => 6 ) )
+);
+check( 'no rule for the cart means none, whatever the page says', array() === tack_test_limit_cart( array( 'S' => $old + array( 'cartRules' => array() ) ), array( 'S' => 99 ) ) );
+check( 'a SKU of digits only is matched and named', array( 'Shirt has a maximum order quantity of 10. You have 11 in your cart.' ) === tack_test_limit_cart( array( '1001' => array( $whole ) ), array( '1001' => 11 ) ), var_export( tack_test_notices(), true ) );
+
+// A real variation line: `product_id` is the parent, `data` the chosen variation. The Store API
+// validates the whole cart in every cart answer, the one to "add item" included.
+$tack_variation = new class() {
+	/** @var string[] The chosen values, read by the stub. */
+	public $attrs = array( 'Black', 'S' );
+	/** @return string */
+	public function get_type() {
+		return 'variation';
+	}
+	/** @param string $type Type. @return bool */
+	public function is_type( $type ) {
+		return in_array( 'variation', (array) $type, true );
+	}
+	/** @return string */
+	public function get_sku() {
+		return 'TEE-BK-S';
+	}
+	/** @return string WooCommerce leaves the options out of the name of a product with three attributes. */
+	public function get_name() {
+		return 'Tee';
+	}
+	/** @return string */
+	public function get_title() {
+		return 'Tee';
+	}
+
+};
+require_once __DIR__ . '/formatted-variation-stub.php';
+require_once TACK_QUOTES_DIR . 'includes/class-tack-block-product.php';
+tack_test_set_cart( array( array( 'sku' => 'x', 'qty' => 1, 'name' => 'x' ) ) );
+$tack_lines = new class( $tack_variation ) {
+	/** @var object */
+	private $data;
+	/** @param object $data The variation. */
+	public function __construct( $data ) {
+		$this->data = $data;
+	}
+	/** @return array */
+	public function get_cart() {
+		return array(
+			'k' => array(
+				'product_id'   => 10,
+				'variation_id' => 11,
+				'quantity'     => 18,
+				'data'         => $this->data,
+			),
+		);
+	}
+};
+$tack_answer = array(
+	'order-limits?sku=TEE-BK-S' => array(
+		'status'    => 'limited',
+		'cartRules' => array( array( 'group' => null, 'wholeProduct' => false ) + $whole ),
+	),
+);
+$tack_errors = new class() {
+	/** @var string[] */
+	public $said = array();
+	/** @param string $code Code. @param string $message Message. */
+	public function add( $code, $message ) {
+		$this->said[] = $code . ': ' . $message;
+	}
+};
+( new Tack_B2B_Notices( new Tack_Test_Notices_Client( $tack_answer ) ) )->add_store_api_cart_errors( $tack_errors, $tack_lines );
+check(
+	'a variation is held to the rule on its own SKU on the Store API path',
+	array( 'tackquote_order_limit: Tee (Black, S) has a maximum order quantity of 10. You have 18 in your cart.' ) === $tack_errors->said,
+	var_export( $tack_errors->said, true )
+);
+$tack_said = array();
+foreach ( array( array( 'min' => null, 'max' => 10 ), array( 'min' => 30, 'max' => null ) ) as $tack_bound ) {
+	$tack_all = array(
+		'order-limits?sku=TEE-BK-S' => array(
+			'status'    => 'limited',
+			'cartRules' => array( $tack_bound + $whole ),
+		),
+	);
+	$tack_said = array_merge( $tack_said, ( new Tack_B2B_Notices( new Tack_Test_Notices_Client( $tack_all ) ) )->order_limit_violations( $tack_lines ) );
+}
+check(
+	'a rule on the whole product keeps its name and says that all options count',
+	array(
+		'Tee has a maximum order quantity of 10 across all options. You have 18 in your cart.',
+		'Tee has a minimum order quantity of 30 across all options. You have 18 in your cart.',
+	) === $tack_said,
+	var_export( $tack_said, true )
+);
+
 // ── Fail OPEN, which is the opposite requirement ────────────────────────────
 
 $down    = new Tack_Test_Notices_Client( array( 'order-limits' => new WP_Error( 'timeout', 'Connection timed out' ) ) );

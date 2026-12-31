@@ -37,6 +37,7 @@ require_once TACK_QUOTES_DIR . 'includes/class-tack-po-number.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-quote-checkout.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-quote-form.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-quick-order.php';
+require_once TACK_QUOTES_DIR . 'includes/class-tack-option-grid.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-standing.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-store-settings.php';
 require_once TACK_QUOTES_DIR . 'includes/class-tack-rest-keys.php';
@@ -124,6 +125,9 @@ final class Tack_Quotes {
 		// re-checks whether it applies per request, because the current user is
 		// not resolved this early and a page cache would freeze a wrong answer.
 		( new Tack_Catalog_Mode() )->init();
+
+		// 1.21.0: "No size grid" in the product editor. The grid itself boots in the widget.
+		Tack_Option_Grid::init_product_field();
 
 		// 1.18.0: storefront quote rules kept in TackQuote (by category, company or
 		// buyer group). Asks the server only when its ping lists `quote_rules`.

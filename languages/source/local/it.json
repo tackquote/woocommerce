@@ -93,8 +93,10 @@
   "woo.limits.between": "Quantità ordinabile per questo prodotto: da {min} a {max} unità.",
   "woo.limits.max": "Quantità massima d’ordine: {qty} unità.",
   "woo.limits.max_in_cart": "{product} ha una quantità massima d’ordine di {max}. Nel Suo carrello ce ne sono {qty}.",
+  "woo.limits.max_in_cart_all": "{product} ha una quantità massima d’ordine di {max} tra tutte le opzioni. Nel Suo carrello ce ne sono {qty}.",
   "woo.limits.min": "Quantità minima d’ordine: {qty} unità.",
   "woo.limits.min_in_cart": "{product} ha una quantità minima d’ordine di {min}. Nel Suo carrello ce ne sono {qty}.",
+  "woo.limits.min_in_cart_all": "{product} ha una quantità minima d’ordine di {min} tra tutte le opzioni. Nel Suo carrello ce ne sono {qty}.",
   "woo.modal.added": "Aggiunto ✓",
   "woo.modal.awaiting_approval": "Richiesta ricevuta. Se il Suo account aziendale deve essere approvato, Le invieremo un’email quando sarà pronto.",
   "woo.modal.buying_as": "Acquisto come",
@@ -184,5 +186,8 @@
   "woo.my_quotes.state_ordered": "Ordinato",
   "woo.my_quotes.state_declined": "Rifiutato",
   "woo.my_quotes.state_expired": "Scaduto",
-  "woo.my_quotes.state_withdrawn": "Ritirato"
+  "woo.my_quotes.state_withdrawn": "Ritirato",
+  "woo.grid.too_many": "Compili al massimo {count} opzioni alla volta.",
+  "woo.pricing.unconfirmed_shown": "Non è stato possibile confermare i prezzi del Suo account. Questo carrello mostra i prezzi del negozio.",
+  "woo.pricing.unconfirmed_stopped": "Non è stato possibile confermare i prezzi del Suo account, quindi l'ordine non è stato effettuato. Controlli il carrello."
 }

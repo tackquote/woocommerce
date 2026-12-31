@@ -58,6 +58,9 @@ jobs:
           node tests/js/rc-1130.test.js
           node --check assets/js/tack-deactivate-feedback.js
           node tests/js/deactivate-feedback.test.js
+          node --check assets/js/shared/option-grid.js
+          node --check assets/js/tack-option-grid.js
+          node tests/js/option-grid.test.js
 
       - name: Build release artifact(s)
         run: bash scripts/package.sh dist

@@ -93,8 +93,10 @@
   "woo.limits.between": "Peça entre {min} e {max} unidades deste produto.",
   "woo.limits.max": "Quantidade máxima de pedido: {qty} unidades.",
   "woo.limits.max_in_cart": "{product} tem quantidade máxima de pedido de {max}. Você tem {qty} no carrinho.",
+  "woo.limits.max_in_cart_all": "{product} tem quantidade máxima de pedido de {max} entre todas as opções. Você tem {qty} no carrinho.",
   "woo.limits.min": "Quantidade mínima de pedido: {qty} unidades.",
   "woo.limits.min_in_cart": "{product} tem quantidade mínima de pedido de {min}. Você tem {qty} no carrinho.",
+  "woo.limits.min_in_cart_all": "{product} tem quantidade mínima de pedido de {min} entre todas as opções. Você tem {qty} no carrinho.",
   "woo.modal.added": "Adicionado ✓",
   "woo.modal.awaiting_approval": "Solicitação recebida. Se a sua conta empresarial precisar de aprovação, enviaremos um e-mail quando ela estiver pronta.",
   "woo.modal.buying_as": "Estou comprando como",
@@ -184,5 +186,8 @@
   "woo.my_quotes.state_ordered": "Pedido realizado",
   "woo.my_quotes.state_declined": "Recusado",
   "woo.my_quotes.state_expired": "Expirado",
-  "woo.my_quotes.state_withdrawn": "Retirado"
+  "woo.my_quotes.state_withdrawn": "Retirado",
+  "woo.grid.too_many": "Preencha no máximo {count} opções por vez.",
+  "woo.pricing.unconfirmed_shown": "Não foi possível confirmar os preços da sua conta. Este carrinho mostra os preços da loja.",
+  "woo.pricing.unconfirmed_stopped": "Não foi possível confirmar os preços da sua conta, por isso o pedido não foi feito. Revise seu carrinho."
 }

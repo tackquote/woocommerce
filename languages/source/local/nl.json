@@ -93,8 +93,10 @@
   "woo.limits.between": "Bestel tussen {min} en {max} stuks van dit product.",
   "woo.limits.max": "Maximale bestelhoeveelheid: {qty} stuks.",
   "woo.limits.max_in_cart": "Voor {product} geldt een maximale bestelhoeveelheid van {max}. U hebt er {qty} in uw winkelwagen.",
+  "woo.limits.max_in_cart_all": "Voor {product} geldt een maximale bestelhoeveelheid van {max} over alle opties samen. U hebt er {qty} in uw winkelwagen.",
   "woo.limits.min": "Minimale bestelhoeveelheid: {qty} stuks.",
   "woo.limits.min_in_cart": "Voor {product} geldt een minimale bestelhoeveelheid van {min}. U hebt er {qty} in uw winkelwagen.",
+  "woo.limits.min_in_cart_all": "Voor {product} geldt een minimale bestelhoeveelheid van {min} over alle opties samen. U hebt er {qty} in uw winkelwagen.",
   "woo.modal.added": "Toegevoegd ✓",
   "woo.modal.awaiting_approval": "Aanvraag ontvangen. Als uw bedrijfsaccount moet worden goedgekeurd, e-mailen we u zodra het klaar is.",
   "woo.modal.buying_as": "Ik koop als",
@@ -184,5 +186,8 @@
   "woo.my_quotes.state_ordered": "Besteld",
   "woo.my_quotes.state_declined": "Afgewezen",
   "woo.my_quotes.state_expired": "Verlopen",
-  "woo.my_quotes.state_withdrawn": "Ingetrokken"
+  "woo.my_quotes.state_withdrawn": "Ingetrokken",
+  "woo.grid.too_many": "Vul maximaal {count} opties tegelijk in.",
+  "woo.pricing.unconfirmed_shown": "We konden uw accountprijzen niet bevestigen. Deze winkelwagen toont de prijzen van de winkel.",
+  "woo.pricing.unconfirmed_stopped": "We konden uw accountprijzen niet bevestigen, daarom is de bestelling niet geplaatst. Controleer uw winkelwagen."
 }

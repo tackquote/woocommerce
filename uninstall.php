@@ -60,6 +60,9 @@ $tack_quotes_options = array(
 	// B2B pricing — 1.6.0.
 	'tack_quotes_enable_wholesale_pricing',
 	'tack_quotes_show_quantity_breaks',
+	// Size and colour grid (Tack_Option_Grid::OPTION_*) — 1.21.0.
+	'tack_quotes_enable_option_grid',
+	'tack_quotes_option_grid_visitor_prices',
 
 	// Order limits + buyer group badge — 1.7.0.
 	'tack_quotes_enable_order_limits',
@@ -167,11 +170,12 @@ $tack_quotes_user_meta = array(
 );
 
 /**
- * Product meta: the per-product "quote only" switch (Tack_Catalog_Mode::META_QUOTE_ONLY).
+ * Product meta: the per-product "quote only" switch (Tack_Catalog_Mode::META_QUOTE_ONLY)
+ * and, since 1.21.0, "No size grid" (Tack_Option_Grid::META_OFF).
  * Products are posts in every storage mode, so the post-meta API is right here.
  * Order meta is deliberately kept (see readme): orders are financial records.
  */
-$tack_quotes_post_meta = array( '_tackquote_quote_only' );
+$tack_quotes_post_meta = array( '_tackquote_quote_only', '_tackquote_option_grid_off' );
 
 /**
  * Background jobs (Tack_Order_Sync::SYNC_HOOK / REQUEUE_HOOK), queued in Action Scheduler
@@ -203,6 +207,8 @@ $tack_quotes_transients = array(
 	'tack_quotes_connection_check',
 	// What the server advertised on ping (Tack_Api_Client::CAPABILITIES_TRANSIENT) — 1.10.0.
 	'tack_quotes_server_capabilities',
+	// The server prices a whole cart at once (Tack_Wholesale_Pricing::CART_ROUTE_TRANSIENT) — 1.21.0.
+	'tack_quotes_cart_route',
 	// Wholesale form slugs already logged today as matching no form (Tack_Storefront_Forms::MISSING_FORM_LOGGED) — 1.10.0.
 	'tack_quotes_wholesale_form_missing',
 	// The seller-designed quote form, every locale in one transient (Tack_Quote_Form::CACHE_TRANSIENT) — 1.12.0.

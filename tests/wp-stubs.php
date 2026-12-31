@@ -127,7 +127,8 @@ function checked( $a, $b = true, $echo = true ) { return (string) $a === (string
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
 function sanitize_text_field( $t ) { return trim( (string) $t ); }
 function esc_attr__( $t, $d = null ) { return esc_attr( __( $t, $d ) ); }
-function wc_add_notice( $msg, $type = 'success' ) { $GLOBALS['TACK_NOTICES'][] = $msg; }
+function wc_print_notice( $msg, $type = 'success', $data = array(), $return = false ) { return "<$type>$msg</$type>"; }
+function wc_add_notice( $msg, $type = 'success' ) { $GLOBALS['TACK_NOTICES'][] = $msg; $GLOBALS['TACK_NOTICE_TYPE'] = $type; }
 
 class TackStubRoles {
 	public function get_names() { return array( 'administrator' => 'Administrator', 'customer' => 'Customer', 'wholesale' => 'Wholesale' ); }
@@ -334,6 +335,15 @@ if ( ! class_exists( 'WP_Error' ) ) {
 			$this->code    = $code;
 			$this->message = $message;
 			$this->data    = $data;
+		}
+
+		/**
+		 * @param string $code    Error code.
+		 * @param string $message Error message.
+		 */
+		public function add( $code, $message ) {
+			$this->code    = $code;
+			$this->message = $message;
 		}
 
 		/**
@@ -598,7 +608,7 @@ if ( ! function_exists( 'WC' ) ) {
 	 */
 	function WC() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
 		$wc       = new Tack_Stub_WC();
-		$wc->cart = new Tack_Stub_Cart( $GLOBALS['TACK_CART_LINES'] );
+		$wc->cart = isset( $GLOBALS['TACK_WC_CART'] ) ? $GLOBALS['TACK_WC_CART'] : new Tack_Stub_Cart( $GLOBALS['TACK_CART_LINES'] );
 		// W1-forms: the customer and session the tax-exemption tests read.
 		$wc->customer = isset( $GLOBALS['TACK_WC_CUSTOMER'] ) ? $GLOBALS['TACK_WC_CUSTOMER'] : null;
 		$wc->session  = isset( $GLOBALS['TACK_WC_SESSION'] ) ? $GLOBALS['TACK_WC_SESSION'] : null;
@@ -629,6 +639,31 @@ if ( ! class_exists( 'Tack_Stub_Cart' ) ) {
 		}
 
 		/**
+		 * Adds a line, or refuses an id listed in TACK_CART_REFUSE with that notice.
+		 *
+		 * @param int   $product_id   Product.
+		 * @param int   $quantity     Units.
+		 * @param int   $variation_id Variation.
+		 * @param array $variation    Attributes.
+		 * @return string|false
+		 */
+		public function add_to_cart( $product_id, $quantity = 1, $variation_id = 0, $variation = array() ) {
+			unset( $variation );
+			if ( isset( $GLOBALS['TACK_CART_REFUSE'][ $variation_id ] ) ) {
+				$GLOBALS['TACK_WC_NOTICES']['error'][] = array( 'notice' => $GLOBALS['TACK_CART_REFUSE'][ $variation_id ] );
+				return false;
+			}
+			$key                                = 'add' . $product_id . '-' . $variation_id;
+			$GLOBALS['TACK_CART_LINES'][ $key ] = array(
+				'product_id'   => $product_id,
+				'variation_id' => $variation_id,
+				'quantity'     => $quantity,
+				'data'         => wc_get_product( $variation_id ? $variation_id : $product_id ),
+			);
+			return $key;
+		}
+
+		/**
 		 * Records the removal the way `Tack_Catalog_Mode::check_cart()` relies on it:
 		 * the line is gone from THIS cart and from the shared fixture.
 		 *
@@ -650,14 +685,23 @@ if ( ! class_exists( 'Tack_Stub_Cart_Product' ) ) {
 		private $sku;
 		/** @var string */
 		private $name;
+		/** @var string */
+		private $title;
 
 		/**
-		 * @param string $sku  SKU.
-		 * @param string $name Name.
+		 * @param string      $sku   SKU.
+		 * @param string      $name  Name.
+		 * @param string|null $title Parent product's name.
 		 */
-		public function __construct( $sku, $name ) {
-			$this->sku  = $sku;
-			$this->name = $name;
+		public function __construct( $sku, $name, $title = null ) {
+			$this->sku   = $sku;
+			$this->name  = $name;
+			$this->title = null === $title ? $name : $title;
+		}
+
+		/** @return string For a variation, the parent product's name (WC_Product_Variation). */
+		public function get_title() {
+			return $this->title;
 		}
 
 		/** @return string */
@@ -681,7 +725,7 @@ function tack_test_set_cart( $lines ) {
 	$out = array();
 	foreach ( $lines as $i => $line ) {
 		$out[ 'line' . $i ] = array(
-			'data'     => new Tack_Stub_Cart_Product( $line['sku'], isset( $line['name'] ) ? $line['name'] : $line['sku'] ),
+			'data'     => new Tack_Stub_Cart_Product( $line['sku'], isset( $line['name'] ) ? $line['name'] : $line['sku'], isset( $line['title'] ) ? $line['title'] : null ),
 			'quantity' => (int) $line['qty'],
 		);
 	}

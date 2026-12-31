@@ -365,7 +365,7 @@ class Tack_Quick_Order {
 	 *
 	 * @return bool
 	 */
-	private static function prices_hidden() {
+	public static function prices_hidden() {
 		if ( ! class_exists( 'Tack_Catalog_Mode' ) || 'yes' !== get_option( Tack_Catalog_Mode::OPT_HIDE_PRICE, 'no' ) ) {
 			return false;
 		}
@@ -452,25 +452,33 @@ class Tack_Quick_Order {
 		$before = function_exists( 'wc_get_notices' ) ? wc_get_notices() : array();
 		$lines  = array();
 		$added  = 0;
-		foreach ( $rows as $row ) {
-			if ( function_exists( 'wc_clear_notices' ) ) {
-				wc_clear_notices();
+		$cart   = $this->cart();
+		$add    = function () use ( $rows, &$lines, &$added ) {
+			foreach ( $rows as $row ) {
+				if ( function_exists( 'wc_clear_notices' ) ) {
+					wc_clear_notices();
+				}
+				$result  = $this->add_row( $row );
+				$errors  = self::error_notices();
+				$lines[] = array(
+					'productId'   => $row['product_id'],
+					'variationId' => $row['variation_id'],
+					'added'       => $result,
+					'message'     => $result ? '' : ( '' !== $errors ? $errors : __( 'This product could not be added to the cart.', 'tackquote' ) ),
+				);
+				if ( $result ) {
+					++$added;
+				}
 			}
-			$result  = $this->add_row( $row );
-			$errors  = self::error_notices();
-			$lines[] = array(
-				'productId'   => $row['product_id'],
-				'variationId' => $row['variation_id'],
-				'added'       => $result,
-				'message'     => $result ? '' : ( '' !== $errors ? $errors : __( 'This product could not be added to the cart.', 'tackquote' ) ),
-			);
-			if ( $result ) {
-				++$added;
-			}
+		};
+		// 1.21.0: the cart is priced once, after the last line, not once per line.
+		if ( is_object( $cart ) ) {
+			Tack_Wholesale_Pricing::with_one_calculation( $cart, $add );
+		} else {
+			$add();
 		}
 
 		$warnings = array();
-		$cart     = $this->cart();
 		if ( $added > 0 && is_object( $cart ) && method_exists( $cart, 'check_cart_items' ) ) {
 			if ( function_exists( 'wc_clear_notices' ) ) {
 				wc_clear_notices();

@@ -30,6 +30,8 @@ require TACK_QUOTES_DIR . 'includes/class-tack-quotes.php';
 $failures = 0;
 function check( $label, $condition, $detail = '' ) {
 	global $failures;
+	// Each check stands for its own page request; "TackQuote gave no answer" lasts one.
+	Tack_Api_Client::$no_answer = null;
 	if ( $condition ) {
 		echo "  PASS  $label\n";
 		return;
@@ -307,6 +309,10 @@ require __DIR__ . '/wholesale-form-css-test.php';
 // 1.20.0: TackQuote `showWhen` conditions, against a fixture generated from TackQuote's evaluator.
 echo "\n-- showWhen conditions (parity with TackQuote form-conditions.ts) --\n";
 require __DIR__ . '/show-when-parity-test.php';
+
+// 1.21.0: the size and colour grid, and the cart priced as one order.
+echo "\n-- size and colour grid + whole-cart prices --\n";
+require __DIR__ . '/option-grid-test.php';
 
 // 1.20.1: cached form definitions are forgotten when the plugin version changes.
 echo "\n-- Form definition caches cleared on update --\n";

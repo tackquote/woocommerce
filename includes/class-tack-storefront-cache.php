@@ -85,11 +85,15 @@ class Tack_Storefront_Cache {
 	 * price change within a minute.
 	 */
 	const TTLS = array(
-		'pricing-resolve' => 60,
-		'wholesale-price' => 60,
-		'quantity-breaks' => 60,
-		'order-limits'    => 120,
-		'buyer-group'     => 120,
+		'pricing-resolve'    => 60,
+		'wholesale-price'    => 60,
+		'quantity-breaks'    => 60,
+		'order-limits'       => 120,
+		'buyer-group'        => 120,
+		// 1.21.0: the size grid with a buyer's prices, and without any (a visitor's). Every
+		// visitor shares the second.
+		'option-grid'        => 60,
+		'option-grid-layout' => 1800,
 	);
 
 	/**
@@ -236,7 +240,8 @@ class Tack_Storefront_Cache {
 		 *
 		 * @param int    $ttl   Seconds.
 		 * @param string $route `pricing-resolve`, `wholesale-price`, `quantity-breaks`,
-		 *                      `order-limits` or `buyer-group`.
+		 *                      `order-limits`, `buyer-group`, `option-grid` or
+		 *                      `option-grid-layout` (1.21.0).
 		 */
 		return max( 0, (int) apply_filters( 'tackquote_storefront_cache_ttl', $ttl, $route ) );
 	}

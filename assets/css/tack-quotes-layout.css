@@ -180,6 +180,15 @@
   }
 }
 
+/* A comfortable touch target on phones and touch screens, whatever the size setting. */
+@media (max-width: 768px), (pointer: coarse) {
+
+  .tack-quote-list-toggle {
+    min-width: 44px;
+    min-height: var(--tackquote-launcher-size, 44px);
+  }
+}
+
 /* Narrow phones: always compact, at least 48px tall, lifted above the home
  * indicator; the label stays for assistive technology (aria-label carries it too). */
 @media (max-width: 480px) {
@@ -513,4 +522,13 @@ body:has(.tack-quote-cart-fixed) .tack-quote-list-widget {
   body:has(.storefront-handheld-footer-bar):has(.tack-quote-cart-fixed) .tack-quote-list-widget {
     inset-block-end: calc(var(--tackquote-launcher-offset-y, var(--tack-fab-y, 20px)) + 72px + var(--tackquote-bottom-bar) + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* 1.21.0: the size grid's place. It clears the floated picture and summary of classic
+ * themes, and an empty one still has a height, so it is seen coming before it is filled. */
+.tack-option-grid {
+	clear: both;
+	min-height: 1px;
+	max-width: 100%;
+	margin-block: 1.5em;
 }

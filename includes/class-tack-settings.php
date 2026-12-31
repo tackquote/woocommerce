@@ -320,6 +320,8 @@ class Tack_Settings {
 			Tack_Widget::OPT_ACCENT_COLOR,
 			Tack_Attachments::OPTION_ENABLED,
 			Tack_Wholesale_Pricing::OPTION_SHOW_BREAKS,
+			Tack_Option_Grid::OPTION_ENABLED,
+			Tack_Option_Grid::OPTION_VISITOR_PRICES,
 			Tack_Wholesale_Pricing::OPTION_ENABLED,
 			Tack_B2B_Notices::OPTION_ORDER_LIMITS,
 			Tack_B2B_Notices::OPTION_BUYER_GROUP,
@@ -3261,6 +3263,8 @@ class Tack_Settings {
 		$checkbox = array( $this, 'sanitize_checkbox' );
 
 		$this->setting( 'storefront', Tack_Widget::OPT_CARD_BUTTONS, $checkbox );
+		$this->setting( 'storefront', Tack_Option_Grid::OPTION_ENABLED, $checkbox );
+		$this->setting( 'storefront', Tack_Option_Grid::OPTION_VISITOR_PRICES, $checkbox );
 		$this->setting( 'storefront', Tack_Widget::OPT_CART_BUTTON, $checkbox );
 		$this->setting( 'storefront', Tack_Widget::OPT_CART_BUTTON_LABEL, 'sanitize_text_field' );
 		$this->setting( 'storefront', Tack_Widget::OPT_OPENS, array( $this, 'sanitize_quote_opens' ) );
@@ -3278,6 +3282,8 @@ class Tack_Settings {
 
 		// Product cards and the cart page belong with the other buttons.
 		$this->field( 'storefront', 'tack_quotes_storefront', Tack_Widget::OPT_CARD_BUTTONS, __( 'Product cards', 'tackquote' ), array( $this, 'field_card_buttons' ) );
+		// 1.21.0: a quantity for each size and colour on the product page.
+		$this->field( 'storefront', 'tack_quotes_storefront', Tack_Option_Grid::OPTION_ENABLED, __( 'Size and color grid', 'tackquote' ), array( $this, 'field_option_grid' ) );
 		$this->field( 'storefront', 'tack_quotes_storefront', Tack_Widget::OPT_CART_BUTTON, __( 'Cart page', 'tackquote' ), array( $this, 'field_cart_button' ) );
 
 		$this->section( 'storefront', 'tack_quotes_storefront_layout', __( 'Quote list & launcher', 'tackquote' ), array( $this, 'section_storefront_layout' ) );
@@ -3446,6 +3452,26 @@ class Tack_Settings {
 			__( 'Uses the "Add to Quote" label above.', 'tackquote' ),
 			__( 'Simple products are added to the quote list straight from the card. Variable, grouped and external products link to their page, where the shopper chooses options first.', 'tackquote' )
 		);
+	}
+
+	/**
+	 * The size and colour grid, and its prices for visitors.
+	 *
+	 * @since 1.21.0
+	 */
+	public function field_option_grid() {
+		$this->show_row_when( 'tack_quotes_enable_widget', 'yes' );
+		$this->checkbox_default_off(
+			Tack_Option_Grid::OPTION_ENABLED,
+			__( 'Show a size and color grid on products with options. Shoppers type a quantity for each option, then add everything to the cart or ask for a quote at once.', 'tackquote' )
+		);
+		$this->help( __( 'To leave the grid off one product, tick "No size grid" in its product data.', 'tackquote' ) );
+		echo '<br />';
+		$this->checkbox(
+			Tack_Option_Grid::OPTION_VISITOR_PRICES,
+			__( 'Show your store\'s prices in the grid to visitors who are not signed in.', 'tackquote' )
+		);
+		$this->help( __( 'Signed-in customers see their own prices.', 'tackquote' ) );
 	}
 
 	/**

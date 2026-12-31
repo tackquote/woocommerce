@@ -2757,6 +2757,8 @@
 			scheduleReprice();
 		},
 		open: openQuote,
+		// 1.21.0: money as this store writes it (the size grid).
+		money: formatPrice,
 	};
 
 	// Node tests (tests/js/) load this file with a stand-in jQuery; browsers have no `module`.
