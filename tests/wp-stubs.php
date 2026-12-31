@@ -685,14 +685,23 @@ if ( ! class_exists( 'Tack_Stub_Cart_Product' ) ) {
 		private $sku;
 		/** @var string */
 		private $name;
+		/** @var string */
+		private $title;
 
 		/**
-		 * @param string $sku  SKU.
-		 * @param string $name Name.
+		 * @param string      $sku   SKU.
+		 * @param string      $name  Name.
+		 * @param string|null $title Parent product's name.
 		 */
-		public function __construct( $sku, $name ) {
-			$this->sku  = $sku;
-			$this->name = $name;
+		public function __construct( $sku, $name, $title = null ) {
+			$this->sku   = $sku;
+			$this->name  = $name;
+			$this->title = null === $title ? $name : $title;
+		}
+
+		/** @return string For a variation, the parent product's name (WC_Product_Variation). */
+		public function get_title() {
+			return $this->title;
 		}
 
 		/** @return string */
@@ -716,7 +725,7 @@ function tack_test_set_cart( $lines ) {
 	$out = array();
 	foreach ( $lines as $i => $line ) {
 		$out[ 'line' . $i ] = array(
-			'data'     => new Tack_Stub_Cart_Product( $line['sku'], isset( $line['name'] ) ? $line['name'] : $line['sku'] ),
+			'data'     => new Tack_Stub_Cart_Product( $line['sku'], isset( $line['name'] ) ? $line['name'] : $line['sku'], isset( $line['title'] ) ? $line['title'] : null ),
 			'quantity' => (int) $line['qty'],
 		);
 	}

@@ -1378,7 +1378,9 @@ class Tack_Api_Client {
 	 *
 	 * `GET /storefront/v1/order-limits?sku=&buyerEmail=` answers
 	 * `OrderLimitsNoticeResult`: `{status: limited, accountSpecific, limits:
-	 * [{limitType, sku, min, max, currency, message}]}` or `{status: none}`.
+	 * [{limitType, sku, min, max, currency, message}]}` or `{status: none}`. A newer server adds
+	 * `cartRules: [{limitType, min, max, currency, message, group, wholeProduct}]`, every rule a
+	 * cart must keep; the SKUs answered with one `group` are added up.
 	 * Falls back to the legacy `/storefront-b2b/order-limits` route, which answers the
 	 * same shape, when v1 is absent.
 	 *
