@@ -290,7 +290,7 @@ list( $og_shirt, $og_vars )     = tack_og_shirt();
 // ── The shared script ───────────────────────────────────────────────────────
 check(
 	'OG: assets/js/shared/option-grid.js is TackQuote\'s own file, byte for byte (tack packages/widget/src/platforms/bigcommerce-option-grid.js)',
-	'6dcae1f05db09b859ff45295f06f0182d0b73b969f57ddbc36b7b1ccc41687eb' === hash_file( 'sha256', TACK_QUOTES_DIR . 'assets/js/shared/option-grid.js' )
+	'7904ca23c44857b369f5db27db89a6f9ad14316abcd3a3d3ba3f3be1c20d408e' === hash_file( 'sha256', TACK_QUOTES_DIR . 'assets/js/shared/option-grid.js' )
 );
 preg_match_all( '/tackquote\.widget\.[a-z_]+/', (string) file_get_contents( TACK_QUOTES_DIR . 'assets/js/shared/option-grid.js' ), $og_keys );
 check( 'OG: every sentence that script asks for is sent with the grid', array() === array_diff( array_unique( $og_keys[0] ), array_keys( Tack_Option_Grid::text() ) ) && count( array_unique( $og_keys[0] ) ) > 40 );

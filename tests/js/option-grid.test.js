@@ -7,7 +7,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 // A jQuery that answers from a script and records what was asked.
 let answers = [];
@@ -131,6 +133,37 @@ const LINES = [{ id: '7001', quantity: 3 }, { id: '7002', quantity: 2 }];
     const dark = api.palette({ page: [20, 20, 20, 1], text: null, fill: null, words: null });
     assert.deepEqual([dark.text, dark.accent, dark.dark], [white, white, true]);
     assert.deepEqual(api.colour('rgba(1, 2, 3, 0.5)'), [1, 2, 3, 0.5]);
+  });
+
+  await check('the page gives the shared grid everything it calls', async () => {
+    const js = (file) => fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', file), 'utf8');
+    const called = [...new Set([...js('shared/option-grid.js').matchAll(/\bctx\.(\w+)\(/g)].map((m) => m[1]))];
+    assert.ok(called.includes('canCart') && called.includes('themeButton'), 'the names were read');
+    let given = null;
+    let removed = false;
+    const host = {
+      getAttribute: () => '7000',
+      style: { setProperty() {} },
+      parentElement: null,
+      remove: () => (removed = true),
+    };
+    answers = [ok({ status: 'ok', grid: { name: 'Tee' }, text: {}, cart: true })];
+    vm.runInNewContext(js('tack-option-grid.js'), {
+      window: {
+        TackOptionGrid: { gridUrl: '/grid' },
+        TackQuoteList: { money: String, add() {}, open() {} },
+        TackQuoteOptionGrid: { mount: (_, ctx) => (given = ctx) },
+        getComputedStyle: () => ({ backgroundColor: 'rgb(255, 255, 255)', color: 'rgb(0, 0, 0)' }),
+      },
+      document: { querySelectorAll: () => [host], querySelector: () => null },
+      TackQuotes: global.TackQuotes,
+      jQuery: Object.assign((ready) => ready(), global.jQuery),
+    });
+    for (let i = 0; i < 20 && !given && !removed; i++) await new Promise((done) => setTimeout(done, 5));
+    assert.ok(given, 'the grid was drawn');
+    // `swatchOf` may be left out; the shared grid asks first.
+    const missing = [...called, 'openQuote'].filter((name) => typeof given[name] !== 'function');
+    assert.deepEqual(missing, ['swatchOf']);
   });
 
   if (failures) {
