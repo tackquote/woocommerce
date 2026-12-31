@@ -185,5 +185,7 @@
   "woo.my_quotes.state_declined": "Afgewezen",
   "woo.my_quotes.state_expired": "Verlopen",
   "woo.my_quotes.state_withdrawn": "Ingetrokken",
-  "woo.grid.too_many": "Vul maximaal {count} opties tegelijk in."
+  "woo.grid.too_many": "Vul maximaal {count} opties tegelijk in.",
+  "woo.pricing.unconfirmed_shown": "We konden uw accountprijzen niet bevestigen. Deze winkelwagen toont de prijzen van de winkel.",
+  "woo.pricing.unconfirmed_stopped": "We konden uw accountprijzen niet bevestigen, daarom is de bestelling niet geplaatst. Controleer uw winkelwagen."
 }

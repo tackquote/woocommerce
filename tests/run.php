@@ -30,6 +30,8 @@ require TACK_QUOTES_DIR . 'includes/class-tack-quotes.php';
 $failures = 0;
 function check( $label, $condition, $detail = '' ) {
 	global $failures;
+	// Each check stands for its own page request; "TackQuote gave no answer" lasts one.
+	Tack_Api_Client::$no_answer = null;
 	if ( $condition ) {
 		echo "  PASS  $label\n";
 		return;

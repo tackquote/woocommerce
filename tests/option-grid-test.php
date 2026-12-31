@@ -180,6 +180,8 @@ class Tack_OG_Cart {
 	public $lines = array();
 	/** @var int */
 	public $calculated = 0;
+	/** @var callable|null What WooCommerce's hook would run. */
+	public $on_calculate = null;
 	/** @return array */
 	public function get_cart() {
 		return $this->lines;
@@ -187,6 +189,9 @@ class Tack_OG_Cart {
 	/** Recalculate. */
 	public function calculate_totals() {
 		++$this->calculated;
+		if ( $this->on_calculate ) {
+			call_user_func( $this->on_calculate, $this );
+		}
 	}
 }
 
@@ -328,6 +333,39 @@ $og_api->answers['/storefront-pricing/option-grid'] = new WP_Error( 'http', 'dow
 check( 'OG: TackQuote away: no grid is drawn', null === $og_grid->describe( $og_shirt ) );
 check( 'OG: ...an open grid still answers a visitor from the store', 60.0 === $og_grid->evaluate( $og_shirt, array( 7001 => 3, 7002 => 2 ) )['total'] );
 
+// A visitor's typing never reaches TackQuote.
+tack_test_reset_transients();
+$og_api->answers = array();
+$og_api->asked   = array();
+$og_grid->evaluate( $og_shirt, array( 7001 => 3 ) );
+check( 'OG: a visitor\'s check asks TackQuote nothing when nothing may be kept', array() === $og_api->asked );
+$og_ttl = $GLOBALS['TACK_PERSISTENT_FILTERS']['tackquote_storefront_cache_ttl'];
+unset( $GLOBALS['TACK_PERSISTENT_FILTERS']['tackquote_storefront_cache_ttl'] );
+$og_ruled                 = $og_api->request( 'POST', '/storefront-pricing/option-grid', $og_body );
+$og_ruled['grid']['cells'] = array_map( function ( $c ) {
+	return array( 'min' => 6, 'step' => 6, 'max' => 20 ) + $c;
+}, $og_ruled['grid']['cells'] );
+$og_ruled['grid'] += array( 'minTotal' => 12, 'maxTotal' => 30 );
+$og_api->answers['/storefront-pricing/option-grid'] = $og_ruled;
+$og_api->asked = array();
+$og_said_of    = function ( array $lines ) use ( $og_grid, $og_shirt ) {
+	return array_map( function ( $p ) {
+		return array( $p['id'], $p['code'], $p['limit'], isset( $p['use'] ) ? $p['use'] : ( isset( $p['actual'] ) ? $p['actual'] : null ), $p['blocks'] );
+	}, $og_grid->evaluate( $og_shirt, $lines )['problems'] );
+};
+check( 'OG: a visitor\'s boxes are judged by the seller\'s rules: minimum, step, maximum', array( array( '7001', 'MIN_ORDER_QTY', 6.0, 6, 'all' ), array( '7002', 'ORDER_MULTIPLE', 6.0, 12, 'all' ) ) == $og_said_of( array( 7001 => 5, 7002 => 8 ) ) && array( array( '7001', 'MAX_ORDER_QTY', 20.0, 18, 'all' ) ) == $og_said_of( array( 7001 => 24 ) ), wp_json_encode( $og_said_of( array( 7001 => 5, 7002 => 8 ) ) ) . wp_json_encode( $og_said_of( array( 7001 => 24 ) ) ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- 6 is 6.0.
+check( 'OG: ...and the whole product\'s smallest and largest', array( array( null, 'MIN_PARENT_QTY', 12.0, 6, 'all' ) ) == $og_said_of( array( 7001 => 6 ) ) && array( array( null, 'MAX_PARENT_QTY', 30.0, 36, 'all' ) ) == $og_said_of( array( 7001 => 18, 7002 => 18 ) ) && array() === $og_said_of( array( 7001 => 6, 7002 => 6 ) ), wp_json_encode( $og_said_of( array( 7001 => 6 ) ) ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- 6 is 6.0.
+check( 'OG: a layout is kept for half an hour', 1800 === Tack_Storefront_Cache::ttl( 'option-grid-layout' ) );
+check( 'OG: ...from one question for all of it, without what was typed', 1 === count( $og_api->asked ) && ! isset( $og_api->asked[0][1]['lines'] ), (string) count( $og_api->asked ) );
+tack_test_reset_transients();
+$og_api->answers['/storefront-pricing/option-grid'] = new WP_Error( 'http', 'down' );
+$og_api->asked = array();
+$og_grid->evaluate( $og_shirt, array( 7001 => 3 ) );
+$og_grid->evaluate( $og_shirt, array( 7001 => 4 ) );
+check( 'OG: ...a failure is not asked again at each key press', 1 === count( $og_api->asked ) );
+tack_test_reset_transients();
+$GLOBALS['TACK_PERSISTENT_FILTERS']['tackquote_storefront_cache_ttl'] = $og_ttl;
+
 // ── Signed-in buyers: the grid's number is the cart's ───────────────────────
 tack_test_set_logged_in( true, 'buyer@trade-customer.test' );
 $og_api->answers['/storefront-pricing/cart'] = $og_api->answers['/storefront-pricing/option-grid'];
@@ -353,6 +391,20 @@ $og_quote_line              = Tack_Quote_Checkout::is_quote_item( $GLOBALS['TACK
 check( 'OG: the cart under test holds a line of an accepted quote (positive control)', $og_quote_line );
 $og_eval = $og_grid->evaluate( $og_shirt, array( 7001 => 7 ) );
 check( 'OG: 7 typed beside 5 in the cart are priced as 12', 8.0 === $og_eval['lines'][0]['unitPrice'], wp_json_encode( $og_eval ) );
+$og_vars[7002]->visible = false;
+$og_api->asked          = array();
+$og_eval                = $og_grid->evaluate( $og_shirt, array( 7001 => 7 ) );
+check( 'OG: ...also when that option is no longer shown, and it is not offered for it', 8.0 === $og_eval['lines'][0]['unitPrice'] && array( 'NOT_AVAILABLE' ) === array_column( $og_grid->evaluate( $og_shirt, array( 7002 => 1 ) )['problems'], 'code' ) && ! in_array( '7002', array_column( $og_grid->describe( $og_shirt )['grid']['cells'], 'id' ), true ), wp_json_encode( $og_eval ) );
+$og_vars[7001]->stock  = 11;
+$og_vars[7001]->holder = 7000;
+$og_vars[7002]->stock  = 11;
+$og_vars[7002]->holder = 7000;
+check( 'OG: ...and it uses the stock they share', array( '7001' => 'INSUFFICIENT_STOCK' ) === array_map( 'strval', tack_og_codes( $og_grid->evaluate( $og_shirt, array( 7001 => 7 ) ) ) ) );
+$og_vars[7001]->stock   = null;
+$og_vars[7002]->stock   = null;
+$og_vars[7001]->holder  = null;
+$og_vars[7002]->holder  = null;
+$og_vars[7002]->visible = true;
 check( 'OG: ...a quote\'s own line is not counted', array( '7002' => 5 ) === (array) json_decode( wp_json_encode( $og_eval['cart']['units'] ), true ) && 5 === $og_eval['cart']['count'] );
 
 $og_after = new Tack_OG_Cart();
@@ -363,6 +415,19 @@ $og_api->asked   = array();
 check( 'OG: the cart asks once, for the whole order, in the store\'s currency', 1 === count( $og_api->asked ) && '/storefront-pricing/cart' === $og_api->asked[0][0] && 'EUR' === $og_api->asked[0][1]['currency'] && array( array( 'sku' => 'TEE-7002', 'quantity' => 5 ), array( 'sku' => 'TEE-7001', 'quantity' => 7 ) ) === $og_api->asked[0][1]['items'], wp_json_encode( $og_api->asked ) );
 check( 'OG: the cart charges the very number the grid showed', $og_eval['lines'][0]['unitPrice'] === $og_after->lines['b']['data']->get_price() && 8.0 === $og_after->lines['a']['data']->get_price() );
 check( 'OG: a quoted line keeps its quoted price', $og_quoted_price === $og_after->lines['q']['data']->get_price() );
+
+// The list of what TackQuote can do is empty (its ping failed): one decision for both.
+delete_transient( Tack_Wholesale_Pricing::CART_ROUTE_TRANSIENT );
+$og_api->caps  = array();
+$og_eval       = $og_grid->evaluate( $og_shirt, array( 7001 => 7 ) );
+$og_api->asked = array();
+( new Tack_Wholesale_Pricing( $og_api ) )->apply_cart_prices( $og_after );
+check( 'OG: the grid priced the options together, so the cart does, whatever the ping said', 8.0 === $og_eval['lines'][0]['unitPrice'] && array( '/storefront-pricing/cart' ) === array_column( $og_api->asked, 0 ) && 8.0 === $og_after->lines['b']['data']->get_price() );
+$og_api->answers['/storefront-pricing/option-grid'] = new WP_Error( 'http', 'gone', array( 'status' => 404 ) );
+check( 'OG: ...and when that route is gone, neither does', null === $og_grid->evaluate( $og_shirt, array( 7001 => 7 ) ) && ! Tack_Wholesale_Pricing::prices_together( $og_api ) );
+$og_api->answers = array();
+$og_api->caps    = array( 'option_grid', 'cart_option_prices' );
+$og_api->forgot  = false;
 
 // The same with prices entered and shown with tax, and the merchant's own filter.
 tack_test_set_prices_include_tax( true );
@@ -422,6 +487,128 @@ $og_api->asked = array();
 ( new Tack_Wholesale_Pricing( $og_api ) )->apply_cart_prices( $og_c );
 check( 'cart: TackQuote failed: every line keeps the store\'s price and nothing else is asked', 12.0 === $og_c->lines['a']['data']->get_price() && 1 === count( $og_api->asked ) );
 $og_api->answers = array();
+
+// ── Account prices that cannot be confirmed ─────────────────────────────────
+// One request: a new pricing object, the store's prices on the lines again.
+$og_down = new WP_Error( 'http', 'timed out' );
+$og_buy  = function ( $qty, $place = 'checkout', $sku = 'TEE-S' ) use ( $og_two, $og_api ) {
+	$GLOBALS['TACK_IS_CART']     = 'cart' === $place;
+	$GLOBALS['TACK_NOTICES']     = array();
+	$GLOBALS['TACK_NOTICE_TYPE'] = '';
+	$pricing             = new Tack_Wholesale_Pricing( $og_api );
+	$cart                = $og_two( $sku, $qty, 'TEE-X', 1 );
+	$cart->on_calculate  = array( $pricing, 'apply_cart_prices' );
+	$GLOBALS['TACK_WC_CART'] = $cart;
+	if ( 'page' !== $place && 'cart' !== $place ) {
+		$cart->calculate_totals();
+	}
+	$pricing->check_cart();
+	$errors = new WP_Error();
+	$pricing->store_api_cart_errors( $errors );
+	$GLOBALS['TACK_IS_CART'] = false;
+	return array(
+		'price' => $cart->lines['a']['data']->get_price(),
+		'said'  => $GLOBALS['TACK_NOTICE_TYPE'],
+		'api'   => $errors->get_error_code(),
+		'times' => $cart->calculated,
+	);
+};
+$GLOBALS['TACK_WC_SESSION'] = new Tack_Stub_Session();
+$og_first = $og_buy( 2 );
+$og_api->answers['/storefront-pricing/cart'] = $og_down;
+$og_again = $og_buy( 2 );
+check( 'cart: TackQuote away at Place order: the very cart priced a moment ago keeps its price, and nothing is said', 10.0 === $og_first['price'] && 10.0 === $og_again['price'] && '' === $og_again['said'] && '' === (string) $og_again['api'], wp_json_encode( $og_again ) );
+$og_got = $og_buy( 3 );
+check( 'cart: ...another quantity has no such answer: the store\'s price, and the order is stopped on both checkouts', 12.0 === $og_got['price'] && 'error' === $og_got['said'] && 'tack_prices_unconfirmed' === $og_got['api'], wp_json_encode( $og_got ) );
+check( 'cart: ...still so when the page checks the cart before it calculates it', array( 'price' => 12.0, 'said' => 'error', 'api' => 'tack_prices_unconfirmed', 'times' => 1 ) === $og_buy( 3, 'page' ) );
+tack_test_set_logged_in( true, 'someone@else.test' );
+$og_got = $og_buy( 2 );
+check( 'cart: ...another buyer is never given those prices', 12.0 === $og_got['price'] && '' === $og_got['said'], wp_json_encode( $og_got ) );
+tack_test_set_logged_in( true, 'buyer@trade-customer.test' );
+$GLOBALS['TACK_STORE_CURRENCY'] = 'GBP';
+check( 'cart: ...nor is another currency', 12.0 === $og_buy( 2 )['price'] );
+$GLOBALS['TACK_STORE_CURRENCY'] = 'EUR';
+$og_kept       = $GLOBALS['TACK_WC_SESSION']->get( Tack_Wholesale_Pricing::CART_SESSION_KEY );
+$og_kept['at'] = time() - Tack_Wholesale_Pricing::CART_KEEP - 1;
+$GLOBALS['TACK_WC_SESSION']->set( Tack_Wholesale_Pricing::CART_SESSION_KEY, $og_kept );
+$og_got = $og_buy( 2 );
+check( 'cart: ...and not after five minutes: stopped', 12.0 === $og_got['price'] && 'error' === $og_got['said'] );
+$og_got = $og_buy( 2, 'cart' );
+check( 'cart: the cart page says that it shows the store\'s prices, and stops nothing', 'notice' === $og_got['said'] && '' === (string) $og_got['api'], wp_json_encode( $og_got ) );
+check( 'cart: ...and then the order goes through at the prices the buyer saw', array( 'price' => 12.0, 'said' => '', 'api' => '', 'times' => 1 ) == $og_buy( 2 ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- no code is null or ''.
+$GLOBALS['TACK_WC_SESSION'] = new Tack_Stub_Session();
+unset( $og_api->answers['/storefront-pricing/cart'] );
+$og_buy( 2, 'checkout', 'TEE-X' );
+$og_api->answers['/storefront-pricing/cart'] = $og_down;
+$og_got = $og_buy( 5, 'checkout', 'TEE-X' );
+check( 'cart: a buyer who only ever saw the store\'s prices is not stopped', 12.0 === $og_got['price'] && '' === $og_got['said'] && '' === (string) $og_got['api'], wp_json_encode( $og_got ) );
+$og_api->answers = array();
+$og_buy( 2 );
+$og_api->answers['/storefront-pricing/cart'] = $og_down;
+$og_got = $og_buy( 5, 'checkout', 'TEE-X' );
+check( 'cart: ...nor for a cart that no longer holds the product with an account price', '' === $og_got['said'], wp_json_encode( $og_got ) );
+$og_api->answers            = array();
+$GLOBALS['TACK_WC_SESSION'] = new Tack_Stub_Session();
+$og_same                    = array( 'items' => array( array( 'sku' => 'TEE-S', 'quantity' => 2, 'unitPrice' => 12.0 ) ) );
+$og_api->answers['/storefront-pricing/cart'] = $og_same;
+$og_buy( 2 );
+$og_api->answers['/storefront-pricing/cart'] = $og_down;
+check( 'cart: ...nor one whose account price is the store\'s price', '' === $og_buy( 5 )['said'] );
+$og_api->answers = array();
+
+// The older route keeps its answers too.
+delete_transient( Tack_Wholesale_Pricing::CART_ROUTE_TRANSIENT );
+$og_api->caps = array();
+$og_api->answers['/storefront-pricing/resolve'] = array( 'items' => array( array( 'sku' => 'TEE-S', 'quantity' => 2, 'unitPrice' => 9.0 ) ) );
+$og_first = $og_buy( 2 );
+$og_api->answers['/storefront-pricing/resolve'] = $og_down;
+check( 'cart: the same on a TackQuote that prices line by line', 9.0 === $og_first['price'] && 9.0 === $og_buy( 2 )['price'] && 'error' === $og_buy( 3 )['said'] );
+$og_api->caps               = array( 'option_grid', 'cart_option_prices' );
+$og_api->answers            = array();
+$GLOBALS['TACK_WC_SESSION'] = null;
+unset( $GLOBALS['TACK_WC_CART'] );
+
+// Calculated twice in one request: asked once, and the store's price is not lost.
+$og_pricing    = new Tack_Wholesale_Pricing( $og_api );
+$og_c          = $og_two( 'TEE-S', 6, 'TEE-M', 6 );
+$og_api->asked = array();
+$og_pricing->apply_cart_prices( $og_c );
+$og_pricing->apply_cart_prices( $og_c );
+check( 'cart: one cart is asked about once a request', 1 === count( $og_api->asked ) && 8.0 === $og_c->lines['a']['data']->get_price() );
+$og_api->answers['/storefront-pricing/cart'] = $og_down;
+$og_c->lines['a']['quantity']                = 7;
+$og_pricing->apply_cart_prices( $og_c );
+check( 'cart: ...a changed one that cannot be priced goes back to the store\'s price, not the last one', 12.0 === $og_c->lines['a']['data']->get_price(), (string) $og_c->lines['a']['data']->get_price() );
+$og_api->answers = array();
+
+// One wait for each request, whatever asks.
+$og_real   = new Tack_Api_Client();
+$og_sent   = 0;
+$og_status = 0;
+$GLOBALS['TACK_HTTP_RESPONDER'] = function () use ( &$og_sent, &$og_status, $og_down ) {
+	++$og_sent;
+	return $og_status ? array(
+		'response' => array( 'code' => $og_status ),
+		'body'     => '{}',
+		'headers'  => array(),
+	) : $og_down;
+};
+$og_real->request( 'GET', '/integrations/woocommerce/ping', null, 5 );
+$og_real->request( 'POST', '/storefront-pricing/cart', array(), 5 );
+$og_got = $og_sent;
+$og_real->request( 'POST', '/integrations/woocommerce/quote-requests', array(), 5 );
+check( 'client: one page waits once for a TackQuote that does not answer, and still tries to send a quote request', 1 === $og_got && 2 === $og_sent, $og_got . ', ' . $og_sent );
+$og_sent   = 0;
+$og_status = 500;
+$og_real->request( 'GET', '/integrations/woocommerce/ping', null, 5 );
+$og_real->request( 'POST', '/storefront-pricing/cart', array(), 5 );
+check( 'client: ...a refusal is an answer, so the next question is asked', 2 === $og_sent );
+unset( $GLOBALS['TACK_HTTP_RESPONDER'] );
+
+// Labels are in the store's currency, as the cart is.
+$og_api->asked = array();
+( new Tack_Wholesale_Pricing( $og_api ) )->resolve( array( array( 'sku' => 'TEE-S', 'quantity' => 1 ) ) );
+check( 'labels: the store\'s currency is sent', 'EUR' === $og_api->asked[0][1]['currency'] );
 
 $og_c = new Tack_OG_Cart();
 $og_n = Tack_Wholesale_Pricing::with_one_calculation( $og_c, function () use ( $og_c ) {
@@ -548,6 +735,7 @@ check( 'OG: ...one line over the limit is kept, so it is said', 101 === count( T
 check( 'OG: ...and anything else is nothing', array() === Tack_Option_Grid::parse_lines( 'hello' ) && array() === Tack_Option_Grid::parse_lines( '' ) );
 
 // Every request checks the nonce before it does anything.
+check( 'OG: a check that asks TackQuote has its own, lower limit, for each buyer', Tack_Option_Grid::RATE_LIMIT_PRICED < Tack_Option_Grid::RATE_LIMIT_CHECK && 1 === preg_match( "/if \\( null !== \\\$product && \\\$lines && '' !== self::buyer_for\\( \\\$product \\) \\) \\{\\s+self::limit\\( 'priced', self::RATE_LIMIT_PRICED, '\\|' \\. get_current_user_id\\(\\) \\);\\s+\\}\\s+\\\$answer = .*evaluate/", (string) file_get_contents( TACK_QUOTES_DIR . 'includes/class-tack-option-grid.php' ) ) );
 $og_src = (string) file_get_contents( TACK_QUOTES_DIR . 'includes/class-tack-option-grid.php' );
 foreach ( array( 'handle_grid', 'handle_check', 'handle_add' ) as $og_fn ) {
 	check( "OG: $og_fn() starts with the nonce check and the rate limit", 1 === preg_match( '/function ' . $og_fn . '\(\) \{\s+if \( ! check_ajax_referer\( \'tack_request_quote\', \'nonce\', false \) \) \{\s+self::nonce_expired\(\);\s+\}\s+self::limit\(/', $og_src ) );

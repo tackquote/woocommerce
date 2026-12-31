@@ -68,10 +68,15 @@ class Tack_Option_Grid {
 	const MAX_QUANTITY = 100000;
 
 	/** Requests per client and window: typing asks once per pause, so it gets the most. */
-	const RATE_LIMIT_GRID   = 60;
-	const RATE_LIMIT_CHECK  = 300;
+	const RATE_LIMIT_GRID  = 60;
+	const RATE_LIMIT_CHECK = 300;
+	/** Checks that ask TackQuote, for each signed-in buyer. */
+	const RATE_LIMIT_PRICED = 120;
 	const RATE_LIMIT_ADD    = 30;
 	const RATE_LIMIT_WINDOW = 300;
+
+	/** Seconds a visitor's layout is not asked for again after TackQuote failed to give it. */
+	const LAYOUT_RETRY = 60;
 
 	const SCRIPT = 'tackquote-option-grid';
 
@@ -296,7 +301,10 @@ class Tack_Option_Grid {
 		self::limit( 'check', self::RATE_LIMIT_CHECK );
 		$product = self::requested_product( isset( $_POST['product'] ) ? absint( wp_unslash( $_POST['product'] ) ) : 0 );
 		$lines   = self::parse_lines( isset( $_POST['lines'] ) ? sanitize_textarea_field( wp_unslash( $_POST['lines'] ) ) : '' );
-		$answer  = null !== $product ? $this->evaluate( $product, $lines ) : null;
+		if ( null !== $product && $lines && '' !== self::buyer_for( $product ) ) {
+			self::limit( 'priced', self::RATE_LIMIT_PRICED, '|' . get_current_user_id() );
+		}
+		$answer = null !== $product ? $this->evaluate( $product, $lines ) : null;
 		if ( null === $answer ) {
 			wp_send_json_error( array( 'code' => 'tack_grid_unavailable' ), 503 );
 		}
@@ -329,15 +337,17 @@ class Tack_Option_Grid {
 	/**
 	 * Refuse a client that asks too often.
 	 *
-	 * @param string $what `grid`, `check` or `add`.
+	 * @param string $what `grid`, `check`, `priced` or `add`.
 	 * @param int    $max  Requests per window.
+	 * @param string $who  Tells apart clients behind one address, or ''.
 	 */
-	private static function limit( $what, $max ) {
+	private static function limit( $what, $max, $who = '' ) {
 		$prefix = 'tack_og_' . $what . '_';
-		if ( Tack_Rate_Limit::exceeded( $prefix, 'option-grid', $max ) ) {
+		$salt   = 'option-grid' . $who;
+		if ( Tack_Rate_Limit::exceeded( $prefix, $salt, $max ) ) {
 			wp_send_json_error( array( 'code' => 'tack_rate_limited' ), 429 );
 		}
-		Tack_Rate_Limit::hit( $prefix, 'option-grid', $max, self::RATE_LIMIT_WINDOW );
+		Tack_Rate_Limit::hit( $prefix, $salt, $max, self::RATE_LIMIT_WINDOW );
 	}
 
 	/**
@@ -391,7 +401,7 @@ class Tack_Option_Grid {
 			return null;
 		}
 		$shown  = self::prices_shown( $product );
-		$email  = $shown ? Tack_Wholesale_Pricing::buyer_to_price() : '';
+		$email  = self::buyer_for( $product );
 		$answer = $this->ask( $options, $email, null );
 		if ( is_wp_error( $answer ) ) {
 			self::log( 'option grid failed: ' . $answer->get_error_message() );
@@ -445,9 +455,9 @@ class Tack_Option_Grid {
 	/**
 	 * The typed boxes priced and checked, or null when that cannot be done now.
 	 *
-	 * A signed-in buyer's price needs TackQuote; without its answer nothing is claimed.
-	 * A visitor's prices are the store's own, so for them the store's own rules still
-	 * answer while TackQuote is away.
+	 * A signed-in buyer's price needs TackQuote. A visitor's is the store's own, so for them
+	 * nothing is asked: the seller's rules came with the grid. So no visitor's typing makes
+	 * the store wait for TackQuote, or send it a request for each key press.
 	 *
 	 * @param WC_Product      $product The variable product.
 	 * @param array<int, int> $lines   Variation id => units.
@@ -480,19 +490,26 @@ class Tack_Option_Grid {
 			}
 			return $out;
 		}
-		$options = self::options_of( $product );
+		$options = self::options_of( $product, $in_cart['all'] );
 		if ( null === $options ) {
 			return null;
 		}
 		$shown  = self::prices_shown( $product );
-		$email  = $shown ? Tack_Wholesale_Pricing::buyer_to_price() : '';
-		$answer = $this->ask( $options, $email, $lines, $in_cart['priced'] );
+		$email  = self::buyer_for( $product );
+		$answer = '' === $email ? $this->judged_here( $options, $lines ) : $this->ask( $options, $email, $lines, $in_cart['priced'] );
 		if ( is_wp_error( $answer ) ) {
+			if ( Tack_Wholesale_Pricing::route_gone( $answer, $this->client ) ) {
+				return null; // The cart prices line by line now, which this cannot answer.
+			}
 			self::log( 'option grid check failed: ' . $answer->get_error_message() );
 			// The cart keeps the store's price while TackQuote cannot be asked
 			// (Tack_Wholesale_Pricing::cart_prices()), so that is the price shown, to a
 			// signed-in buyer too.
 			$answer = array();
+		} elseif ( isset( $answer['answer'] ) && '' !== $email ) {
+			// This price counts the options together, so the cart must too, also when the
+			// ping that says it can has failed.
+			Tack_Wholesale_Pricing::remember_prices_together();
 		}
 		if ( isset( $answer['status'] ) && 'none' === $answer['status'] ) {
 			return null;
@@ -525,7 +542,7 @@ class Tack_Option_Grid {
 			$unpriced      += isset( $line['unitPrice'] ) ? 0 : 1;
 			$out['lines'][] = $line;
 		}
-		foreach ( self::store_problems( $lines, $options['variations'], $in_cart['all'] ) as $problem ) {
+		foreach ( self::store_problems( $lines, $options['variations'], $in_cart['all'], $options['hidden'] ) as $problem ) {
 			// One sentence for a box: the seller's rule first.
 			if ( ! in_array( $problem['id'], $judged, true ) ) {
 				$problems[] = $problem;
@@ -593,7 +610,9 @@ class Tack_Option_Grid {
 			'options'  => $options['options'],
 			'variants' => array(),
 		);
-		foreach ( $options['variants'] as $variant ) {
+		// Options that are no longer shown count toward the price while they are in the cart.
+		$hidden = null === $lines ? array() : array_slice( $options['beside'], 0, max( 0, self::MAX_VARIANTS - count( $options['variants'] ) ) );
+		foreach ( array_merge( $options['variants'], $hidden ) as $variant ) {
 			$id = (int) $variant['id'];
 			if ( null !== $lines && ! empty( $in_cart[ $id ] ) ) {
 				$variant['inCart'] = (int) $in_cart[ $id ];
@@ -618,16 +637,95 @@ class Tack_Option_Grid {
 			return $this->client->request( 'POST', self::PATH, $body, Tack_Wholesale_Pricing::TIMEOUT );
 		}
 		$client = $this->client;
-		// Shown only: the cart and the check always ask afresh. A visitor's answer has no
-		// price in it, so it is kept longer.
+		$route  = '' === $email ? 'option-grid-layout' : 'option-grid';
+		$wait   = 'tack_og_wait_' . md5( Tack_Storefront_Cache::key( $route, $body, $email ) );
+		// Shown only: the cart and a buyer's check always ask afresh. A visitor's answer has
+		// no price in it, so it is kept longer.
 		return Tack_Storefront_Cache::remember(
-			'' === $email ? 'option-grid-layout' : 'option-grid',
+			$route,
 			$body,
 			$email,
-			static function () use ( $client, $body ) {
-				return $client->request( 'POST', Tack_Option_Grid::PATH, $body, Tack_Wholesale_Pricing::TIMEOUT );
+			static function () use ( $client, $body, $email, $wait ) {
+				if ( '' === $email && get_transient( $wait ) ) {
+					return new WP_Error( 'tack_grid_wait', 'TackQuote did not answer a moment ago.' );
+				}
+				$answer = $client->request( 'POST', Tack_Option_Grid::PATH, $body, Tack_Wholesale_Pricing::TIMEOUT );
+				if ( '' === $email && is_wp_error( $answer ) ) {
+					set_transient( $wait, 1, Tack_Option_Grid::LAYOUT_RETRY );
+				}
+				return $answer;
 			}
 		);
+	}
+
+	/**
+	 * A visitor's boxes judged by the seller's rules that came with the grid, in the shape
+	 * TackQuote answers. Nothing is sent for it but the layout itself, once for all visitors;
+	 * without a layout to hand, only the store's own rules are left.
+	 *
+	 * @param array           $options options_of().
+	 * @param array<int, int> $lines   Typed units.
+	 * @return array
+	 */
+	private function judged_here( array $options, array $lines ) {
+		if ( Tack_Storefront_Cache::ttl( 'option-grid-layout' ) <= 0 || Tack_Storefront_Cache::must_be_fresh() ) {
+			return array();
+		}
+		$layout = $this->ask( $options, '', null );
+		if ( is_wp_error( $layout ) || ! isset( $layout['grid']['cells'] ) || ! is_array( $layout['grid']['cells'] ) ) {
+			return is_array( $layout ) && isset( $layout['status'] ) && 'none' === $layout['status'] ? $layout : array();
+		}
+
+		$problems = array();
+		$units    = 0;
+		foreach ( $layout['grid']['cells'] as $cell ) {
+			$id = (int) $cell['id'];
+			if ( ! isset( $lines[ $id ] ) ) {
+				continue;
+			}
+			$units += $lines[ $id ];
+			$min    = isset( $cell['min'] ) ? (float) $cell['min'] : 1.0;
+			$step   = isset( $cell['step'] ) && $cell['step'] > 0 ? (float) $cell['step'] : 1.0;
+			$max    = isset( $cell['max'] ) ? (float) $cell['max'] : null;
+			$times  = $lines[ $id ] / $step;
+			if ( $lines[ $id ] < $min ) {
+				$code  = 'MIN_ORDER_QTY';
+				$limit = $min;
+			} elseif ( null !== $max && $lines[ $id ] > $max ) {
+				$code  = 'MAX_ORDER_QTY';
+				$limit = $max;
+			} elseif ( abs( $times - round( $times ) ) > 0.0001 ) {
+				$code  = 'ORDER_MULTIPLE';
+				$limit = $step;
+			} else {
+				continue;
+			}
+			// The nearest quantity the rule takes, when there is a whole one.
+			$use = max( $min, ceil( $times - 0.0001 ) * $step );
+			if ( null !== $max ) {
+				$use = min( $use, floor( $max / $step + 0.0001 ) * $step );
+			}
+			$fits       = $use >= $min && abs( $use - round( $use ) ) < 0.0001;
+			$problems[] = self::problem( $id, $code, 'all', array( 'limit' => $limit ) + ( $fits ? array( 'use' => (int) round( $use ) ) : array() ) );
+		}
+		foreach ( array(
+			'minTotal' => 'MIN_PARENT_QTY',
+			'maxTotal' => 'MAX_PARENT_QTY',
+		) as $rule => $code ) {
+			$limit = isset( $layout['grid'][ $rule ] ) ? (float) $layout['grid'][ $rule ] : 0.0;
+			if ( $limit > 0 && $units > 0 && ( 'minTotal' === $rule ? $units < $limit : $units > $limit ) ) {
+				$problems[] = array( 'id' => null ) + self::problem(
+					0,
+					$code,
+					'all',
+					array(
+						'limit'  => $limit,
+						'actual' => $units,
+					)
+				);
+			}
+		}
+		return array( 'answer' => array( 'problems' => $problems ) );
 	}
 
 	// ── What the store knows ────────────────────────────────────────────────
@@ -637,10 +735,13 @@ class Tack_Option_Grid {
 	 * cannot be one grid: a variation for "Any size" names no box, and the merchant's
 	 * shoppers choose that value in the theme's own form.
 	 *
-	 * @param WC_Product $product The variable product.
-	 * @return array{options: array, variants: array, variations: array<int, WC_Product_Variation>}|null
+	 * @param WC_Product      $product The variable product.
+	 * @param array<int, int> $in_cart Units in the cart by variation. One that is no longer
+	 *                                 shown but is in the cart comes back beside the grid's
+	 *                                 own: it uses stock and counts toward the price.
+	 * @return array{options: array, variants: array, variations: array<int, WC_Product_Variation>, beside: array, hidden: array<int, WC_Product_Variation>}|null
 	 */
-	private static function options_of( $product ) {
+	private static function options_of( $product, array $in_cart = array() ) {
 		$options = array();
 		$labels  = array();
 		foreach ( (array) $product->get_attributes() as $attribute ) {
@@ -676,18 +777,23 @@ class Tack_Option_Grid {
 		$hide_sold_out = 'yes' === get_option( 'woocommerce_hide_out_of_stock_items', 'no' );
 		$variants      = array();
 		$variations    = array();
+		$beside        = array();
+		$hidden        = array();
 		foreach ( $ids as $id ) {
 			$variation = wc_get_product( $id );
+			if ( ! $variation instanceof WC_Product_Variation ) {
+				continue;
+			}
 			// The theme's own form leaves these out too.
-			if ( ! $variation instanceof WC_Product_Variation || ! $variation->variation_is_visible()
-				|| ( $hide_sold_out && ! $variation->is_in_stock() ) || ! Tack_Widget::is_quotable( $variation, $product ) ) {
+			$shown = $variation->variation_is_visible() && ( ! $hide_sold_out || $variation->is_in_stock() ) && Tack_Widget::is_quotable( $variation, $product );
+			if ( ! $shown && empty( $in_cart[ $id ] ) ) {
 				continue;
 			}
 			$chosen = (array) $variation->get_attributes();
 			$values = array();
 			foreach ( array_keys( $options ) as $key ) {
 				$value = isset( $chosen[ $key ] ) ? (string) $chosen[ $key ] : '';
-				if ( '' === $value ) {
+				if ( '' === $value && $shown ) {
 					return null;
 				}
 				$values[] = self::value_text( isset( $labels[ $key ][ $value ] ) ? $labels[ $key ][ $value ] : $value );
@@ -701,6 +807,11 @@ class Tack_Option_Grid {
 			if ( '' !== $sku && strlen( $sku ) <= 128 ) {
 				$variant['sku'] = $sku;
 			}
+			if ( ! $shown ) {
+				$beside[]      = $variant;
+				$hidden[ $id ] = $variation;
+				continue;
+			}
 			$variants[]        = $variant;
 			$variations[ $id ] = $variation;
 		}
@@ -711,6 +822,8 @@ class Tack_Option_Grid {
 			'options'    => array_values( $options ),
 			'variants'   => $variants,
 			'variations' => $variations,
+			'beside'     => $beside,
+			'hidden'     => $hidden,
 		);
 	}
 
@@ -734,6 +847,16 @@ class Tack_Option_Grid {
 	private static function cut( $text, $max ) {
 		$text = trim( (string) $text );
 		return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $max ) : substr( $text, 0, $max );
+	}
+
+	/**
+	 * The buyer to price for, or '' when they get the store's own prices or none.
+	 *
+	 * @param WC_Product $product The product.
+	 * @return string
+	 */
+	private static function buyer_for( $product ) {
+		return self::prices_shown( $product ) ? Tack_Wholesale_Pricing::buyer_to_price() : '';
 	}
 
 	/**
@@ -825,12 +948,13 @@ class Tack_Option_Grid {
 	 * @param array<int, int>        $lines      Typed units.
 	 * @param array<int, WC_Product> $variations Variations of the product.
 	 * @param array<int, int>        $in_cart    Units already in the cart.
+	 * @param array<int, WC_Product> $hidden     Variations in the cart that are no longer shown.
 	 * @return array
 	 */
-	private static function store_problems( array $lines, array $variations, array $in_cart ) {
+	private static function store_problems( array $lines, array $variations, array $in_cart, array $hidden ) {
 		// Variations may share the parent's stock: every unit of it counts.
 		$needed = array();
-		foreach ( $variations as $id => $variation ) {
+		foreach ( $variations + $hidden as $id => $variation ) {
 			$holder            = (int) $variation->get_stock_managed_by_id();
 			$units             = ( isset( $lines[ $id ] ) ? $lines[ $id ] : 0 ) + ( isset( $in_cart[ $id ] ) ? $in_cart[ $id ] : 0 );
 			$needed[ $holder ] = ( isset( $needed[ $holder ] ) ? $needed[ $holder ] : 0 ) + $units;

@@ -205,8 +205,9 @@ agent and your site's address as referrer), answers go straight to TackQuote, an
 ([terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/)).
 
 21. **Size and color grid** (since 1.21.0) — `POST /storefront-pricing/option-grid`. **Off by default.**
-Sent when a shopper sees or fills in the grid. Sends the product's options, each variation's ID,
-name, SKU and quantities (typed, in cart), the currency and a signed-in customer's account email.
+Sent when a shopper opens or uses it: options, each variation's ID, name, SKU and
+quantities, the currency, a signed-in customer's email.
+A cart's account prices stay in its session for five minutes.
 
 This plugin sends data to no other external service.
 

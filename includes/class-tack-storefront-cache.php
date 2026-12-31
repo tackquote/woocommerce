@@ -90,9 +90,10 @@ class Tack_Storefront_Cache {
 		'quantity-breaks'    => 60,
 		'order-limits'       => 120,
 		'buyer-group'        => 120,
-		// 1.21.0: the size grid with a buyer's prices, and without any (a visitor's).
+		// 1.21.0: the size grid with a buyer's prices, and without any (a visitor's). Every
+		// visitor shares the second.
 		'option-grid'        => 60,
-		'option-grid-layout' => 300,
+		'option-grid-layout' => 1800,
 	);
 
 	/**

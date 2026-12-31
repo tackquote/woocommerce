@@ -109,6 +109,21 @@ class Tack_Wholesale_Pricing {
 	const CART_ROUTE_TRANSIENT = 'tack_quotes_cart_route';
 
 	/**
+	 * WooCommerce session key: the last cart TackQuote priced for this buyer, and which of
+	 * its products cost them something else than the store's price.
+	 *
+	 * @since 1.21.0
+	 */
+	const CART_SESSION_KEY = 'tack_quotes_account_prices';
+
+	/**
+	 * Seconds that answer still prices the very same cart when TackQuote cannot be asked.
+	 *
+	 * @since 1.21.0
+	 */
+	const CART_KEEP = 300;
+
+	/**
 	 * Interactive timeout, in seconds.
 	 *
 	 * A shop page must not hang on Tack being slow. Deliberately shorter than the
@@ -154,6 +169,43 @@ class Tack_Wholesale_Pricing {
 	 * @var array<string, true>
 	 */
 	private $breaks_rendered = array();
+
+	/**
+	 * This request's cart answers: unit prices by `sku|quantity`, or null when TackQuote could
+	 * not be asked. One cart is asked about once a request, however often it is calculated.
+	 *
+	 * @var array<string, array<string, float|null>|null>
+	 */
+	private $cart_answers = array();
+
+	/**
+	 * What the lines cost before and after this class priced them, by cart key.
+	 *
+	 * @var array<string, array{store: float, ours: float}>
+	 */
+	private $line_prices = array();
+
+	/**
+	 * Did the last resolve() fail to get an answer?
+	 *
+	 * @var bool
+	 */
+	private $resolve_failed = false;
+
+	/**
+	 * Was the cart priced in this request?
+	 *
+	 * @var bool
+	 */
+	private $calculated = false;
+
+	/**
+	 * The cart holds a product the buyer was shown an account price for, and that price could
+	 * not be confirmed: it now costs the store's.
+	 *
+	 * @var bool
+	 */
+	private $unconfirmed = false;
 
 	/**
 	 * API client.
@@ -211,6 +263,13 @@ class Tack_Wholesale_Pricing {
 	public function init() {
 		// The money. Priority 20, after WooCommerce settles its own sale prices.
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_cart_prices' ), 20 );
+
+		// 1.21.0: an account price that can no longer be confirmed stops the order. WooCommerce
+		// calculates the totals first on both checkouts: WC_Checkout::process_checkout() in
+		// update_session() before validate_checkout(), the Checkout block's process_order()
+		// before validate_cart() (WooCommerce 11.3.1). The Store API runs both hooks.
+		add_action( 'woocommerce_check_cart_items', array( $this, 'check_cart' ), 20 );
+		add_action( 'woocommerce_store_api_cart_errors', array( $this, 'store_api_cart_errors' ), 20 );
 
 		// The label.
 		add_filter( 'woocommerce_get_price_html', array( $this, 'filter_price_html' ), 20, 2 );
@@ -279,36 +338,229 @@ class Tack_Wholesale_Pricing {
 			return;
 		}
 
-		$prices = $this->cart_prices( $units );
-		if ( null === $prices ) {
-			$this->resolve( array_values( $wanted ) );
-		}
+		$prices            = $this->cart_answer( $units, array_values( $wanted ) );
+		$kept              = $this->kept();
+		$shown             = array();
+		$this->calculated  = true;
+		$this->unconfirmed = false;
 
-		foreach ( $contents as $item ) {
+		foreach ( $contents as $line => $item ) {
 			if ( empty( $item['data'] ) || ! method_exists( $item['data'], 'get_sku' ) || self::is_quote_line( $item ) ) {
 				continue;
 			}
 			$sku = (string) $item['data']->get_sku();
 			$qty = isset( $item['quantity'] ) ? (int) $item['quantity'] : 1;
-			if ( '' === $sku || $qty < 1 ) {
+			if ( '' === $sku || $qty < 1 || ! is_object( $item['data'] ) || ! method_exists( $item['data'], 'set_price' ) ) {
 				continue;
 			}
 
-			if ( null === $prices ) {
-				$unit = $this->unit_price( $sku, $qty );
-			} else {
-				$unit = isset( $prices[ $sku ] ) ? $prices[ $sku ] : null;
-			}
+			// The store's price of this line: what is on it, unless this class put it there.
+			$now   = (float) $item['data']->get_price();
+			$was   = isset( $this->line_prices[ $line ] ) ? $this->line_prices[ $line ] : null;
+			$ours  = null !== $was && abs( $now - $was['ours'] ) < 0.00001;
+			$store = $ours ? $was['store'] : $now;
+
+			$unit = isset( $prices[ $sku . '|' . $qty ] ) ? $prices[ $sku . '|' . $qty ] : null;
 			if ( null === $unit ) {
 				// No answer: the line keeps the store's own price. Never zeroed.
+				if ( $ours ) {
+					$item['data']->set_price( $store );
+				}
+				$this->unconfirmed = $this->unconfirmed || ( null === $prices && isset( $kept['shown'][ $sku ] ) );
 				continue;
 			}
 
-			$unit = self::charged_net( $unit, $item['data'], $sku );
-			if ( method_exists( $item['data'], 'set_price' ) ) {
-				$item['data']->set_price( Tack_Tax_Basis::entry_price( $unit, $item['data'], $qty ) );
+			$unit  = self::charged_net( $unit, $item['data'], $sku );
+			$entry = Tack_Tax_Basis::entry_price( $unit, $item['data'], $qty );
+			$item['data']->set_price( $entry );
+
+			$this->line_prices[ $line ] = array(
+				'store' => $store,
+				'ours'  => (float) $entry,
+			);
+			if ( abs( (float) $entry - $store ) >= 0.00005 ) {
+				$shown[ $sku ] = true;
 			}
 		}
+
+		if ( null !== $prices ) {
+			$kept['shown'] = $shown;
+			$this->keep( $kept );
+		}
+	}
+
+	/**
+	 * The unit price of every line of this cart by `sku|quantity`, or null when TackQuote could
+	 * not be asked and this very cart was not priced in the last CART_KEEP seconds.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @param array<string,int> $units Units in the cart by SKU.
+	 * @param array             $lines Each `{sku, quantity}` once.
+	 * @return array<string, float|null>|null
+	 */
+	private function cart_answer( array $units, array $lines ) {
+		$asked = array();
+		foreach ( $lines as $line ) {
+			$asked[] = $line['sku'] . '|' . $line['quantity'];
+		}
+		sort( $asked );
+		$key = md5( (string) wp_json_encode( array( self::store_currency(), $asked, array_sum( $units ) ) ) );
+		if ( array_key_exists( $key, $this->cart_answers ) ) {
+			return $this->cart_answers[ $key ];
+		}
+
+		$answer = $this->cart_prices( $units );
+		if ( null === $answer ) {
+			$answer = array();
+			foreach ( array_chunk( $lines, self::MAX_ITEMS_PER_REQUEST ) as $batch ) {
+				$answer += $this->resolve( $batch );
+				if ( $this->resolve_failed ) {
+					$answer = null;
+					break;
+				}
+			}
+		} elseif ( is_wp_error( $answer ) ) {
+			$answer = null;
+		} else {
+			$prices = $answer;
+			$answer = array();
+			foreach ( $lines as $line ) {
+				$answer[ $line['sku'] . '|' . $line['quantity'] ] = isset( $prices[ $line['sku'] ] ) ? $prices[ $line['sku'] ] : null;
+			}
+		}
+
+		$kept = $this->kept();
+		if ( null !== $answer ) {
+			$this->keep(
+				array(
+					'cart'   => $key,
+					'at'     => time(),
+					'prices' => $answer,
+				) + $kept
+			);
+		} elseif ( isset( $kept['cart'], $kept['at'], $kept['prices'] ) && $key === $kept['cart'] && time() - (int) $kept['at'] <= self::CART_KEEP ) {
+			$answer = $kept['prices'];
+		}
+		$this->cart_answers[ $key ] = $answer;
+		return $answer;
+	}
+
+	/**
+	 * What the session keeps for the buyer signed in now: `{cart, at, prices, shown}`.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @return array
+	 */
+	private function kept() {
+		$session = self::session();
+		$kept    = null !== $session ? $session->get( self::CART_SESSION_KEY ) : null;
+		return is_array( $kept ) && isset( $kept['buyer'] ) && $this->buyer_mark() === $kept['buyer'] ? $kept : array();
+	}
+
+	/**
+	 * Keep it, under this buyer.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @param array $kept See kept().
+	 */
+	private function keep( array $kept ) {
+		$session = self::session();
+		if ( null !== $session ) {
+			$session->set( self::CART_SESSION_KEY, array( 'buyer' => $this->buyer_mark() ) + $kept );
+		}
+	}
+
+	/**
+	 * Who the kept prices belong to: this buyer, on this TackQuote connection.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @return string
+	 */
+	private function buyer_mark() {
+		return wp_hash( strtolower( $this->buyer_email() ) . '|' . (string) get_option( 'tack_quotes_api_key', '' ) );
+	}
+
+	/**
+	 * WooCommerce's session, or null.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @return object|null
+	 */
+	private static function session() {
+		return function_exists( 'WC' ) && is_object( WC() ) && isset( WC()->session ) && is_object( WC()->session ) ? WC()->session : null;
+	}
+
+	/**
+	 * `woocommerce_check_cart_items` (cart, checkout, place order): stop an order whose
+	 * account prices could not be confirmed. A buyer who only saw the store's prices is
+	 * never stopped.
+	 *
+	 * @since 1.21.0
+	 */
+	public function check_cart() {
+		$notice = $this->unconfirmed_notice();
+		if ( null !== $notice && function_exists( 'wc_add_notice' ) ) {
+			if ( ! $notice['stops'] ) {
+				// Said: from here on the store's prices are what this buyer was shown.
+				$this->keep( array( 'shown' => array() ) + $this->kept() );
+				$this->unconfirmed = false;
+			}
+			wc_add_notice( $notice['text'], $notice['stops'] ? 'error' : 'notice' );
+		}
+	}
+
+	/**
+	 * `woocommerce_store_api_cart_errors` (the Cart and Checkout blocks): the same.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @param WP_Error $errors Errors of this cart.
+	 */
+	public function store_api_cart_errors( $errors ) {
+		$notice = $this->unconfirmed_notice();
+		if ( null !== $notice && $notice['stops'] && is_object( $errors ) && method_exists( $errors, 'add' ) ) {
+			$errors->add( 'tack_prices_unconfirmed', $notice['text'] );
+		}
+	}
+
+	/**
+	 * What to tell the buyer about account prices that could not be confirmed, or null.
+	 *
+	 * On the cart page they are looking at the store's prices, so it is only said there, and
+	 * the order may then go on at the prices they saw. Anywhere else it stops the order.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @return array{text: string, stops: bool}|null
+	 */
+	private function unconfirmed_notice() {
+		$kept = $this->should_apply() ? $this->kept() : array();
+		if ( empty( $kept['shown'] ) ) {
+			return null;
+		}
+		$cart = WC()->cart;
+		if ( ! $this->calculated && is_object( $cart ) && method_exists( $cart, 'calculate_totals' ) ) {
+			// The cart page and the checkout page check the cart before they calculate it.
+			$cart->calculate_totals();
+		}
+		if ( ! $this->unconfirmed ) {
+			return null;
+		}
+		if ( function_exists( 'is_cart' ) && is_cart() && ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return array(
+				'text'  => __( 'We could not confirm your account prices. This cart shows the store\'s prices.', 'tackquote' ),
+				'stops' => false,
+			);
+		}
+		return array(
+			'text'  => __( 'We could not confirm your account prices, so the order was not placed. Please review your cart.', 'tackquote' ),
+			'stops' => true,
+		);
 	}
 
 	/**
@@ -350,11 +602,10 @@ class Tack_Wholesale_Pricing {
 	 * @since 1.21.0
 	 *
 	 * @param array<string,int> $units Units in the cart by SKU.
-	 * @return array<string,float>|null Priced SKUs only; empty when TackQuote failed.
+	 * @return array<string,float>|WP_Error|null Priced SKUs only.
 	 */
 	private function cart_prices( array $units ) {
-		$known = (bool) get_transient( self::CART_ROUTE_TRANSIENT );
-		if ( ! $known && ! $this->client->supports( self::CART_CAPABILITY ) ) {
+		if ( ! self::prices_together( $this->client ) ) {
 			return null;
 		}
 		$body = array( 'items' => array() );
@@ -373,19 +624,13 @@ class Tack_Wholesale_Pricing {
 
 		$response = $this->client->request( 'POST', '/storefront-pricing/cart', $body, self::TIMEOUT );
 		if ( is_wp_error( $response ) ) {
-			$data = $response->get_error_data();
-			if ( is_array( $data ) && isset( $data['status'] ) && 404 === (int) $data['status'] ) {
-				// An older server than the list said.
-				delete_transient( self::CART_ROUTE_TRANSIENT );
-				$this->client->forget_capabilities();
+			if ( self::route_gone( $response, $this->client ) ) {
 				return null;
 			}
 			$this->log( 'storefront-pricing cart failed: ' . $response->get_error_message() );
-			return array();
+			return $response;
 		}
-		if ( ! $known ) {
-			set_transient( self::CART_ROUTE_TRANSIENT, 1, DAY_IN_SECONDS );
-		}
+		self::remember_prices_together();
 
 		$out = array();
 		foreach ( isset( $response['items'] ) && is_array( $response['items'] ) ? $response['items'] : array() as $line ) {
@@ -395,6 +640,51 @@ class Tack_Wholesale_Pricing {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Does TackQuote price a cart as one order here? The cart and the size grid both decide
+	 * with this, so they can never price the same boxes two ways.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @param Tack_Api_Client $client API client.
+	 * @return bool
+	 */
+	public static function prices_together( $client ) {
+		return (bool) get_transient( self::CART_ROUTE_TRANSIENT ) || $client->supports( self::CART_CAPABILITY );
+	}
+
+	/**
+	 * Is this TackQuote older than its ping said? Then forget what it can do, so that the
+	 * next question is asked the way it understands.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @param WP_Error        $error  What a route that prices options together answered.
+	 * @param Tack_Api_Client $client API client.
+	 * @return bool
+	 */
+	public static function route_gone( $error, $client ) {
+		$data = $error->get_error_data();
+		if ( ! is_array( $data ) || ! isset( $data['status'] ) || 404 !== (int) $data['status'] ) {
+			return false;
+		}
+		delete_transient( self::CART_ROUTE_TRANSIENT );
+		$client->forget_capabilities();
+		return true;
+	}
+
+	/**
+	 * TackQuote answered a route that prices options together: remember it for a day, also
+	 * while its ping fails.
+	 *
+	 * @since 1.21.0
+	 */
+	public static function remember_prices_together() {
+		if ( ! get_transient( self::CART_ROUTE_TRANSIENT ) ) {
+			set_transient( self::CART_ROUTE_TRANSIENT, 1, DAY_IN_SECONDS );
+		}
 	}
 
 	/**
@@ -596,6 +886,7 @@ class Tack_Wholesale_Pricing {
 	 * @return array<string, float|null> Keyed `sku|quantity`.
 	 */
 	public function resolve( array $items ) {
+		$this->resolve_failed = false;
 		if ( empty( $items ) ) {
 			return array();
 		}
@@ -615,6 +906,12 @@ class Tack_Wholesale_Pricing {
 		$email = $this->buyer_email();
 		if ( '' !== $email ) {
 			$body['buyerEmail'] = $email;
+		}
+		// 1.21.0: a price in another currency comes back null, so the store's price stands, as
+		// in the cart. Only to a server that takes the field; an older one refuses the request.
+		$currency = self::store_currency();
+		if ( '' !== $currency && self::prices_together( $this->client ) ) {
+			$body['currency'] = $currency;
 		}
 
 		/*
@@ -642,6 +939,7 @@ class Tack_Wholesale_Pricing {
 			 * where the plugin's other failures already go.
 			 */
 			$this->log( 'storefront-pricing resolve failed: ' . $response->get_error_message() );
+			$this->resolve_failed = true;
 			return array();
 		}
 

@@ -127,7 +127,7 @@ function checked( $a, $b = true, $echo = true ) { return (string) $a === (string
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
 function sanitize_text_field( $t ) { return trim( (string) $t ); }
 function esc_attr__( $t, $d = null ) { return esc_attr( __( $t, $d ) ); }
-function wc_add_notice( $msg, $type = 'success' ) { $GLOBALS['TACK_NOTICES'][] = $msg; }
+function wc_add_notice( $msg, $type = 'success' ) { $GLOBALS['TACK_NOTICES'][] = $msg; $GLOBALS['TACK_NOTICE_TYPE'] = $type; }
 
 class TackStubRoles {
 	public function get_names() { return array( 'administrator' => 'Administrator', 'customer' => 'Customer', 'wholesale' => 'Wholesale' ); }
@@ -334,6 +334,15 @@ if ( ! class_exists( 'WP_Error' ) ) {
 			$this->code    = $code;
 			$this->message = $message;
 			$this->data    = $data;
+		}
+
+		/**
+		 * @param string $code    Error code.
+		 * @param string $message Error message.
+		 */
+		public function add( $code, $message ) {
+			$this->code    = $code;
+			$this->message = $message;
 		}
 
 		/**
@@ -598,7 +607,7 @@ if ( ! function_exists( 'WC' ) ) {
 	 */
 	function WC() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
 		$wc       = new Tack_Stub_WC();
-		$wc->cart = new Tack_Stub_Cart( $GLOBALS['TACK_CART_LINES'] );
+		$wc->cart = isset( $GLOBALS['TACK_WC_CART'] ) ? $GLOBALS['TACK_WC_CART'] : new Tack_Stub_Cart( $GLOBALS['TACK_CART_LINES'] );
 		// W1-forms: the customer and session the tax-exemption tests read.
 		$wc->customer = isset( $GLOBALS['TACK_WC_CUSTOMER'] ) ? $GLOBALS['TACK_WC_CUSTOMER'] : null;
 		$wc->session  = isset( $GLOBALS['TACK_WC_SESSION'] ) ? $GLOBALS['TACK_WC_SESSION'] : null;

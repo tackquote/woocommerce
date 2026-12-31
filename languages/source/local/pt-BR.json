@@ -185,5 +185,7 @@
   "woo.my_quotes.state_declined": "Recusado",
   "woo.my_quotes.state_expired": "Expirado",
   "woo.my_quotes.state_withdrawn": "Retirado",
-  "woo.grid.too_many": "Preencha no máximo {count} opções por vez."
+  "woo.grid.too_many": "Preencha no máximo {count} opções por vez.",
+  "woo.pricing.unconfirmed_shown": "Não foi possível confirmar os preços da sua conta. Este carrinho mostra os preços da loja.",
+  "woo.pricing.unconfirmed_stopped": "Não foi possível confirmar os preços da sua conta, por isso o pedido não foi feito. Revise seu carrinho."
 }

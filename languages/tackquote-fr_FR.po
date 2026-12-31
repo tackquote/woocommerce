@@ -1326,6 +1326,16 @@ msgstr "Prix par quantité pour votre compte"
 msgid "We could not check these items right now. Please try again."
 msgstr "Impossible de vérifier ces articles pour le moment. Veuillez réessayer."
 
+#. catalogue: woo.pricing.unconfirmed_stopped
+#. plugin catalogue (languages/source/local), pending native review
+msgid "We could not confirm your account prices, so the order was not placed. Please review your cart."
+msgstr "Nous n'avons pas pu confirmer les prix de votre compte ; la commande n'a donc pas été passée. Veuillez vérifier votre panier."
+
+#. catalogue: woo.pricing.unconfirmed_shown
+#. plugin catalogue (languages/source/local), pending native review
+msgid "We could not confirm your account prices. This cart shows the store's prices."
+msgstr "Nous n'avons pas pu confirmer les prix de votre compte. Ce panier affiche les prix de la boutique."
+
 #. catalogue: tackquote.widget.grid_cart_unsure
 #. machine-translated, pending native review
 msgid "We could not confirm your cart. Check it before you add these again."

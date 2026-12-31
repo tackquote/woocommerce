@@ -185,5 +185,7 @@
   "woo.my_quotes.state_declined": "Refusé",
   "woo.my_quotes.state_expired": "Expiré",
   "woo.my_quotes.state_withdrawn": "Retiré",
-  "woo.grid.too_many": "Remplissez au maximum {count} options à la fois."
+  "woo.grid.too_many": "Remplissez au maximum {count} options à la fois.",
+  "woo.pricing.unconfirmed_shown": "Nous n'avons pas pu confirmer les prix de votre compte. Ce panier affiche les prix de la boutique.",
+  "woo.pricing.unconfirmed_stopped": "Nous n'avons pas pu confirmer les prix de votre compte ; la commande n'a donc pas été passée. Veuillez vérifier votre panier."
 }

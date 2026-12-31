@@ -185,5 +185,7 @@
   "woo.my_quotes.state_declined": "辞退済み",
   "woo.my_quotes.state_expired": "期限切れ",
   "woo.my_quotes.state_withdrawn": "取り下げ",
-  "woo.grid.too_many": "一度に入力できるオプションは{count}件までです。"
+  "woo.grid.too_many": "一度に入力できるオプションは{count}件までです。",
+  "woo.pricing.unconfirmed_shown": "アカウント価格を確認できませんでした。このカートにはストアの価格が表示されています。",
+  "woo.pricing.unconfirmed_stopped": "アカウント価格を確認できなかったため、注文は確定していません。カートをご確認ください。"
 }

@@ -185,5 +185,7 @@
   "woo.my_quotes.state_declined": "Rifiutato",
   "woo.my_quotes.state_expired": "Scaduto",
   "woo.my_quotes.state_withdrawn": "Ritirato",
-  "woo.grid.too_many": "Compili al massimo {count} opzioni alla volta."
+  "woo.grid.too_many": "Compili al massimo {count} opzioni alla volta.",
+  "woo.pricing.unconfirmed_shown": "Non è stato possibile confermare i prezzi del Suo account. Questo carrello mostra i prezzi del negozio.",
+  "woo.pricing.unconfirmed_stopped": "Non è stato possibile confermare i prezzi del Suo account, quindi l'ordine non è stato effettuato. Controlli il carrello."
 }

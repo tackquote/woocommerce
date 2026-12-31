@@ -196,8 +196,35 @@ class Tack_Api_Client {
 				$headers = array_merge( (array) $headers, array( 'X-TackQuote-Store-Profile' => self::store_profile_header() ) );
 			}
 		}
-		return $this->send( $method, $path, $body, $timeout, $headers, $key );
+		$waits = null !== $timeout && (int) $timeout <= self::INTERACTIVE_TIMEOUT
+			&& ( 'GET' === $method || 0 === strpos( $path, '/storefront-pricing/' ) );
+		if ( $waits && is_array( self::$no_answer ) && time() - self::$no_answer['at'] < self::NO_ANSWER_KEEP ) {
+			return self::$no_answer['error'];
+		}
+		$result = $this->send( $method, $path, $body, $timeout, $headers, $key );
+		if ( $waits ) {
+			// An answer with a status, a refusal too, means TackQuote was reached.
+			self::$no_answer = is_wp_error( $result ) && 0 === self::status_of( $result ) ? array(
+				'at'    => time(),
+				'error' => $result,
+			) : null;
+		}
+		return $result;
 	}
+
+	/**
+	 * Set when a lookup a visitor was waiting on got no answer at all: `{at, error}`. The
+	 * page's other lookups then fail at once, so one page waits once and not for each of
+	 * them. For this PHP request only; anything that SENDS something is always tried.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @var array{at: int, error: WP_Error}|null
+	 */
+	public static $no_answer = null;
+
+	/** Seconds the above holds, for a long-running process (WP-CLI, cron). */
+	const NO_ANSWER_KEEP = 30;
 
 	/** The authenticated ping route. */
 	const PING_PATH = '/integrations/woocommerce/ping';
