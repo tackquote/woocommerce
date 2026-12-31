@@ -489,9 +489,9 @@ class Tack_Option_Grid {
 		$answer = $this->ask( $options, $email, $lines, $in_cart['priced'] );
 		if ( is_wp_error( $answer ) ) {
 			self::log( 'option grid check failed: ' . $answer->get_error_message() );
-			if ( '' !== $email ) {
-				return null;
-			}
+			// The cart keeps the store's price while TackQuote cannot be asked
+			// (Tack_Wholesale_Pricing::cart_prices()), so that is the price shown, to a
+			// signed-in buyer too.
 			$answer = array();
 		}
 		if ( isset( $answer['status'] ) && 'none' === $answer['status'] ) {

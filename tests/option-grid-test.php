@@ -330,7 +330,14 @@ check( 'OG: ...an open grid still answers a visitor from the store', 60.0 === $o
 
 // ── Signed-in buyers: the grid's number is the cart's ───────────────────────
 tack_test_set_logged_in( true, 'buyer@trade-customer.test' );
-check( 'OG: ...but claims no price for a signed-in buyer', null === $og_grid->evaluate( $og_shirt, array( 7001 => 3 ) ) );
+$og_api->answers['/storefront-pricing/cart'] = $og_api->answers['/storefront-pricing/option-grid'];
+$og_eval  = $og_grid->evaluate( $og_shirt, array( 7001 => 3 ) );
+$og_after = new Tack_OG_Cart();
+$og_after->lines = array( 'a' => $og_line( 7001, 3 ) );
+$og_after->lines['a']['data']->price = 12.0;
+( new Tack_Wholesale_Pricing( $og_api ) )->apply_cart_prices( $og_after );
+check( 'OG: ...and a signed-in buyer: the cart keeps the store\'s price, and the grid shows that same price', 12.0 === $og_after->lines['a']['data']->get_price() && 12.0 === $og_eval['lines'][0]['unitPrice'] && 36.0 === $og_eval['total'], wp_json_encode( $og_eval ) );
+check( 'OG: ...while no grid is drawn for them either', null === $og_grid->describe( $og_shirt ) );
 $og_api->answers = array();
 $og_got          = $og_grid->describe( $og_shirt );
 check( 'OG: a signed-in buyer sees their own price', 'account' === $og_got['prices'] && 10.0 === tack_og_cell( $og_got, '7001' )['unitPrice'] );
