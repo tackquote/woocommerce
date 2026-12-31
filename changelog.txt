@@ -13,7 +13,6 @@ Released 2027-01-01.
 * Changed: when TackQuote does not answer, a cart keeps the account prices it had in the last five minutes for the same quantities. If the buyer was shown an account price and it can no longer be confirmed, the order stops with a notice to review the cart. A buyer who saw the store's prices all along can order. After one lookup gets no answer, the other lookups of that request do not wait.
 * Changed: listing prices are asked in the store's currency (server with `cart_option_prices`). A price in another currency is not shown.
 * Changed: quick order adds all its lines before the cart is calculated, so TackQuote is asked for prices once instead of once per line.
-* Fixed: a notice about the cart (an order limit, or a price that could not be confirmed) did not always show on the Cart block. It shows now.
 
 = 1.20.3 =
 Released 2026-12-31.
