@@ -505,7 +505,8 @@ $og_buy  = function ( $qty, $place = 'checkout', $sku = 'TEE-S' ) use ( $og_two,
 	$pricing->check_cart();
 	$errors = new WP_Error();
 	$pricing->store_api_cart_errors( $errors );
-	$GLOBALS['TACK_IS_CART'] = false;
+	$GLOBALS['TACK_IS_CART']  = false;
+	$GLOBALS['TACK_OG_BLOCK'] = array( $pricing->say_above_cart_block( '<cart>' ), $pricing->say_above_cart_block( '<cart>' ) );
 	return array(
 		'price' => $cart->lines['a']['data']->get_price(),
 		'said'  => $GLOBALS['TACK_NOTICE_TYPE'],
@@ -533,8 +534,12 @@ $og_kept['at'] = time() - Tack_Wholesale_Pricing::CART_KEEP - 1;
 $GLOBALS['TACK_WC_SESSION']->set( Tack_Wholesale_Pricing::CART_SESSION_KEY, $og_kept );
 $og_got = $og_buy( 2 );
 check( 'cart: ...and not after five minutes: stopped', 12.0 === $og_got['price'] && 'error' === $og_got['said'] );
+check( 'cart block: the sentence that stops an order is not printed above it as well', array( '<cart>', '<cart>' ) === $GLOBALS['TACK_OG_BLOCK'] );
 $og_got = $og_buy( 2, 'cart' );
 check( 'cart: the cart page says that it shows the store\'s prices, and stops nothing', 'notice' === $og_got['said'] && '' === (string) $og_got['api'], wp_json_encode( $og_got ) );
+check( 'cart block: it says the same above the block, once', 1 === preg_match( '~^<notice>We could not confirm.+store.s prices\.</notice><cart>$~', $GLOBALS['TACK_OG_BLOCK'][0] ) && '<cart>' === $GLOBALS['TACK_OG_BLOCK'][1], wp_json_encode( $GLOBALS['TACK_OG_BLOCK'] ) );
+( new Tack_Wholesale_Pricing( $og_api ) )->init();
+check( 'cart block: the sentence is hooked to the Cart block', tack_parity_hooked( 'render_block_woocommerce/cart', 20 ) );
 check( 'cart: ...and then the order goes through at the prices the buyer saw', array( 'price' => 12.0, 'said' => '', 'api' => '', 'times' => 1 ) == $og_buy( 2 ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- no code is null or ''.
 $GLOBALS['TACK_WC_SESSION'] = new Tack_Stub_Session();
 unset( $og_api->answers['/storefront-pricing/cart'] );

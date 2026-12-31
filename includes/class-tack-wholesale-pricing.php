@@ -208,6 +208,13 @@ class Tack_Wholesale_Pricing {
 	private $unconfirmed = false;
 
 	/**
+	 * What check_cart() said on the cart page, for the Cart block to show.
+	 *
+	 * @var string
+	 */
+	private $said = '';
+
+	/**
 	 * API client.
 	 *
 	 * @var Tack_Api_Client
@@ -270,6 +277,7 @@ class Tack_Wholesale_Pricing {
 		// before validate_cart() (WooCommerce 11.3.1). The Store API runs both hooks.
 		add_action( 'woocommerce_check_cart_items', array( $this, 'check_cart' ), 20 );
 		add_action( 'woocommerce_store_api_cart_errors', array( $this, 'store_api_cart_errors' ), 20 );
+		add_filter( 'render_block_woocommerce/cart', array( $this, 'say_above_cart_block' ), 20 );
 
 		// The label.
 		add_filter( 'woocommerce_get_price_html', array( $this, 'filter_price_html' ), 20, 2 );
@@ -509,6 +517,7 @@ class Tack_Wholesale_Pricing {
 				// Said: from here on the store's prices are what this buyer was shown.
 				$this->keep( array( 'shown' => array() ) + $this->kept() );
 				$this->unconfirmed = false;
+				$this->said        = $notice['text'];
 			}
 			wc_add_notice( $notice['text'], $notice['stops'] ? 'error' : 'notice' );
 		}
@@ -526,6 +535,23 @@ class Tack_Wholesale_Pricing {
 		if ( null !== $notice && $notice['stops'] && is_object( $errors ) && method_exists( $errors, 'add' ) ) {
 			$errors->add( 'tack_prices_unconfirmed', $notice['text'] );
 		}
+	}
+
+	/**
+	 * `render_block_woocommerce/cart`: the sentence of check_cart(), above the Cart block.
+	 * The block checks the cart while it is rendered and throws away the notices added then
+	 * (Hydration::cache_store_notices(), WooCommerce 11.3.1), so the price would change
+	 * without a word.
+	 *
+	 * @since 1.21.0
+	 *
+	 * @param string $content Rendered block.
+	 * @return string
+	 */
+	public function say_above_cart_block( $content ) {
+		$said       = $this->said;
+		$this->said = '';
+		return '' === $said || ! function_exists( 'wc_print_notice' ) ? $content : wc_print_notice( $said, 'notice', array(), true ) . $content;
 	}
 
 	/**

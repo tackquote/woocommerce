@@ -127,6 +127,7 @@ function checked( $a, $b = true, $echo = true ) { return (string) $a === (string
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
 function sanitize_text_field( $t ) { return trim( (string) $t ); }
 function esc_attr__( $t, $d = null ) { return esc_attr( __( $t, $d ) ); }
+function wc_print_notice( $msg, $type = 'success', $data = array(), $return = false ) { return "<$type>$msg</$type>"; }
 function wc_add_notice( $msg, $type = 'success' ) { $GLOBALS['TACK_NOTICES'][] = $msg; $GLOBALS['TACK_NOTICE_TYPE'] = $type; }
 
 class TackStubRoles {
