@@ -629,6 +629,31 @@ if ( ! class_exists( 'Tack_Stub_Cart' ) ) {
 		}
 
 		/**
+		 * Adds a line, or refuses an id listed in TACK_CART_REFUSE with that notice.
+		 *
+		 * @param int   $product_id   Product.
+		 * @param int   $quantity     Units.
+		 * @param int   $variation_id Variation.
+		 * @param array $variation    Attributes.
+		 * @return string|false
+		 */
+		public function add_to_cart( $product_id, $quantity = 1, $variation_id = 0, $variation = array() ) {
+			unset( $variation );
+			if ( isset( $GLOBALS['TACK_CART_REFUSE'][ $variation_id ] ) ) {
+				$GLOBALS['TACK_WC_NOTICES']['error'][] = array( 'notice' => $GLOBALS['TACK_CART_REFUSE'][ $variation_id ] );
+				return false;
+			}
+			$key                                = 'add' . $product_id . '-' . $variation_id;
+			$GLOBALS['TACK_CART_LINES'][ $key ] = array(
+				'product_id'   => $product_id,
+				'variation_id' => $variation_id,
+				'quantity'     => $quantity,
+				'data'         => wc_get_product( $variation_id ? $variation_id : $product_id ),
+			);
+			return $key;
+		}
+
+		/**
 		 * Records the removal the way `Tack_Catalog_Mode::check_cart()` relies on it:
 		 * the line is gone from THIS cart and from the shared fixture.
 		 *

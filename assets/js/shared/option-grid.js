@@ -422,7 +422,7 @@
     '.tq-og .tq-og__fix{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;font-size:.9375em}',
     '.tq-og .tq-og__fix[hidden]{display:none}',
     '.tq-og__fix button{color:var(--tq-color,inherit)}',
-    '#tack-fab.tq-og-aside,.tack-quote-list-widget.tq-og-aside{opacity:0;visibility:hidden;pointer-events:none}',
+    '.tack-quote-list-widget.tq-og-aside,#tack-fab.tq-og-aside{opacity:0;visibility:hidden;pointer-events:none}',
     '.tq-og__say{margin-top:12px;font-size:.9375em}',
     '.tq-og__say:empty{display:none}',
     '.tq-og__say a{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:8px;color:inherit;font-weight:600;text-decoration:underline}',

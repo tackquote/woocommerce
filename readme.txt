@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.20.3
+Stable tag: 1.21.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,9 +13,9 @@ Add Request a Quote and a quote list to WooCommerce, with B2B wholesale prices, 
 
 == Description ==
 
-**TackQuote: Request a Quote & B2B Wholesale for WooCommerce** adds Request a Quote and Add to Quote buttons, a quote list and a quote page to your store, so trade buyers can ask for a price on the exact products and quantities they need instead of checking out. Approved wholesale customers see their own prices, volume tables and order limits, can apply for net terms and pay with a purchase order, and pay an accepted quote at your normal checkout at the quoted prices. Quotes are managed in your TackQuote account (a free plan is available).
+**TackQuote: Request a Quote & B2B Wholesale for WooCommerce** adds Request a Quote and Add to Quote buttons, a quote list and a quote page to your store, so trade buyers can ask for a price on what they need instead of checking out. Approved wholesale customers see their own prices, volume tables and order limits, can apply for net terms and pay with a purchase order, and pay an accepted quote at your normal checkout at the quoted prices. Quotes are managed in your TackQuote account (a free plan is available).
 
-Setup is one button: press **Connect with TackQuote**, sign in or create an account, and approve. Pasting an API key still works.
+Setup: press **Connect with TackQuote**, sign in or create an account, and approve. Or paste an API key.
 
 [Learn more about the WooCommerce integration](https://tackquote.com/integrations/woocommerce) &middot; [Create a free TackQuote account](https://app.tackquote.com/register)
 
@@ -24,16 +24,15 @@ Setup is one button: press **Connect with TackQuote**, sign in or create an acco
 * **Add to Quote** and **Request a Quote** buttons on product pages, product cards and the cart.
 * A floating **quote list** with **Checkout as Quote**, a **quote page** with target prices, and **your own quote request form** designed in TackQuote.
 * **Quick order** by SKU, to the cart or the quote list.
+* **Size and color grid**: a quantity for each option, all added at once.
 * **Quote-only mode** for the whole store, signed-out visitors, chosen roles or all but approved wholesale accounts, or per product.
 * **B2B pricing** (account prices, volume tables), **order limits**, a **buyer-group badge** and **tax-exempt buyers**.
 * Per buyer group: hidden **product categories**, free or discounted **shipping**, an optional **WordPress role**.
 * **Wholesale** and **net-terms application forms**, and a **Net terms** payment method with an optional PO number.
 * **Accepted quote checkout** at the quoted prices.
-* Optional one-way **order sync**, off by default and queued so it never runs inside checkout; with one more approval, TackQuote's **catalogue and order sync** through a WooCommerce REST API key.
+* Optional one-way **order sync**, off by default, never run inside checkout; with one more approval, TackQuote's **catalogue and order sync** through a WooCommerce REST API key.
 * **TackQuote inside WooCommerce admin**, each person signed in as themselves.
 * Works with **HPOS**, the Cart and Checkout blocks, and block and classic themes. Storefront text in English and seven more languages.
-
-The FAQ lists exactly what the plugin sends and stores.
 
 = What it does not do =
 
@@ -46,8 +45,8 @@ Source code: [github.com/tackquote/woocommerce](https://github.com/tackquote/woo
 == External services ==
 
 This plugin connects to the TackQuote API, a third-party B2B quoting service operated by
-TackQuote, to send quote requests that shoppers submit on your store and — only if you
-switch it on — to send data about orders placed in your store.
+TackQuote, to send quote requests that shoppers submit on your store and, only if you
+switch it on, data about orders placed in your store.
 
 The service is required for the plugin to work. Nothing is sent anywhere
 until you enter an API key or press **Connect with TackQuote**.
@@ -89,7 +88,7 @@ its name, SKU, product and variation IDs, quantities, totals, taxes and item met
 numbers, no card details and no gateway credentials are ever sent. The FAQ lists every field.
 
 5. **B2B pricing, order limits and buyer group** — `POST /storefront-pricing/resolve` (cart
-prices), `GET /storefront/v1/wholesale-price`, `GET /storefront/v1/quantity-breaks`,
+prices; since 1.21.0 `/storefront-pricing/cart`), `GET /storefront/v1/wholesale-price`, `GET /storefront/v1/quantity-breaks`,
 `GET /storefront/v1/order-limits` and `GET /storefront/v1/buyer-group`, falling back to
 `/storefront-b2b/order-limits` and `/storefront-b2b/buyer-group` on older servers. Only when the merchant has switched on B2B pricing,
 order limits, the buyer-group badge, any buyer-group rule or tax-exempt buyers. Sent while
@@ -205,6 +204,10 @@ your WordPress user ID. While TackQuote holds none, `POST …/seed` sends the fi
 agent and your site's address as referrer), answers go straight to TackQuote, and the page uses Cloudflare Turnstile
 ([terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/)).
 
+21. **Size and color grid** (since 1.21.0) — `POST /storefront-pricing/option-grid`. **Off by default.**
+Sent when a shopper sees or fills in the grid. Sends the product's options, each variation's ID,
+name, SKU and quantities (typed, in cart), the currency and a signed-in customer's account email.
+
 This plugin sends data to no other external service.
 
 The TackQuote service is provided by TackQuote. By using this plugin you agree to their
@@ -239,11 +242,11 @@ create quotes without sending data to the TackQuote API.
 
 == Privacy ==
 
-This plugin sends data to TackQuote, a third-party service, over HTTPS. It sends nothing anywhere else, and it never sends payment card data.
+This plugin sends data to TackQuote, a third-party service, over HTTPS. It sends nothing anywhere else, and never payment card data.
 
 = Where data is sent =
 
-To the TackQuote API base URL set under **TackQuote → Settings → Connection → Advanced**: `https://api.tackquote.com/v1` unless your TackQuote support contact gave you another one. **External services** above lists every call, when it is made and what it sends. The B2B features and order sync call TackQuote only when switched on.
+To the TackQuote API base URL set under **TackQuote → Settings → Connection → Advanced**: `https://api.tackquote.com/v1` unless TackQuote support gave you another. **External services** above lists every call, when it is made and what it sends.
 
 = The full lists =
 
@@ -254,10 +257,10 @@ Every field the plugin sends, and everything it stores on your site and deletes 
 Order sync sends personal data about your customers to TackQuote, which makes
 TackQuote a processor acting on your instructions. That is why it ships switched
 **off**. Before you
-enable it, satisfy yourself that you have a lawful basis and, where required, a data
-processing agreement in place with TackQuote. Your own privacy policy should name
-TackQuote as a recipient; the plugin adds suggested wording to
-**Settings → Privacy → Policy guide**, listing the same fields, for you to review and adapt.
+enable it, make sure you have a lawful basis and, where required, a data
+processing agreement in place with TackQuote. Your privacy policy should name
+TackQuote as a recipient; the plugin suggests wording in
+**Settings → Privacy → Policy guide**, listing the same fields.
 
 == Frequently Asked Questions ==
 
@@ -300,6 +303,10 @@ So shoppers can add multiple products before requesting one combined quote. Use 
 = Can shoppers start a quote from the shop page or the cart? =
 
 Yes, since 1.10.0. Both switch on the first time the store connects to TackQuote (the connection test passes), unless you had already saved them off; a store that was connected before keeps its settings. Switch either off or on under **TackQuote → Settings → Storefront**. "Product cards" adds "Add to Quote" to every simple product in the shop, category and search lists and (since 1.12.0) in product grids built with blocks, such as a Product Collection on your home page or related products; variable, grouped and external products link to their page instead, because a card cannot say which variation is wanted. "Cart page" adds "Request a quote for your cart" under Proceed to checkout on the classic cart, and (since 1.12.0) inside the Cart block, below the totals and above Proceed to checkout. It copies the cart into the quote list and leaves the WooCommerce cart as it was.
+
+= Can buyers order several sizes and colors at once? =
+
+Yes, since 1.21.0. Switch on "Size and color grid" under TackQuote → Settings → Storefront. A product with options then shows one box for each option, in the order you gave them. Shoppers type the quantities they want and add everything to the cart, or to the quote list, in one step. Visitors see your store's prices (you can hide them), signed-in customers their own. Your stock, minimums and steps apply, and TackQuote's quantity rules too. To leave the grid off one product, tick "No size grid" in its product data. The grid needs the quote buttons switched on. It does not show for products with an option left at "Any", products sold individually, or more than 500 options.
 
 = Is there a quick order form? =
 
@@ -421,7 +428,9 @@ Since 1.16.0, "Deactivate" on Plugins may ask, optionally, why you are deactivat
 * Since 1.16.0: `tack_quotes_deactivation_feedback_<user id>` — a transient holding the answer to the optional deactivation question (reason, note, whether you would like help) readable for at most two minutes, and only by the deactivation "Send and deactivate" leads to (it carries a random token); deleted when read.
 * Since 1.17.0: `tack_quotes_general_forms` — a transient holding your TackQuote General forms list (id, name, link) for the block picker and the Forms tab, for at most five minutes; `tack_quotes_general_forms_workspaces` — an option naming the TackQuote workspace(s) the last list read returned, so a saved form is shown only from this store's own workspace; `tack_quotes_general_forms_forced` — a transient, kept 30 seconds, recording that someone who cannot manage the store last asked for a fresh list.
 
-* User meta `_tack_known_email` (a copy of the account email), `_tack_email_unverified`, `_tack_mirrored_roles`, `_tack_role_mirror_checked`, `_tack_wholesale_applied` (when a wholesale application sent from the store was answered "pending"); product meta `_tackquote_quote_only`. Tools → Export/Erase Personal Data covers the user meta, and WooCommerce's order export covers the order meta above. Erasure deletes only the purchase-order number, and only when WooCommerce's "Remove personal data from orders on request" is on; the quote reference, quote number and net terms are business records and stay.
+* Since 1.21.0: the size grid's settings `tack_quotes_enable_option_grid` and `tack_quotes_option_grid_visitor_prices`; transients `tack_quotes_cart_route` (one day: TackQuote prices whole carts) and `tack_og_*` (rate limits, as `tack_qo_*`).
+
+* User meta `_tack_known_email` (a copy of the account email), `_tack_email_unverified`, `_tack_mirrored_roles`, `_tack_role_mirror_checked`, `_tack_wholesale_applied` (when a wholesale application sent from the store was answered "pending"); product meta `_tackquote_quote_only` and `_tackquote_option_grid_off`. Tools → Export/Erase Personal Data covers the user meta, and WooCommerce's order export covers the order meta above. Erasure deletes only the purchase-order number, and only when WooCommerce's "Remove personal data from orders on request" is on; the quote reference, quote number and net terms are business records and stay.
 
 Deleting the plugin removes every option above, the fixed-name transients (and the site transient), the `tack_sfc_*` storefront cache transients, the user meta, the product meta, queued order-sync jobs and the `tackquote_refresh_standing` schedule, on every site of a multisite network. It also deletes the WooCommerce REST API key approved for TackQuote, but only when TackQuote confirms it let go of that key and the key still has the name WooCommerce gave it; otherwise the key stays under WooCommerce → Settings → Advanced → REST API for you to revoke. Kept on purpose: `_tack_email_unverified` (no personal data; deleting it would trust a self-changed email again), the rate-limit counters (they expire within ten minutes and have no fixed name), and order meta (orders are financial records).
 
@@ -445,6 +454,12 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 16. With an accent colour set, the quote buttons blend into Twenty Twenty-Four.
 
 == Changelog ==
+
+= 1.21.0 =
+Released 2026-12-31. Full notes are in `changelog.txt`.
+
+* New: a size and color grid on products with options. Shoppers type a quantity for each option, then add everything to the cart or ask for a quote at once. Off by default: TackQuote → Settings → Storefront.
+* Different options of one product now count together toward TackQuote quantity discounts in the cart, as they do on a quote.
 
 = 1.20.3 =
 Released 2026-12-31. Full notes are in `changelog.txt`.
@@ -505,6 +520,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.21.0 =
+Adds an optional size and color grid. With B2B pricing on, different options of one product count together toward quantity discounts.
 
 = 1.20.3 =
 Net terms work at checkout for buyers with no credit limit, and translations read better. Nothing else changes.

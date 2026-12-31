@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: bin/build-translations.php\n"
 "X-Domain: tackquote\n"
-"X-TackQuote-Catalogue: 90f527215a5770fec83325b3feab418e85823fd0\n"
+"X-TackQuote-Catalogue: a922a881b94a109b0e67b6be94a450ecbf7cb13a\n"
 
 #. catalogue: woo.rules.quote_only
 #. plugin catalogue (languages/source/local), pending native review
@@ -128,6 +128,11 @@ msgstr "Ajouter %s au devis"
 msgid "Add a row"
 msgstr "Ajouter une ligne"
 
+#. catalogue: tackquote.widget.grid_add_all
+#. machine-translated, pending native review
+msgid "Add all to cart"
+msgstr "Tout ajouter au panier"
+
 #. catalogue: tackquote.quote.add_button
 msgid "Add to Quote"
 msgstr "Ajouter au devis"
@@ -137,10 +142,25 @@ msgstr "Ajouter au devis"
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
+#. catalogue: tackquote.widget.grid_added
+#. machine-translated, pending native review
+msgid "Added to your cart: {options}."
+msgstr "Ajouté à votre panier : {options}."
+
+#. catalogue: tackquote.widget.grid_quoted
+#. machine-translated, pending native review
+msgid "Added to your quote: {options}."
+msgstr "Ajouté à votre devis : {options}."
+
 #. catalogue: woo.modal.added
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Added ✓"
 msgstr "Ajouté ✓"
+
+#. catalogue: tackquote.widget.grid_adding
+#. machine-translated, pending native review
+msgid "Adding"
+msgstr "Ajout en cours"
 
 #. catalogue: woo.quick_order.adding
 #. plugin catalogue (languages/source/local), pending native review
@@ -154,6 +174,16 @@ msgstr "Adresse (ligne 1)"
 #. catalogue: tackquote.widget.addr_line2
 msgid "Address line 2"
 msgstr "Adresse (ligne 2)"
+
+#. catalogue: tackquote.widget.grid_breaks_together
+#. machine-translated, pending native review
+msgid "All options count together toward a price break."
+msgstr "Toutes les options comptent ensemble pour les remises par quantité."
+
+#. catalogue: tackquote.widget.grid_cleared
+#. machine-translated, pending native review
+msgid "All quantities cleared."
+msgstr "Toutes les quantités ont été effacées."
 
 #. catalogue: woo.modal.individual
 #. plugin catalogue (languages/source/local), pending native review
@@ -210,6 +240,11 @@ msgstr "En attente de paiement à terme (%d jours)."
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Awaiting your response"
 msgstr "En attente de votre réponse"
+
+#. catalogue: tackquote.widget.grid_backorder
+#. machine-translated, pending native review
+msgid "Back order"
+msgstr "En réapprovisionnement"
 
 #. catalogue: woo.forms.billing_address
 #. plugin catalogue (languages/source/local), pending native review
@@ -268,6 +303,11 @@ msgstr "Choisir les options pour le devis"
 #. catalogue: tackquote.signup.addr_city
 msgid "City"
 msgstr "Ville"
+
+#. catalogue: tackquote.widget.grid_clear
+#. machine-translated, pending native review
+msgid "Clear"
+msgstr "Effacer"
 
 #. catalogue: tackquote.quote.close
 msgid "Close"
@@ -363,6 +403,11 @@ msgstr "Saisissez au moins un SKU."
 msgid "Enter at most %d products at a time."
 msgstr "Saisissez au maximum %d produits à la fois."
 
+#. catalogue: tackquote.widget.grid_estimated
+#. machine-translated, pending native review
+msgid "Estimated total"
+msgstr "Total estimé"
+
 #. catalogue: woo.my_quotes.state_expired
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Expired"
@@ -382,6 +427,17 @@ msgstr "Impossible de joindre des fichiers sur cette boutique."
 #, php-format
 msgid "Files you attach are linked to your account email, %s. Use that email address for this request, or remove the files."
 msgstr "Les fichiers joints sont liés à l’adresse e-mail de votre compte, %s. Utilisez cette adresse pour cette demande ou retirez les fichiers."
+
+#. catalogue: woo.grid.too_many
+#. plugin catalogue (languages/source/local), pending native review
+#, php-format
+msgid "Fill in at most %d options at a time."
+msgstr "Remplissez au maximum %d options à la fois."
+
+#. catalogue: tackquote.widget.grid_find
+#. machine-translated, pending native review
+msgid "Find an option"
+msgstr "Rechercher une option"
 
 #. catalogue: woo.modal.first_name
 #. plugin catalogue (languages/source/local), pending native review
@@ -430,6 +486,11 @@ msgstr "Articles ajoutés à votre liste de devis : %d"
 msgid "Last name"
 msgstr "Nom"
 
+#. catalogue: tackquote.widget.grid_paste_ignored
+#. machine-translated, pending native review
+msgid "Left out: {count}. These were not whole numbers, or were outside the grid."
+msgstr "Ignorés : {count}. Ce n'étaient pas des nombres entiers ou ils étaient hors de la grille."
+
 #. catalogue: tackquote.credit.label_business
 msgid "Legal business name"
 msgstr "Raison sociale"
@@ -451,6 +512,11 @@ msgstr "Raison sociale"
 #. catalogue: tackquote.signup.sign_in
 msgid "Log in"
 msgstr "Se connecter"
+
+#. catalogue: tackquote.widget.grid_low_stock
+#. machine-translated, pending native review
+msgid "Low stock"
+msgstr "Stock faible"
 
 #. catalogue: woo.limits.max
 #. plugin catalogue (languages/source/local), pending native review
@@ -503,15 +569,30 @@ msgstr "Aucun produit ajouté pour l’instant."
 msgid "No products to quote."
 msgstr "Aucun produit à chiffrer."
 
+#. catalogue: tackquote.widget.grid_empty
+#. machine-translated, pending native review
+msgid "No quantities yet"
+msgstr "Aucune quantité pour le moment"
+
 #. catalogue: woo.api.no_form_slug
 #. plugin catalogue (languages/source/local), pending native review
 msgid "No wholesale form slug is configured."
 msgstr "Aucun identifiant de formulaire grossiste n’est configuré."
 
+#. catalogue: tackquote.widget.grid_problem_stock
+#. machine-translated, pending native review
+msgid "Not enough in stock for this quantity."
+msgstr "Stock insuffisant pour cette quantité."
+
 #. catalogue: woo.quick_order.not_found
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Not found"
 msgstr "Introuvable"
+
+#. catalogue: tackquote.widget.grid_not_made
+#. machine-translated, pending native review
+msgid "Not made"
+msgstr "Non proposé"
 
 #. catalogue: tackquote.widget.notes
 msgid "Note"
@@ -531,6 +612,11 @@ msgstr "Les remarques sont trop longues (2 000 caractères au maximum)."
 msgid "Nothing to add."
 msgstr "Rien à ajouter."
 
+#. catalogue: tackquote.widget.grid_nothing_added
+#. machine-translated, pending native review
+msgid "Nothing was added yet. {reason}"
+msgstr "Rien n'a encore été ajouté. {reason}"
+
 #. catalogue: woo.modal.employees
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Number of employees"
@@ -544,6 +630,11 @@ msgstr "Devis plus anciens"
 #. catalogue: tackquote.widget.quick_order_help
 msgid "One SKU and quantity per line, e.g. ABC-123, 10"
 msgstr "Un SKU et une quantité par ligne, par ex. ABC-123, 10"
+
+#. catalogue: tackquote.widget.grid_problem_only_left
+#. machine-translated, pending native review
+msgid "Only {limit} left."
+msgstr "Il n'en reste que {limit}."
 
 #. catalogue: woo.modal.portal_link
 #. plugin catalogue (languages/source/local), pending native review
@@ -560,10 +651,60 @@ msgstr "Facultatif"
 msgid "Or paste a list"
 msgstr "Ou collez une liste"
 
+#. catalogue: tackquote.widget.grid_problem_min_total
+#. machine-translated, pending native review
+msgid "Order at least {limit} in total across all options. You have {count}."
+msgstr "Commandez au moins {limit} au total, toutes options confondues. Vous en avez {count}."
+
+#. catalogue: tackquote.widget.grid_problem_min
+#. machine-translated, pending native review
+msgid "Order at least {limit}."
+msgstr "Commandez au moins {limit}."
+
+#. catalogue: tackquote.widget.grid_intro_min
+#. machine-translated, pending native review
+msgid "Order at least {min} in total, in any mix."
+msgstr "Commandez au moins {min} au total, au choix."
+
 #. catalogue: woo.limits.between
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Order between %1$d and %2$d units of this product."
 msgstr "Commandez entre %1$d et %2$d unités de ce produit."
+
+#. catalogue: tackquote.widget.grid_intro_between
+#. machine-translated, pending native review
+msgid "Order between {min} and {max} in total, in any mix."
+msgstr "Commandez entre {min} et {max} au total, au choix."
+
+#. catalogue: tackquote.widget.grid_title
+#. machine-translated, pending native review
+msgid "Order by {row} and {column}"
+msgstr "Commander par {row} et {column}"
+
+#. catalogue: tackquote.widget.grid_problem_multiple
+#. machine-translated, pending native review
+msgid "Order in multiples of {limit}."
+msgstr "Commandez par multiples de {limit}."
+
+#. catalogue: tackquote.widget.grid_title_list
+#. machine-translated, pending native review
+msgid "Order several at once"
+msgstr "Commander plusieurs articles à la fois"
+
+#. catalogue: tackquote.widget.grid_problem_max_total
+#. machine-translated, pending native review
+msgid "Order {limit} at most in total across all options. You have {count}."
+msgstr "Commandez {limit} au maximum au total, toutes options confondues. Vous en avez {count}."
+
+#. catalogue: tackquote.widget.grid_problem_max
+#. machine-translated, pending native review
+msgid "Order {limit} at most."
+msgstr "Commandez {limit} au maximum."
+
+#. catalogue: tackquote.widget.grid_intro_max
+#. machine-translated, pending native review
+msgid "Order {max} at most in total, in any mix."
+msgstr "Commandez {max} au maximum au total, au choix."
 
 #. catalogue: woo.my_quotes.state_ordered
 #. plugin catalogue (languages/source/local), pending native review
@@ -634,13 +775,38 @@ msgstr "Veuillez vous connecter à votre compte pour demander le paiement à ter
 msgid "Postal code"
 msgstr "Code postal"
 
+#. catalogue: tackquote.widget.grid_preorder
+#. machine-translated, pending native review
+msgid "Pre-order"
+msgstr "Précommande"
+
 #. catalogue: tackquote.quote.price
 msgid "Price"
 msgstr "Prix"
 
+#. catalogue: tackquote.widget.grid_breaks_each
+#. machine-translated, pending native review
+msgid "Price breaks count for each option on its own."
+msgstr "Les remises par quantité comptent pour chaque option séparément."
+
+#. catalogue: tackquote.widget.grid_breaks_axes
+#. machine-translated, pending native review
+msgid "Price breaks count per {row} and {column}."
+msgstr "Les remises par quantité comptent par {row} et {column}."
+
 #. catalogue: tackquote.widget.price_on_request
 msgid "Price on request"
 msgstr "Prix sur demande"
+
+#. catalogue: tackquote.widget.grid_intro_quote_price
+#. machine-translated, pending native review
+msgid "Prices are quote prices for one unit."
+msgstr "Les prix sont des prix de devis pour une unité."
+
+#. catalogue: tackquote.widget.grid_price_failed
+#. machine-translated, pending native review
+msgid "Prices could not be updated. Please try again."
+msgstr "Les prix n'ont pas pu être mis à jour. Veuillez réessayer."
 
 #. catalogue: tackquote.widget.product
 msgid "Product"
@@ -650,6 +816,11 @@ msgstr "Produit"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Purchase order number"
 msgstr "Numéro de bon de commande"
+
+#. catalogue: tackquote.widget.grid_pasted
+#. machine-translated, pending native review
+msgid "Quantities pasted: {count}."
+msgstr "Quantités collées : {count}."
 
 #. catalogue: tackquote.quote.quantity
 msgid "Quantity"
@@ -691,6 +862,11 @@ msgstr "Panier de devis"
 msgid "Quote one %s"
 msgstr "Demander un devis pour un exemplaire de %s"
 
+#. catalogue: tackquote.widget.grid_quote_total
+#. machine-translated, pending native review
+msgid "Quote total"
+msgstr "Total du devis"
+
 #. catalogue: woo.my_quotes.tab
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Quotes"
@@ -725,9 +901,19 @@ msgstr "Retirer"
 msgid "Request a Quote"
 msgstr "Demander un devis"
 
+#. catalogue: tackquote.widget.grid_quote
+#. machine-translated, pending native review
+msgid "Request a quote"
+msgstr "Demander un devis"
+
 #. catalogue: tackquote.quote.cart_request
 msgid "Request a quote for your cart"
 msgstr "Demander un devis pour votre panier"
+
+#. catalogue: tackquote.widget.grid_ask_price
+#. machine-translated, pending native review
+msgid "Request a quote to get your price."
+msgstr "Demandez un devis pour obtenir votre prix."
 
 #. catalogue: woo.modal.awaiting_approval
 #. plugin catalogue (languages/source/local), pending native review
@@ -767,10 +953,20 @@ msgstr "Envoyer la demande de devis"
 msgid "Sending…"
 msgstr "Envoi en cours..."
 
+#. catalogue: tackquote.widget.grid_more
+#. machine-translated, pending native review
+msgid "Show more"
+msgstr "Afficher plus"
+
 #. catalogue: woo.forms.sign_in
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Sign in"
 msgstr "Se connecter"
+
+#. catalogue: tackquote.widget.grid_sign_in
+#. machine-translated, pending native review
+msgid "Sign in to see your price, or request a quote."
+msgstr "Connectez-vous pour voir votre prix ou demandez un devis."
 
 #. catalogue: woo.my_quotes.sign_in_to_view
 #. plugin catalogue (languages/source/local), pending native review
@@ -780,6 +976,21 @@ msgstr "Connectez-vous pour voir"
 #. catalogue: tackquote.widget.files_signin
 msgid "Sign in to your account to attach files."
 msgstr "Connectez-vous à votre compte pour joindre des fichiers."
+
+#. catalogue: tackquote.widget.grid_problem_pack
+#. machine-translated, pending native review
+msgid "Sold in packs of {limit}."
+msgstr "Vendu par lots de {limit}."
+
+#. catalogue: tackquote.widget.grid_sold_out
+#. machine-translated, pending native review
+msgid "Sold out"
+msgstr "Épuisé"
+
+#. catalogue: tackquote.widget.grid_unpriced
+#. machine-translated, pending native review
+msgid "Some options have no price yet. Request a quote to get one."
+msgstr "Certaines options n'ont pas encore de prix. Demandez un devis pour l'obtenir."
 
 #. catalogue: tackquote.widget.error_generic
 msgid "Something went wrong. Please try again."
@@ -868,6 +1079,11 @@ msgstr "Le panier n’est pas disponible pour le moment : ce devis n’a donc pa
 msgid "The cart is not available right now. Please reload the page and try again."
 msgstr "Le panier n’est pas disponible pour le moment. Rechargez la page et réessayez."
 
+#. catalogue: tackquote.widget.grid_intro_store_price
+#. machine-translated, pending native review
+msgid "The price of one unit is shown."
+msgstr "Le prix d'une unité est affiché."
+
 #. catalogue: woo.po.too_long
 #. plugin catalogue (languages/source/local), pending native review
 #, php-format
@@ -878,6 +1094,21 @@ msgstr "Le numéro de bon de commande peut comporter au maximum %d caractères."
 #. plugin catalogue (languages/source/local), pending native review
 msgid "The quantities of an accepted quote cannot be changed in the store. Please ask the seller to revise the quote."
 msgstr "Les quantités d’un devis accepté ne peuvent pas être modifiées dans la boutique. Veuillez demander au vendeur de réviser le devis."
+
+#. catalogue: tackquote.widget.grid_problem_store_refused
+#. machine-translated, pending native review
+msgid "The store did not accept this quantity."
+msgstr "La boutique n'a pas accepté cette quantité."
+
+#. catalogue: tackquote.widget.grid_not_accepted
+#. machine-translated, pending native review
+msgid "The store did not accept: {refused}."
+msgstr "La boutique n'a pas accepté : {refused}."
+
+#. catalogue: tackquote.widget.grid_refused_all
+#. machine-translated, pending native review
+msgid "The store did not accept: {refused}. Nothing was added."
+msgstr "La boutique n'a pas accepté : {refused}. Rien n'a été ajouté."
 
 #. catalogue: woo.forms.connection_refused
 #. plugin catalogue (languages/source/local), pending native review
@@ -923,6 +1154,16 @@ msgstr "Ce formulaire n’est pas disponible pour le moment."
 #, php-format
 msgid "This form requires an attachment (\"%s\"), which cannot be sent from this store yet. Please contact the store to apply."
 msgstr "Ce formulaire exige une pièce jointe (« %s ») qui ne peut pas encore être envoyée depuis cette boutique. Veuillez contacter la boutique pour déposer votre demande."
+
+#. catalogue: tackquote.widget.grid_problem_quote_only
+#. machine-translated, pending native review
+msgid "This option can be quoted, but not added to the cart."
+msgstr "Cette option peut faire l'objet d'un devis, mais pas être ajoutée au panier."
+
+#. catalogue: tackquote.widget.grid_problem_gone
+#. machine-translated, pending native review
+msgid "This option is no longer available."
+msgstr "Cette option n'est plus disponible."
 
 #. catalogue: woo.gateway.over_credit
 #. plugin catalogue (languages/source/local), pending native review
@@ -1004,6 +1245,16 @@ msgstr "Total"
 msgid "Trade references"
 msgstr "Références commerciales"
 
+#. catalogue: tackquote.widget.grid_type_first
+#. machine-translated, pending native review
+msgid "Type a quantity in at least one box first."
+msgstr "Saisissez d'abord une quantité dans au moins une case."
+
+#. catalogue: tackquote.widget.grid_undo
+#. machine-translated, pending native review
+msgid "Undo"
+msgstr "Annuler"
+
 #. catalogue: tackquote.widget.unit_price
 msgid "Unit price"
 msgstr "Prix unitaire"
@@ -1012,6 +1263,16 @@ msgstr "Prix unitaire"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Unit price (excl. tax)"
 msgstr "Prix unitaire (H.T.)"
+
+#. catalogue: tackquote.widget.grid_units
+#. machine-translated, pending native review
+msgid "Units"
+msgstr "Unités"
+
+#. catalogue: tackquote.widget.grid_row_total
+#. machine-translated, pending native review
+msgid "Units and total"
+msgstr "Unités et total"
 
 #. catalogue: tackquote.widget.files_help
 msgid "Up to %1$d PDF, JPEG or PNG files, %2$d MB each. Only the seller can open them."
@@ -1028,6 +1289,11 @@ msgstr "Jusqu’à %d fournisseurs pouvant attester de votre historique de paiem
 msgid "Uploading %s…"
 msgstr "Envoi de %s…"
 
+#. catalogue: tackquote.widget.grid_use
+#. machine-translated, pending native review
+msgid "Use {count}"
+msgstr "Utiliser {count}"
+
 #. catalogue: woo.my_quotes.col_valid_until
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Valid until"
@@ -1043,6 +1309,10 @@ msgstr "Voir le panier"
 msgid "View quote"
 msgstr "Voir le devis"
 
+#. catalogue: tackquote.widget.view_quote_cart
+msgid "View quote cart"
+msgstr "Voir le panier de devis"
+
 #. catalogue: tackquote.widget.volume_pricing
 msgid "Volume pricing"
 msgstr "Prix par quantité"
@@ -1055,6 +1325,11 @@ msgstr "Prix par quantité pour votre compte"
 #. catalogue: tackquote.widget.quick_order_failed
 msgid "We could not check these items right now. Please try again."
 msgstr "Impossible de vérifier ces articles pour le moment. Veuillez réessayer."
+
+#. catalogue: tackquote.widget.grid_cart_unsure
+#. machine-translated, pending native review
+msgid "We could not confirm your cart. Check it before you add these again."
+msgstr "Nous n'avons pas pu confirmer votre panier. Vérifiez-le avant d'ajouter à nouveau ces articles."
 
 #. catalogue: woo.quote.request_failed
 #. plugin catalogue (languages/source/local), pending native review
@@ -1080,6 +1355,11 @@ msgstr "Retiré"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "You already have a net-terms application awaiting review. The store will email you with its decision."
 msgstr "Vous avez déjà une demande de paiement à terme en attente d’examen. La boutique vous enverra sa décision par e-mail."
+
+#. catalogue: tackquote.widget.grid_still_quote
+#. machine-translated, pending native review
+msgid "You can still request a quote."
+msgstr "Vous pouvez tout de même demander un devis."
 
 #. catalogue: woo.my_quotes.empty
 #. plugin catalogue (languages/source/local), pending native review
@@ -1148,6 +1428,11 @@ msgstr "Votre demande de paiement à terme est en cours d’examen."
 msgid "Your price"
 msgstr "Votre prix"
 
+#. catalogue: tackquote.widget.grid_intro_your_price
+#. machine-translated, pending native review
+msgid "Your price is shown for one unit."
+msgstr "Votre prix est affiché pour une unité."
+
 #. catalogue: tackquote.widget.drawer_title
 msgid "Your quote list"
 msgstr "Panier de devis"
@@ -1201,6 +1486,11 @@ msgstr "pays"
 msgid "file"
 msgstr "fichier"
 
+#. catalogue: tackquote.widget.grid_total_includes
+#. machine-translated, pending native review
+msgid "including {options} to check"
+msgstr "dont {options} à vérifier"
+
 #. catalogue: woo.forms.part_postal
 #. plugin catalogue (languages/source/local), pending native review
 msgid "postal code"
@@ -1220,3 +1510,38 @@ msgstr "numéro et nom de rue"
 #. plugin catalogue (languages/source/local), pending native review
 msgid "you@example.com"
 msgstr "you@example.com"
+
+#. catalogue: tackquote.widget.grid_left
+#. machine-translated, pending native review
+msgid "{count} left"
+msgstr "Il en reste {count}"
+
+#. catalogue: tackquote.widget.grid_more_to_check
+#. machine-translated, pending native review
+msgid "{count} more to check."
+msgstr "{count} de plus à vérifier."
+
+#. catalogue: tackquote.widget.grid_options_one
+#. machine-translated, pending native review
+msgid "{count} option"
+msgstr "{count} option"
+
+#. catalogue: tackquote.widget.grid_options_many
+#. machine-translated, pending native review
+msgid "{count} options"
+msgstr "{count} options"
+
+#. catalogue: tackquote.widget.grid_units_one
+#. machine-translated, pending native review
+msgid "{count} unit"
+msgstr "{count} unité"
+
+#. catalogue: tackquote.widget.grid_units_many
+#. machine-translated, pending native review
+msgid "{count} units"
+msgstr "{count} unités"
+
+#. catalogue: tackquote.widget.grid_box_name
+#. machine-translated, pending native review
+msgid "{option}, quantity"
+msgstr "{option}, quantité"
