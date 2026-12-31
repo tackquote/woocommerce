@@ -13,9 +13,8 @@
  * show one number.
  *
  * ── One grid for every store ────────────────────────────────────────────────
- * `assets/js/shared/option-grid.js` is a copy, byte for byte, of the file TackQuote's
- * other storefronts use (tack `packages/widget/src/platforms/bigcommerce-option-grid.js`;
- * tests/option-grid-test.php pins its hash). `assets/js/tack-option-grid.js` hands it this
+ * `assets/js/shared/option-grid.js` is the file TackQuote's other storefronts use, byte for
+ * byte, so do not edit it here. `assets/js/tack-option-grid.js` hands it this
  * store's data, cart and quote list.
  *
  * ── What it costs ───────────────────────────────────────────────────────────
