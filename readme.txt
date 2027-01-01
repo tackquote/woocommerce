@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.21.0
+Stable tag: 1.21.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -456,6 +456,11 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.21.1 =
+Released 2027-01-02. Full notes are in `changelog.txt`.
+
+* Messages, order limits and quantity boxes of the size grid can now be read on gray page backgrounds.
+
 = 1.21.0 =
 Released 2027-01-01. Full notes are in `changelog.txt`.
 
@@ -522,6 +527,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.21.1 =
+The size grid can be read on gray page backgrounds. Nothing else changes.
 
 = 1.21.0 =
 Adds an optional size and color grid. With B2B pricing on, different options of one product count together toward quantity discounts.
