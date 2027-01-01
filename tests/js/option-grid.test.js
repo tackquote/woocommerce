@@ -135,15 +135,44 @@ const LINES = [{ id: '7001', quantity: 3 }, { id: '7002', quantity: 2 }];
     assert.deepEqual(api.colour('rgba(1, 2, 3, 0.5)'), [1, 2, 3, 0.5]);
   });
 
+  await check('green, red and amber are used only where they can be read', () => {
+    // WCAG 2 contrast, worked out here on its own.
+    const light = (c) => {
+      const [r, g, b] = c.map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+    };
+    const on = (gray) => {
+      const p = api.palette({ page: [gray, gray, gray, 1], text: null, fill: null, words: null });
+      return [p.good, p.bad, p.warn].map((c) => c.slice(0, 3));
+    };
+    for (let gray = 0; gray <= 255; gray++) {
+      for (const c of on(gray)) {
+        const pair = [light(c), light([gray, gray, gray])];
+        const ratio = Math.max(...pair) / Math.min(...pair);
+        assert.ok(ratio >= 4.5, `${c} on gray ${gray} is ${ratio.toFixed(2)}:1`);
+      }
+    }
+
+    // On a white and on a black page they are the shared grid's own.
+    const sheet = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'shared', 'option-grid.js'), 'utf8');
+    ['good', 'bad', 'warn'].forEach((name, i) => {
+      const own = [...sheet.matchAll(new RegExp(`var\\(--tq-${name},#(\\w{6})\\)`, 'g'))].map((m) =>
+        m[1].match(/../g).map((hex) => parseInt(hex, 16))
+      );
+      assert.deepEqual(own, [on(255)[i], on(0)[i]], name);
+    });
+  });
+
   await check('the page gives the shared grid everything it calls', async () => {
     const js = (file) => fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', file), 'utf8');
     const called = [...new Set([...js('shared/option-grid.js').matchAll(/\bctx\.(\w+)\(/g)].map((m) => m[1]))];
     assert.ok(called.includes('canCart') && called.includes('themeButton'), 'the names were read');
     let given = null;
     let removed = false;
+    const set = {};
     const host = {
       getAttribute: () => '7000',
-      style: { setProperty() {} },
+      style: { setProperty: (name, value) => (set[name] = value) },
       parentElement: null,
       remove: () => (removed = true),
     };
@@ -153,7 +182,7 @@ const LINES = [{ id: '7001', quantity: 3 }, { id: '7002', quantity: 2 }];
         TackOptionGrid: { gridUrl: '/grid' },
         TackQuoteList: { money: String, add() {}, open() {} },
         TackQuoteOptionGrid: { mount: (_, ctx) => (given = ctx) },
-        getComputedStyle: () => ({ backgroundColor: 'rgb(255, 255, 255)', color: 'rgb(0, 0, 0)' }),
+        getComputedStyle: () => ({ backgroundColor: 'rgb(136, 136, 136)', color: 'rgb(0, 0, 0)' }),
       },
       document: { querySelectorAll: () => [host], querySelector: () => null },
       TackQuotes: global.TackQuotes,
@@ -164,6 +193,7 @@ const LINES = [{ id: '7001', quantity: 3 }, { id: '7002', quantity: 2 }];
     // `swatchOf` may be left out; the shared grid asks first.
     const missing = [...called, 'openQuote'].filter((name) => typeof given[name] !== 'function');
     assert.deepEqual(missing, ['swatchOf']);
+    for (const name of ['--tq-good', '--tq-bad', '--tq-warn']) assert.equal(set[name], 'rgb(0, 0, 0)', name);
   });
 
   if (failures) {
