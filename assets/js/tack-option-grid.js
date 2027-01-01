@@ -262,10 +262,42 @@
 	};
 
 	/**
+	 * The line around the boxes. The shared grid's own, gray at 40%, is 1.6:1 on a white page and
+	 * vanishes on a mid-gray one. Under 1.3:1 it is the text's color, as light as 3:1 allows
+	 * (WCAG 1.4.11); anywhere else null, and the grid's own line stays.
+	 *
+	 * @param {number[]} text Text color.
+	 * @param {number[]} page Page color.
+	 * @return {?number[]} Color, or null.
+	 */
+	function border( text, page ) {
+		const over = function ( c, strength ) {
+			return [ 0, 1, 2 ]
+				.map( function ( i ) {
+					return Math.round(
+						c[ i ] * strength + page[ i ] * ( 1 - strength )
+					);
+				} )
+				.concat( 1 );
+		};
+		if ( contrast( over( [ 127, 127, 127 ], 0.4 ), page ) >= 1.3 ) {
+			return null;
+		}
+		let twentieths = 8;
+		while (
+			twentieths < 20 &&
+			contrast( over( text, twentieths / 20 ), page ) < 3
+		) {
+			twentieths += 1;
+		}
+		return over( text, twentieths / 20 );
+	}
+
+	/**
 	 * The grid's colours: the theme's where they can be read, black or white where not.
 	 *
 	 * @param {Object} theme `{page, text, fill, words}` as colour channels or null.
-	 * @return {Object} `{page, good, bad, warn, text, accent, onAccent, dark}`.
+	 * @return {Object} `{page, good, bad, warn, line, text, accent, onAccent, dark}`.
 	 */
 	function palette( theme ) {
 		const page = theme.page || [ 255, 255, 255, 1 ];
@@ -287,6 +319,7 @@
 			good: message( 'good' ),
 			bad: message( 'bad' ),
 			warn: message( 'warn' ),
+			line: border( text, page ),
 			text,
 			accent: usable ? theme.fill : ink,
 			onAccent: usable ? theme.words : page,
@@ -313,10 +346,11 @@
 		const button =
 			document.querySelector( '.single_add_to_cart_button' ) ||
 			document.querySelector( '.tack-add-to-quote' );
+		const own = window.getComputedStyle( host );
 		const look = button ? window.getComputedStyle( button ) : null;
 		const p = palette( {
 			page,
-			text: colour( window.getComputedStyle( host ).color ),
+			text: colour( own.color ),
 			fill: look ? colour( look.backgroundColor ) : null,
 			words: look ? colour( look.color ) : null,
 		} );
@@ -326,6 +360,11 @@
 			'--tq-good': css( p.good ),
 			'--tq-bad': css( p.bad ),
 			'--tq-warn': css( p.warn ),
+			// A theme that sets its own keeps it.
+			'--tq-input-border':
+				p.line && ! own.getPropertyValue( '--tq-input-border' ).trim()
+					? css( p.line )
+					: '',
 			'--tq-accent': css( p.accent ),
 			'--tq-accent-text': css( p.onAccent ),
 			'--tq-btn-radius': look ? look.borderTopLeftRadius : '',
@@ -473,7 +512,7 @@
 
 	// Node tests (tests/js/) load this file with a stand-in jQuery; browsers have no `module`.
 	if ( typeof module === 'object' && module && module.exports ) {
-		module.exports = { cartOf, colour, palette, post, quoteRows, translator };
+		module.exports = { cartOf, colour, dress, palette, post, quoteRows, translator };
 		return;
 	}
 	$( start );
