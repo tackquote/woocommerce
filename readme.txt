@@ -5,7 +5,7 @@ Requires at least: 6.4
 Requires Plugins: woocommerce
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.21.1
+Stable tag: 1.21.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -456,6 +456,12 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= 1.21.2 =
+Released 2027-01-02. Full notes are in `changelog.txt`.
+
+* The quote list button no longer covers the size grid's message or buttons.
+* Long option names in the size grid wrap, so they can be read in full.
+
 = 1.21.1 =
 Released 2027-01-02. Full notes are in `changelog.txt`.
 
@@ -527,6 +533,9 @@ Released 2026-12-22. Full notes are in `changelog.txt`.
 Notes for 1.17.2 and every earlier release are in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 1.21.2 =
+The quote list button no longer covers the size grid, and long option names can be read in full. Nothing else changes.
 
 = 1.21.1 =
 The size grid can be read on gray page backgrounds. Nothing else changes.

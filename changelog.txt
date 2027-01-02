@@ -1,6 +1,12 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.21.2 =
+Released 2027-01-02.
+
+* Fixed: the floating quote list button no longer covers the size grid's message, total or buttons, also where it sits on the left. On phones it steps aside while they are on the screen.
+* Fixed: long option names in the grid wrap and can be read in full. Before, they were cut with three dots.
+
 = 1.21.1 =
 Released 2027-01-02.
 
