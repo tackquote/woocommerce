@@ -1575,6 +1575,33 @@
     {
       "msgid": "We could not confirm your account prices, so the order was not placed. Please review your cart.",
       "key": "woo.pricing.unconfirmed_stopped"
+    },
+    {
+      "msgid": "Please check these details. They may be missing, too long or not valid: %s.",
+      "key": "woo.refused.check",
+      "placeholders": {
+        "fields": "%s"
+      }
+    },
+    {
+      "msgid": "This store sells to businesses only. Please enter your company name.",
+      "key": "woo.refused.company_only"
+    },
+    {
+      "msgid": "Please use your company email address. Personal and temporary email addresses are not accepted here.",
+      "key": "woo.refused.work_email"
+    },
+    {
+      "msgid": "Your attached files have expired. Please attach them again.",
+      "key": "woo.refused.files_expired"
+    },
+    {
+      "msgid": "Details the store asks for",
+      "key": "woo.refused.store_details"
+    },
+    {
+      "msgid": "Some details were not accepted. Please check them and send the form again.",
+      "key": "woo.refused.form"
     }
   ]
 }

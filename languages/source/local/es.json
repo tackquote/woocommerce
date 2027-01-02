@@ -189,5 +189,11 @@
   "woo.my_quotes.state_withdrawn": "Retirado",
   "woo.grid.too_many": "Rellene como máximo {count} opciones a la vez.",
   "woo.pricing.unconfirmed_shown": "No pudimos confirmar los precios de su cuenta. Este carrito muestra los precios de la tienda.",
-  "woo.pricing.unconfirmed_stopped": "No pudimos confirmar los precios de su cuenta, por lo que el pedido no se ha realizado. Revise su carrito."
+  "woo.pricing.unconfirmed_stopped": "No pudimos confirmar los precios de su cuenta, por lo que el pedido no se ha realizado. Revise su carrito.",
+  "woo.refused.check": "Revise estos datos. Pueden faltar, ser demasiado largos o no ser válidos: {fields}.",
+  "woo.refused.company_only": "Esta tienda solo vende a empresas. Introduzca el nombre de su empresa.",
+  "woo.refused.work_email": "Use el correo electrónico de su empresa. Aquí no se aceptan direcciones personales ni temporales.",
+  "woo.refused.files_expired": "Sus archivos adjuntos han caducado. Vuelva a adjuntarlos.",
+  "woo.refused.store_details": "Datos que pide la tienda",
+  "woo.refused.form": "Algunos datos no se han aceptado. Revíselos y vuelva a enviar el formulario."
 }

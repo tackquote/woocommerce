@@ -189,5 +189,11 @@
   "woo.my_quotes.state_withdrawn": "取り下げ",
   "woo.grid.too_many": "一度に入力できるオプションは{count}件までです。",
   "woo.pricing.unconfirmed_shown": "アカウント価格を確認できませんでした。このカートにはストアの価格が表示されています。",
-  "woo.pricing.unconfirmed_stopped": "アカウント価格を確認できなかったため、注文は確定していません。カートをご確認ください。"
+  "woo.pricing.unconfirmed_stopped": "アカウント価格を確認できなかったため、注文は確定していません。カートをご確認ください。",
+  "woo.refused.check": "次の項目をご確認ください。未入力、長すぎる、または無効な可能性があります: {fields}。",
+  "woo.refused.company_only": "このストアは法人のお客様のみを対象としています。会社名を入力してください。",
+  "woo.refused.work_email": "会社のメールアドレスをご使用ください。個人用や一時的なメールアドレスは使用できません。",
+  "woo.refused.files_expired": "添付したファイルの有効期限が切れました。もう一度添付してください。",
+  "woo.refused.store_details": "ストアが求める情報",
+  "woo.refused.form": "一部の項目が受け付けられませんでした。ご確認のうえ、フォームをもう一度送信してください。"
 }

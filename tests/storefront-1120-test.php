@@ -362,6 +362,8 @@ check( 'QF4: the role answers become the buyer fields', ! is_wp_error( $out ) &&
 	'message'   => "Line one\nLine two",
 ) === $out['buyer'], is_wp_error( $out ) ? $out->get_error_message() : wp_json_encode( $out['buyer'] ) );
 check( 'QF2: the version the shopper saw travels as formVersionId', ! is_wp_error( $out ) && $version === $out['formVersionId'] );
+check( 'QF2: the questions\' names come back, for a refusal that names one', ! is_wp_error( $out ) && array_column( $qf->definition()['fields'], 'label' ) === $out['labels'] && count( $out['labels'] ) > 2 );
+check( 'QF2: and the handler gives them to shopper_error()', false !== strpos( (string) file_get_contents( TACK_QUOTES_DIR . 'includes/class-tack-widget.php' ), "\$form_labels  = \$collected['labels'];" ) );
 check( 'QF3: a multi-file field answers an array of {uploadId}', ! is_wp_error( $out ) && array( array( 'uploadId' => $UPLOAD_A ) ) === $out['answers']['drawing'] );
 check( 'collect: an unticked checkbox answers false; its hidden required field is not demanded', ! is_wp_error( $out ) && false === $out['answers']['trade'] && ! isset( $out['answers']['licence'] ) );
 

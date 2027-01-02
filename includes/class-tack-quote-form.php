@@ -371,7 +371,7 @@ class Tack_Quote_Form {
 	 * @param string $version       Posted `tq_version`.
 	 * @param array  $uploaded      Upload ids this request carries (`upload_ids`); a file answer must be one of them.
 	 * @param string $locale        Posted `tq_locale`: the language the form was shown in (null: the request's).
-	 * @return array|WP_Error `{answers, formVersionId, buyer: {email, firstName, lastName, company, phone, message}}`.
+	 * @return array|WP_Error `{answers, formVersionId, labels, buyer: {email, firstName, lastName, company, phone, message}}`.
 	 */
 	public function collect( array $raw_answers, array $raw_files, $version, array $uploaded, $locale = null ) {
 		$form = $this->definition( $locale );
@@ -452,6 +452,7 @@ class Tack_Quote_Form {
 		return array(
 			'answers'       => $answers,
 			'formVersionId' => (string) $form['versionId'],
+			'labels'        => array_map( 'strval', array_column( $fields, 'label' ) ),
 			'buyer'         => array(
 				'email'     => $text( 'buyer_email' ),
 				'firstName' => $first,

@@ -189,5 +189,11 @@
   "woo.my_quotes.state_withdrawn": "Ingetrokken",
   "woo.grid.too_many": "Vul maximaal {count} opties tegelijk in.",
   "woo.pricing.unconfirmed_shown": "We konden uw accountprijzen niet bevestigen. Deze winkelwagen toont de prijzen van de winkel.",
-  "woo.pricing.unconfirmed_stopped": "We konden uw accountprijzen niet bevestigen, daarom is de bestelling niet geplaatst. Controleer uw winkelwagen."
+  "woo.pricing.unconfirmed_stopped": "We konden uw accountprijzen niet bevestigen, daarom is de bestelling niet geplaatst. Controleer uw winkelwagen.",
+  "woo.refused.check": "Controleer deze gegevens. Ze ontbreken, zijn te lang of ongeldig: {fields}.",
+  "woo.refused.company_only": "Deze winkel verkoopt alleen aan bedrijven. Vul uw bedrijfsnaam in.",
+  "woo.refused.work_email": "Gebruik uw zakelijke e-mailadres. Persoonlijke en tijdelijke e-mailadressen worden hier niet geaccepteerd.",
+  "woo.refused.files_expired": "Uw toegevoegde bestanden zijn verlopen. Voeg ze opnieuw toe.",
+  "woo.refused.store_details": "Gegevens die de winkel vraagt",
+  "woo.refused.form": "Sommige gegevens zijn niet geaccepteerd. Controleer ze en verzend het formulier opnieuw."
 }

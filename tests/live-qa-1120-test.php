@@ -61,7 +61,7 @@ check( 'D1: registered on the Store API cart-item endpoint under the tackquote n
 $qa_refused = new WP_Error( 'tack_http_401', 'Invalid API key', array( 'status' => 401, 'json' => true, 'statusCode' => 401, 'code' => 'api_key_invalid' ) );
 check( 'D2: a refused key is NOT shown to the shopper', 'We could not send your quote request right now. Please try again in a few minutes.' === Tack_Widget::shopper_error( $qa_refused ) );
 check( 'D2: nor an outage or a transport error', Tack_Widget::shopper_error( new WP_Error( 'tack_http_503', '<html>Bad gateway</html>', array( 'status' => 503 ) ) ) === Tack_Widget::shopper_error( new WP_Error( 'http_request_failed', 'cURL error 28', array() ) ) );
-check( 'D2: TackQuote\'s own 400 about the request IS shown (the shopper can fix it)', 'Company name is required' === Tack_Widget::shopper_error( new WP_Error( 'tack_http_400', 'Company name is required', array( 'status' => 400, 'json' => true, 'statusCode' => 400 ) ) ) );
+check( 'D2: TackQuote\'s own sentence about a seller\'s question IS shown (the shopper can fix it)', 'Company name is required.' === Tack_Widget::shopper_error( new WP_Error( 'tack_http_400', 'Company name is required.', array( 'status' => 400, 'json' => true, 'statusCode' => 400 ) ) ) );
 check( 'D2: a proxy\'s 400 (not TackQuote\'s JSON) is not', 'We could not send your quote request right now. Please try again in a few minutes.' === Tack_Widget::shopper_error( new WP_Error( 'tack_http_400', 'nginx says no', array( 'status' => 400 ) ) ) );
 check( 'D2: a 429 says wait', false !== strpos( Tack_Widget::shopper_error( new WP_Error( 'tack_http_429', 'x', array( 'status' => 429 ) ) ), 'wait a few minutes' ) );
 
@@ -88,7 +88,7 @@ Tack_Widget::record_request_failure( $qa_refused );
 tack_test_set_option( 'tack_quotes_api_key', 'tk_live_qa' );
 check( 'D2: a failure recorded for another key is forgotten once a new key is saved', null === Tack_Widget::last_request_failure() );
 $qa_w_src = (string) file_get_contents( TACK_QUOTES_DIR . 'includes/class-tack-widget.php' );
-check( 'D2: the handler sends the shopper message, never the raw server text', false !== strpos( $qa_w_src, "wp_send_json_error( array( 'message' => self::shopper_error( \$result ) ), 502 );" ) && false === strpos( $qa_w_src, "array( 'message' => \$result->get_error_message() ), 502" ) );
+check( 'D2: the handler sends the shopper message, never the raw server text', false !== strpos( $qa_w_src, "wp_send_json_error( array( 'message' => self::shopper_error( \$result, \$form_labels ) ), 502 );" ) && false === strpos( $qa_w_src, "array( 'message' => \$result->get_error_message() ), 502" ) );
 
 // ── D4: the connection status tells the truth ───────────────────────────────
 $GLOBALS['TACK_TRANSIENTS'] = array();
@@ -178,8 +178,57 @@ check( 'R-3: nor a refusal of a field the plugin sent (uploadIds)', $qa_generic 
 foreach ( array( 'items must contain at least 1 elements', 'email must match /^[^@]+@[^@]+$/ regular expression', 'note must not be empty', 'company should not be empty', 'quantity must be a positive number', 'tags must be an array' ) as $qa_validator ) {
 	check( 'R-3 (Fable nit): validator wording "' . $qa_validator . '" is never shown', $qa_generic === Tack_Widget::shopper_error( $qa_v( $qa_validator ) ) );
 }
-check( 'R-3 (Fable nit): a word that only contains "must" or "should" is not mistaken for one', 'Mustard-coloured items ship in 3 days; you should notify us of changes.' === Tack_Widget::shopper_error( $qa_v( 'Mustard-coloured items ship in 3 days; you should notify us of changes.' ) ) );
-check( 'R-3: a plain shopper-fixable sentence still is', 'An attached file has expired or was not uploaded from this session. Please upload it again.' === Tack_Widget::shopper_error( $qa_v( 'An attached file has expired or was not uploaded from this session. Please upload it again.' ) ) );
+check( 'R-3: a sentence nobody knows is not shown either', $qa_generic === Tack_Widget::shopper_error( $qa_v( 'Mustard-coloured items ship in 3 days; you should notify us of changes.' ) ) );
+foreach ( array( 'buyerEmail is required', 'Invalid tenant', 'Plan limit reached', '', str_repeat( 'Industry is required. ', 60 ) ) as $qa_raw ) {
+	check( 'shopper errors: "' . substr( $qa_raw, 0, 30 ) . '" is never shown', $qa_generic === Tack_Widget::shopper_error( $qa_v( $qa_raw ) ) );
+}
+foreach ( array( 'Industry is required.', 'Industry is required. Terms must be accepted.', 'Size must be one of: 1, 2.5.' ) as $qa_own ) {
+	check( 'shopper errors: a seller\'s own question is (' . $qa_own . ')', $qa_own === Tack_Widget::shopper_error( $qa_v( $qa_own ) ) );
+}
+foreach ( array( 'Delivery date is required', 'Delivery date: choose at least 2' ) as $qa_own ) {
+	check( 'shopper errors: so is a question of the quote form (' . $qa_own . ')', $qa_own === Tack_Widget::shopper_error( $qa_v( $qa_own ), array( '', 'Delivery date' ) ) );
+	check( 'shopper errors: ...but only one that form asked', $qa_generic === Tack_Widget::shopper_error( $qa_v( $qa_own ), array( 'Size', '' ) ) );
+}
+foreach ( array(
+	'A company name is required to register, this store sells to businesses only.' => 'This store sells to businesses only. Please enter your company name.',
+	'Please register with your company email address. Personal and temporary email providers are not accepted for company accounts.' => 'Please use your company email address. Personal and temporary email addresses are not accepted here.',
+	'An attached file has expired or was not uploaded from this session. Please upload it again.' => 'Your attached files have expired. Please attach them again.',
+) as $qa_server => $qa_shop ) {
+	check( 'shopper errors: known answer, the store\'s words (' . substr( $qa_shop, 0, 30 ) . ')', $qa_shop === Tack_Widget::shopper_error( $qa_v( $qa_server ) ) );
+}
+
+// The same through the real client: what TackQuote answers, what the shopper reads, what the log keeps.
+$qa_answer = function ( array $body, $status = 400 ) {
+	$before = $GLOBALS['TACK_HTTP_RESPONDER'] ?? null;
+	$GLOBALS['TACK_HTTP_RESPONDER'] = function () use ( $body, $status ) {
+		return array(
+			'response' => array( 'code' => $status ),
+			'headers'  => array(),
+			'body'     => wp_json_encode( $body + array( 'statusCode' => $status ) ),
+		);
+	};
+	$answer = ( new Tack_Api_Client() )->create_quote_request( array() );
+	$GLOBALS['TACK_HTTP_RESPONDER'] = $before;
+	return $answer;
+};
+$qa_texts  = array( 'note must be shorter than or equal to 10000 characters', 'lineItems.0.name must be shorter than or equal to 500 characters' );
+$qa_check  = 'Please check these details. They may be missing, too long or not valid: ';
+$qa_list   = $qa_answer( array( 'message' => $qa_texts, 'fields' => array( array( 'field' => 'company.city' ), array( 'field' => 'note' ), array( 'field' => 'customFields.a' ), array( 'field' => 'note' ) ) ) );
+check( 'shopper errors: the fields are named as on the form, each once', $qa_check . 'City, Note, Details the store asks for.' === Tack_Widget::shopper_error( $qa_list ), Tack_Widget::shopper_error( $qa_list ) );
+$qa_old = $qa_answer( array( 'message' => $qa_texts ), 422 );
+check( 'shopper errors: an older TackQuote sends only the texts', $qa_check . 'Note.' === Tack_Widget::shopper_error( $qa_old ), Tack_Widget::shopper_error( $qa_old ) );
+check( 'shopper errors: the email', 'A valid email address is required.' === Tack_Widget::shopper_error( $qa_answer( array( 'message' => array( $qa_texts[0], 'buyerEmail must be an email' ) ) ) ) );
+foreach ( array( $qa_texts[1], 'The widget is required.', 'property note should not exist' ) as $qa_raw ) {
+	check( 'shopper errors: a list is never shown (' . substr( $qa_raw, 0, 30 ) . ')', $qa_generic === Tack_Widget::shopper_error( $qa_answer( array( 'message' => array( $qa_raw ) ) ) ) );
+}
+check( 'shopper errors: nor one that names a field an older server does not know', $qa_generic === Tack_Widget::shopper_error( $qa_answer( array( 'message' => array( 'company.property x should not exist' ), 'fields' => array( array( 'field' => 'company.x' ) ) ) ) ) );
+$GLOBALS['TACK_LOGGED'] = array();
+Tack_Widget::record_request_failure( $qa_old );
+check( 'shopper errors: the original is in the store\'s log', 1 === count( $GLOBALS['TACK_LOGGED'] ) && false !== strpos( $GLOBALS['TACK_LOGGED'][0][1], $qa_texts[1] ) && 'tackquote' === $GLOBALS['TACK_LOGGED'][0][2]['source'] );
+check( 'shopper errors: and is no administrator\'s notice', null === Tack_Widget::last_request_failure() );
+$qa_forms = ( new ReflectionClass( 'Tack_Storefront_Forms' ) )->newInstanceWithoutConstructor();
+check( 'shopper errors: the application forms never show a list', 'Some details were not accepted. Please check them and send the form again.' === $qa_forms->friendly_error( $qa_list ) );
+check( 'shopper errors: nor does a file upload', 'That file could not be attached. Please try again.' === Tack_Attachments::friendly_error( $qa_list ) );
 
 $qa_any = Tack_Quotes::cart_item_data(
 	array(
