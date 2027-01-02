@@ -1,6 +1,11 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= 1.21.1 =
+Released 2027-01-02.
+
+* Fixed: on a gray page background, the size grid's messages and order limits are in a color that can be read, and the borders of its quantity boxes can be seen. White, light and dark pages look as before.
+
 = 1.21.0 =
 Released 2027-01-01.
 
