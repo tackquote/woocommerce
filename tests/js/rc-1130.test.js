@@ -45,9 +45,10 @@ check('P2: at WooCommerce\'s small-screen breakpoint (768px) the card controls o
 
 check('no 1.13.0 shrink rules on the block-grid control: a nowrap Row behaves exactly as in 1.12.0', () => {
   const src = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.doesNotMatch(src, /overflow-wrap:\s*anywhere/);
   const cardRules = src.match(/[^{}]*tack-card-quote[^{}]*\{[^}]*\}/g) || [];
+  assert.ok(cardRules.length > 0, 'card rules found');
   for (const rule of cardRules) {
+    assert.doesNotMatch(rule, /overflow-wrap:\s*anywhere/, rule);
     assert.doesNotMatch(rule, /min-width:\s*0/, rule);
   }
   assert.doesNotMatch(src, /\.wp-block-button\.tack-card-quote \{\s*min-width/);
