@@ -5,7 +5,8 @@ The latest releases are listed in readme.txt.
 Released 2027-01-02.
 
 * Fixed: the floating quote list button no longer covers the size grid's message, total or buttons, also where it sits on the left. On phones it steps aside while they are on the screen.
-* Fixed: long option names in the grid wrap and can be read in full. Before, they were cut with three dots.
+* Fixed: long option names in the grid wrap and can be read in full, on a phone too. Before, they were cut with three dots.
+* Fixed: on a gray page background the grid's small text can be read, and the grid's message no longer touches the buttons above it.
 
 = 1.21.1 =
 Released 2027-01-02.

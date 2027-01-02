@@ -460,7 +460,7 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 Released 2027-01-02. Full notes are in `changelog.txt`.
 
 * The quote list button no longer covers the size grid's message or buttons.
-* Long option names in the size grid wrap, so they can be read in full.
+* Long option names in the size grid wrap, so they can be read in full. Its small text can be read on gray pages.
 
 = 1.21.1 =
 Released 2027-01-02. Full notes are in `changelog.txt`.
