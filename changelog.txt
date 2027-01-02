@@ -1,6 +1,10 @@
 TackQuote: Request a Quote & B2B Wholesale for WooCommerce. Full changelog, newest first.
 The latest releases are listed in readme.txt.
 
+= Unreleased =
+
+* Fixed: a shopper whose quote request TackQuote does not accept no longer reads technical text such as "buyerEmail is required". The message names the fields to check in the store's language, and the seller's own questions keep their own message. The same for a list of field errors on the wholesale and net terms forms and on file uploads. What TackQuote wrote is in WooCommerce > Status > Logs (source `tackquote`).
+
 = 1.21.2 =
 Released 2027-01-02.
 

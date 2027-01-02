@@ -398,6 +398,11 @@ msgstr "Las fechas se rigen por el calendario del vendedor (%1$s). Allí hoy es 
 msgid "Declined"
 msgstr "Rechazado"
 
+#. catalogue: woo.refused.store_details
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Details the store asks for"
+msgstr "Datos que pide la tienda"
+
 #. catalogue: tackquote.quote.email
 msgid "Email address"
 msgstr "Correo electrónico"
@@ -747,6 +752,12 @@ msgstr "Realice este pedido con sus condiciones de pago aprobadas. Le enviaremos
 msgid "Please answer: %s"
 msgstr "Responda a: %s"
 
+#. catalogue: woo.refused.check
+#. plugin catalogue (languages/source/local), pending native review
+#, php-format
+msgid "Please check these details. They may be missing, too long or not valid: %s."
+msgstr "Revise estos datos. Pueden faltar, ser demasiado largos o no ser válidos: %s."
+
 #. catalogue: woo.forms.choose_terms
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Please choose one of the offered payment terms."
@@ -780,6 +791,11 @@ msgstr "Introduzca su nombre."
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Please log in to your account to apply for net terms."
 msgstr "Inicie sesión en su cuenta para solicitar el pago aplazado."
+
+#. catalogue: woo.refused.work_email
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Please use your company email address. Personal and temporary email addresses are not accepted here."
+msgstr "Use el correo electrónico de su empresa. Aquí no se aceptan direcciones personales ni temporales."
 
 #. catalogue: tackquote.signup.addr_postal_code
 msgid "Postal code"
@@ -996,6 +1012,11 @@ msgstr "Se vende en paquetes de {limit}."
 #. machine-translated, pending native review
 msgid "Sold out"
 msgstr "Agotado"
+
+#. catalogue: woo.refused.form
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Some details were not accepted. Please check them and send the form again."
+msgstr "Algunos datos no se han aceptado. Revíselos y vuelva a enviar el formulario."
 
 #. catalogue: tackquote.widget.grid_unpriced
 #. machine-translated, pending native review
@@ -1215,6 +1236,11 @@ msgstr "Esta tienda solo admite presupuestos en este momento, por lo que esos ar
 msgid "This store is currently quote-only. Request a quote instead and we will get back to you."
 msgstr "Esta tienda solo admite presupuestos en este momento. Solicite un presupuesto y nos pondremos en contacto con usted."
 
+#. catalogue: woo.refused.company_only
+#. plugin catalogue (languages/source/local), pending native review
+msgid "This store sells to businesses only. Please enter your company name."
+msgstr "Esta tienda solo vende a empresas. Introduzca el nombre de su empresa."
+
 #. catalogue: woo.quick_order.add_rate_limited
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Too many additions to the cart from this connection. Please wait a few minutes and try again."
@@ -1420,6 +1446,11 @@ msgstr "Hemos recibido su solicitud y está pendiente de revisión. Le enviaremo
 #. plugin catalogue (languages/source/local), pending native review
 msgid "Your application has been received."
 msgstr "Hemos recibido su solicitud."
+
+#. catalogue: woo.refused.files_expired
+#. plugin catalogue (languages/source/local), pending native review
+msgid "Your attached files have expired. Please attach them again."
+msgstr "Sus archivos adjuntos han caducado. Vuelva a adjuntarlos."
 
 #. catalogue: woo.checkout.quote_alone
 #. plugin catalogue (languages/source/local), pending native review

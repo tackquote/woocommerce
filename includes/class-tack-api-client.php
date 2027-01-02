@@ -385,6 +385,8 @@ class Tack_Api_Client {
 					// TackQuote's own errors echo the status in the body; a proxy's JSON does not.
 					'statusCode'        => is_array( $data ) && isset( $data['statusCode'] ) && is_numeric( $data['statusCode'] ) ? (int) $data['statusCode'] : 0,
 					'code'              => is_array( $data ) && isset( $data['code'] ) && is_string( $data['code'] ) ? $data['code'] : '',
+					// The fields it refuses, by path. Then the message is for developers, not for a shopper.
+					'fields'            => is_array( $data ) ? self::refused_fields( $data ) : array(),
 					'requiredScopes'    => is_array( $data ) && isset( $data['requiredScopes'] ) && is_array( $data['requiredScopes'] )
 						? array_values( array_filter( $data['requiredScopes'], 'is_string' ) )
 						: array(),
@@ -1113,6 +1115,28 @@ class Tack_Api_Client {
 			self::INTERACTIVE_TIMEOUT,
 			array( 'Authorization' => null )
 		);
+	}
+
+	/**
+	 * The fields an answer refuses, by their path in the request ("lineItems.0.name").
+	 *
+	 * Such an answer has a list for a `message`. An older TackQuote sends only that
+	 * list, where each text starts with the path.
+	 *
+	 * @param array $data The decoded answer.
+	 * @return string[] Empty when the message is a sentence written for people.
+	 */
+	private static function refused_fields( array $data ) {
+		$fields = array();
+		foreach ( isset( $data['fields'] ) && is_array( $data['fields'] ) ? $data['fields'] : array() as $field ) {
+			$fields[] = is_array( $field ) && isset( $field['field'] ) && is_string( $field['field'] ) ? $field['field'] : '';
+		}
+		if ( empty( $fields ) && isset( $data['message'] ) && is_array( $data['message'] ) ) {
+			foreach ( $data['message'] as $text ) {
+				$fields[] = is_string( $text ) ? explode( ' ', $text )[0] : '';
+			}
+		}
+		return $fields;
 	}
 
 	/**

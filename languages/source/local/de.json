@@ -189,5 +189,11 @@
   "woo.my_quotes.state_withdrawn": "Zurückgezogen",
   "woo.grid.too_many": "Füllen Sie höchstens {count} Optionen auf einmal aus.",
   "woo.pricing.unconfirmed_shown": "Wir konnten Ihre Kontopreise nicht bestätigen. Dieser Warenkorb zeigt die Preise des Shops.",
-  "woo.pricing.unconfirmed_stopped": "Wir konnten Ihre Kontopreise nicht bestätigen, daher wurde die Bestellung nicht aufgegeben. Bitte prüfen Sie Ihren Warenkorb."
+  "woo.pricing.unconfirmed_stopped": "Wir konnten Ihre Kontopreise nicht bestätigen, daher wurde die Bestellung nicht aufgegeben. Bitte prüfen Sie Ihren Warenkorb.",
+  "woo.refused.check": "Bitte prüfen Sie diese Angaben. Sie fehlen, sind zu lang oder ungültig: {fields}.",
+  "woo.refused.company_only": "Dieser Shop verkauft nur an Unternehmen. Bitte geben Sie Ihren Firmennamen ein.",
+  "woo.refused.work_email": "Bitte verwenden Sie Ihre geschäftliche E-Mail-Adresse. Private und temporäre E-Mail-Adressen werden hier nicht angenommen.",
+  "woo.refused.files_expired": "Ihre angehängten Dateien sind abgelaufen. Bitte hängen Sie sie erneut an.",
+  "woo.refused.store_details": "Angaben, die der Shop benötigt",
+  "woo.refused.form": "Einige Angaben wurden nicht akzeptiert. Bitte prüfen Sie sie und senden Sie das Formular erneut."
 }

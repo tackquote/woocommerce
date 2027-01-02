@@ -1780,6 +1780,7 @@ class Tack_Widget {
 		 * the shopper saw.
 		 */
 		$form_answers = null;
+		$form_labels  = array();
 		if ( isset( $_POST[ Tack_Quote_Form::VERSION_FIELD ] ) ) {
 			$collected = ( new Tack_Quote_Form() )->collect(
 				isset( $_POST[ Tack_Quote_Form::ANSWERS_FIELD ] ) && is_array( $_POST[ Tack_Quote_Form::ANSWERS_FIELD ] )
@@ -1814,6 +1815,7 @@ class Tack_Widget {
 			$role_company = sanitize_text_field( $collected['buyer']['company'] );
 			$company_name = '' !== $role_company ? $role_company : $company_name;
 			$note         = sanitize_textarea_field( $collected['buyer']['message'] );
+			$form_labels  = $collected['labels'];
 			$form_answers = array(
 				'answers'       => (object) $collected['answers'],
 				'formVersionId' => $collected['formVersionId'],
@@ -2023,7 +2025,7 @@ class Tack_Widget {
 			}
 			// The shopper gets a calm message; the reason goes to the shop's administrators.
 			self::record_request_failure( $result );
-			wp_send_json_error( array( 'message' => self::shopper_error( $result ) ), 502 );
+			wp_send_json_error( array( 'message' => self::shopper_error( $result, $form_labels ) ), 502 );
 		}
 
 		// TackQuote took this request: an older failure no longer describes the store.
@@ -2096,57 +2098,124 @@ class Tack_Widget {
 	/**
 	 * What a shopper is told when TackQuote did not take their quote request.
 	 *
-	 * Only TackQuote's own answer about the REQUEST (a 400 or 422 it explains, such as
-	 * a company detail the seller requires) is passed on, and a 429 as "wait". Anything
-	 * about the store's connection (an invalid or revoked API key, a missing scope, an
-	 * outage or a proxy's page) is not the shopper's to fix and is never shown to them:
-	 * they get a calm generic sentence and the administrator gets the reason
-	 * (record_request_failure()).
+	 * TackQuote's text is never shown as it is, except a sentence about one of the
+	 * seller's own questions ("Industry is required."). What a 400 or 422 refuses is
+	 * said in the store's words: the email, or the names of the fields. Anything else
+	 * (raw validator text, an API key, a missing scope, an outage, a proxy's page) is
+	 * not the shopper's to fix: they get one calm sentence, and the original is in the
+	 * log (record_request_failure()).
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param WP_Error $error From Tack_Api_Client.
+	 * @param WP_Error $error  From Tack_Api_Client.
+	 * @param string[] $labels The seller's names for the questions of the quote form that was sent.
 	 * @return string
 	 */
-	public static function shopper_error( $error ) {
-		$data   = $error->get_error_data();
-		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
-		$own    = is_array( $data ) && ! empty( $data['json'] ) && isset( $data['statusCode'] ) && (int) $data['statusCode'] === $status;
+	public static function shopper_error( $error, array $labels = array() ) {
+		$general = __( 'We could not send your quote request right now. Please try again in a few minutes.', 'tackquote' );
+		$data    = $error->get_error_data();
+		$status  = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
+		$own     = is_array( $data ) && ! empty( $data['json'] ) && isset( $data['statusCode'] ) && (int) $data['statusCode'] === $status;
 		if ( 429 === $status ) {
 			return __( 'Too many quote requests from this connection. Please wait a few minutes and try again.', 'tackquote' );
 		}
-		// A refusal of a field the plugin itself sent (an older server, a form that changed)
-		// is never the shopper's to fix, and neither is a validator's wording about the
-		// request's shape ("property answers should not exist", "must be a string",
-		// "must contain at least 1 elements", "must match /…/", "must not be empty").
-		$ours = self::refused_form_fields( $error ) || self::refused_attachment_fields( $error ) || self::refused_target_price( $error );
-		if ( ! $ours && $own && in_array( $status, array( 400, 422 ), true ) ) {
-			$message = trim( wp_strip_all_tags( (string) $error->get_error_message() ) );
-			if ( '' !== $message && 1 !== preg_match( '/^property |\bshould not\b|\bmust (?:be|contain|match|not)\b/i', $message ) ) {
-				return function_exists( 'mb_substr' ) ? mb_substr( $message, 0, 300 ) : substr( $message, 0, 300 );
+		$message = trim( wp_strip_all_tags( (string) $error->get_error_message() ) );
+		// A field the plugin itself sent and an older server does not know ("property
+		// targetPrice should not exist") is never the shopper's to fix.
+		if ( ! $own || ! in_array( $status, array( 400, 422 ), true ) || strlen( $message ) > 1000 || false !== strpos( $message, ' should not exist' )
+			|| self::refused_form_fields( $error ) || self::refused_attachment_fields( $error ) || self::refused_target_price( $error ) ) {
+			return $general;
+		}
+
+		$fields = isset( $data['fields'] ) ? (array) $data['fields'] : array();
+		if ( ! empty( $fields ) ) {
+			if ( in_array( 'buyerEmail', $fields, true ) ) {
+				return __( 'A valid email address is required.', 'tackquote' );
+			}
+			$names = self::field_names( $fields );
+			/* translators: %s: the names of the fields, comma-separated. */
+			return empty( $names ) ? $general : sprintf( __( 'Please check these details. They may be missing, too long or not valid: %s.', 'tackquote' ), implode( ', ', $names ) );
+		}
+
+		if ( 0 === strpos( $message, 'A company name is required to register' ) ) {
+			return __( 'This store sells to businesses only. Please enter your company name.', 'tackquote' );
+		}
+		if ( 0 === strpos( $message, 'Please register with your company email address.' ) ) {
+			return __( 'Please use your company email address. Personal and temporary email addresses are not accepted here.', 'tackquote' );
+		}
+		if ( 0 === strpos( $message, 'An attached file has expired' ) ) {
+			return __( 'Your attached files have expired. Please attach them again.', 'tackquote' );
+		}
+		// The quote form: "<the seller's name for the question> is required", without a period.
+		foreach ( $labels as $label ) {
+			if ( 0 === strpos( $message, $label . ' ' ) || 0 === strpos( $message, $label . ':' ) ) {
+				return $message;
 			}
 		}
-		return __( 'We could not send your quote request right now. Please try again in a few minutes.', 'tackquote' );
+		// The registration questions: the same, with a period.
+		$about_a_question = '/ (?:is required|must be (?:accepted|a number|a valid date|an email address|a phone number|255 characters or fewer|one of: [^\r\n]+))\.$/';
+		return 1 === preg_match( $about_a_question, $message ) ? $message : $general;
+	}
+
+	/**
+	 * The storefront's own names of the refused fields, each once.
+	 *
+	 * @param string[] $fields Paths, such as `company.city`.
+	 * @return string[]
+	 */
+	private static function field_names( array $fields ) {
+		$labels = array(
+			'firstName'                     => __( 'First name', 'tackquote' ),
+			'lastName'                      => __( 'Last name', 'tackquote' ),
+			'phone'                         => __( 'Phone', 'tackquote' ),
+			'companyName'                   => __( 'Company name', 'tackquote' ),
+			'note'                          => __( 'Note', 'tackquote' ),
+			'company.phone'                 => __( 'Company phone', 'tackquote' ),
+			'company.website'               => __( 'Website', 'tackquote' ),
+			'company.taxRegistrationNumber' => __( 'Tax / VAT ID', 'tackquote' ),
+			'company.addressLine1'          => __( 'Address', 'tackquote' ),
+			'company.addressLine2'          => __( 'Address line 2', 'tackquote' ),
+			'company.city'                  => __( 'City', 'tackquote' ),
+			'company.state'                 => __( 'State / Province', 'tackquote' ),
+			'company.postalCode'            => __( 'Postal code', 'tackquote' ),
+			'company.country'               => __( 'Country', 'tackquote' ),
+			'company'                       => __( 'Company', 'tackquote' ),
+			'customFields'                  => __( 'Details the store asks for', 'tackquote' ),
+		);
+		$names  = array();
+		foreach ( $fields as $path ) {
+			$path = (string) $path;
+			$top  = explode( '.', $path )[0];
+			if ( isset( $labels[ $path ] ) || isset( $labels[ $top ] ) ) {
+				$names[] = isset( $labels[ $path ] ) ? $labels[ $path ] : $labels[ $top ];
+			}
+		}
+		return array_values( array_unique( $names ) );
 	}
 
 	/**
 	 * Remember, for the administrators, why TackQuote did not take a quote request, and
 	 * log it (WooCommerce > Status > Logs, source `tackquote`). Only failures that are
 	 * the store's to fix are kept: a 400/422 about the request itself and a 429 are the
-	 * shopper's and are not.
+	 * shopper's and are not. What TackQuote wrote in a 400/422 is logged, because the
+	 * shopper reads other words (shopper_error()).
 	 *
 	 * @since 1.12.0
 	 *
 	 * @param WP_Error $error From Tack_Api_Client.
 	 */
 	public static function record_request_failure( $error ) {
-		$data   = $error->get_error_data();
-		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
-		if ( in_array( $status, array( 400, 409, 422, 429 ), true ) ) {
-			return;
-		}
+		$data    = $error->get_error_data();
+		$status  = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
 		$code    = is_array( $data ) && isset( $data['code'] ) ? sanitize_key( (string) $data['code'] ) : '';
 		$message = trim( wp_strip_all_tags( (string) $error->get_error_message() ) );
+		if ( in_array( $status, array( 400, 409, 422, 429 ), true ) ) {
+			$logger = in_array( $status, array( 400, 422 ), true ) && function_exists( 'wc_get_logger' ) ? wc_get_logger() : null;
+			if ( $logger ) {
+				$logger->warning( sprintf( 'quote request refused by TackQuote: HTTP %d %s %s', $status, $code, $message ), array( 'source' => 'tackquote' ) );
+			}
+			return;
+		}
 		set_transient(
 			self::FAILURE_TRANSIENT,
 			array(

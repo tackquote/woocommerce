@@ -189,5 +189,11 @@
   "woo.my_quotes.state_withdrawn": "Retiré",
   "woo.grid.too_many": "Remplissez au maximum {count} options à la fois.",
   "woo.pricing.unconfirmed_shown": "Nous n'avons pas pu confirmer les prix de votre compte. Ce panier affiche les prix de la boutique.",
-  "woo.pricing.unconfirmed_stopped": "Nous n'avons pas pu confirmer les prix de votre compte ; la commande n'a donc pas été passée. Veuillez vérifier votre panier."
+  "woo.pricing.unconfirmed_stopped": "Nous n'avons pas pu confirmer les prix de votre compte ; la commande n'a donc pas été passée. Veuillez vérifier votre panier.",
+  "woo.refused.check": "Veuillez vérifier ces informations. Elles sont peut-être absentes, trop longues ou non valides : {fields}.",
+  "woo.refused.company_only": "Cette boutique vend uniquement aux entreprises. Veuillez saisir le nom de votre entreprise.",
+  "woo.refused.work_email": "Veuillez utiliser votre adresse e-mail professionnelle. Les adresses personnelles et temporaires ne sont pas acceptées ici.",
+  "woo.refused.files_expired": "Vos fichiers joints ont expiré. Veuillez les joindre à nouveau.",
+  "woo.refused.store_details": "Informations demandées par la boutique",
+  "woo.refused.form": "Certaines informations n’ont pas été acceptées. Veuillez les vérifier et renvoyer le formulaire."
 }

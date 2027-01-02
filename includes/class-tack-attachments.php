@@ -420,7 +420,8 @@ class Tack_Attachments {
 			/* translators: 1: file name, 2: size limit in megabytes. */
 			return sprintf( __( '%1$s: files can be at most %2$d MB.', 'tackquote' ), __( 'file', 'tackquote' ), self::MAX_MB );
 		}
-		if ( 400 === $status && $own ) {
+		// With `fields` the message is a list of validator texts, not a sentence.
+		if ( 400 === $status && $own && empty( $data['fields'] ) ) {
 			$message = trim( wp_strip_all_tags( (string) $error->get_error_message() ) );
 			if ( '' !== $message ) {
 				return function_exists( 'mb_substr' ) ? mb_substr( $message, 0, 200 ) : substr( $message, 0, 200 );

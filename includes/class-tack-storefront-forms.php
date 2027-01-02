@@ -2430,6 +2430,10 @@ class Tack_Storefront_Forms {
 		if ( 429 === $status ) {
 			return __( 'Too many applications were sent in a short time. Please wait a few minutes and try again.', 'tackquote' );
 		}
+		if ( 400 === $status && $own && ! empty( $data['fields'] ) ) {
+			// A list of validator texts ("billingAddress.city must be a string") is for developers.
+			return __( 'Some details were not accepted. Please check them and send the form again.', 'tackquote' );
+		}
 		if ( 400 === $status && $own ) {
 			$message = $this->plain( (string) $error->get_error_message(), 200 );
 			if ( '' !== $message ) {

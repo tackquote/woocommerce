@@ -456,6 +456,11 @@ Deleting the plugin removes every option above, the fixed-name transients (and t
 
 == Changelog ==
 
+= Unreleased =
+Full notes are in `changelog.txt`.
+
+* When TackQuote does not accept a quote request, the shopper now always reads a plain sentence that names the field to check.
+
 = 1.21.2 =
 Released 2027-01-02. Full notes are in `changelog.txt`.
 

@@ -189,5 +189,11 @@
   "woo.my_quotes.state_withdrawn": "Withdrawn",
   "woo.grid.too_many": "Fill in at most {count} options at a time.",
   "woo.pricing.unconfirmed_shown": "We could not confirm your account prices. This cart shows the store's prices.",
-  "woo.pricing.unconfirmed_stopped": "We could not confirm your account prices, so the order was not placed. Please review your cart."
+  "woo.pricing.unconfirmed_stopped": "We could not confirm your account prices, so the order was not placed. Please review your cart.",
+  "woo.refused.check": "Please check these details. They may be missing, too long or not valid: {fields}.",
+  "woo.refused.company_only": "This store sells to businesses only. Please enter your company name.",
+  "woo.refused.work_email": "Please use your company email address. Personal and temporary email addresses are not accepted here.",
+  "woo.refused.files_expired": "Your attached files have expired. Please attach them again.",
+  "woo.refused.store_details": "Details the store asks for",
+  "woo.refused.form": "Some details were not accepted. Please check them and send the form again."
 }
