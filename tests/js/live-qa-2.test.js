@@ -169,6 +169,14 @@ check('build-time: the card control wraps like WooCommerce\'s Add to cart, never
   assert.doesNotMatch(rule[1], /nowrap/);
 });
 
+check('a product name in the quote list wraps in full, on a phone too', () => {
+  const rule = /\.tack-quote-list-item-name \{([^}]*)\}/.exec(read('../css/tack-quotes-layout.css'));
+  assert.ok(rule);
+  assert.match(rule[1], /overflow-wrap:\s*anywhere;/);
+  assert.match(rule[1], /min-width:\s*0;/);
+  assert.doesNotMatch(rule[1], /nowrap|ellipsis|hidden/);
+});
+
 check('P2: with company fields to show, the heading stays above them', () => {
   const q = quotesApi({ allowCompany: true, allowIndividual: true, requiredCompanyFields: ['taxId'] });
   const html = q.sellerPolicyFields({ roles: { buyer_company: 'org' } });
